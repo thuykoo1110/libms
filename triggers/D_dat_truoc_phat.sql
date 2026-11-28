@@ -1,53 +1,29 @@
--- =====================================================================
--- LibMS | triggers/D_dat_truoc_phat.sql
--- Mảng D: Đặt trước, phạt, đánh giá
--- Người phụ trách: Nguyễn Khang Kỳ
--- Nội dung: Trigger: chỉ kiểm tra và giữ bất biến, không chứa logic nhiều bước.
---
--- Quy tắc: chỉ người phụ trách sửa file này. Thấy lỗi thì nhắn người
--- phụ trách hoặc mở Issue trên GitHub. Giữ đúng tên bảng, tên cột trong
--- báo cáo BTL1. Mỗi hàm, thủ tục, trigger ghi rõ đang hiện thực BR nào.
--- =====================================================================
---
--- Việc cần làm:
---   [ ] Phiếu phạt đã thu không được sửa so_tien, loai_phat (BR17)
---   [ ] Bản sao 'đang giữ chỗ' khi và chỉ khi có đúng một DAT_TRUOC 'sẵn sàng nhận' trỏ tới (BR30)
-
-DELIMITER $$
-DROP TRIGGER IF EXISTS trg_d_pp_bi$$
-CREATE TRIGGER trg_d_pp_bi BEFORE INSERT ON PHIEU_PHAT FOR EACH ROW
+﻿USE libms;
+GO
+-- 2.2.a BR17/19/35: xét toàn bộ tập deleted và inserted.
+CREATE OR ALTER TRIGGER dbo.trg_d_phieu_phat ON dbo.PHIEU_PHAT AFTER INSERT,UPDATE,DELETE AS
 BEGIN
- IF NEW.trang_thai<>'chưa thu' THEN
-  SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='BR35: Phieu moi phai chua thu';
- END IF;
-END$$
-DROP TRIGGER IF EXISTS trg_d_pp_bu$$
-CREATE TRIGGER trg_d_pp_bu BEFORE UPDATE ON PHIEU_PHAT FOR EACH ROW
+ SET NOCOUNT ON;
+ IF EXISTS(SELECT 1 FROM deleted WHERE trang_thai='da_thu')
+ BEGIN
+  IF NOT EXISTS(SELECT 1 FROM inserted) THROW 50019,N'BR19: Không xóa phiếu đã thu.',1;
+  THROW 50017,N'BR17: Không sửa phiếu đã thu.',1;
+ END;
+ IF EXISTS(SELECT 1 FROM inserted i LEFT JOIN deleted d ON d.ma_phieu_phat=i.ma_phieu_phat
+  WHERE d.ma_phieu_phat IS NULL AND i.trang_thai<>'chua_thu') THROW 50035,N'BR35: Phiếu mới phải chưa thu.',1;
+ IF EXISTS(SELECT 1 FROM inserted i JOIN deleted d ON d.ma_phieu_phat=i.ma_phieu_phat
+  WHERE d.trang_thai='da_huy' AND i.trang_thai<>'da_huy') THROW 50035,N'BR35: Không mở lại phiếu đã hủy.',1;
+ IF UPDATE(ma_phieu_phat) AND EXISTS(SELECT 1 FROM deleted) AND EXISTS(SELECT 1 FROM inserted)
+  THROW 50001,N'BR01: Không đổi mã phiếu.',1;
+END
+GO
+CREATE OR ALTER TRIGGER dbo.trg_d_danh_gia ON dbo.DANH_GIA AFTER INSERT,UPDATE AS
 BEGIN
- IF OLD.trang_thai='đã thu' AND
-  (NOT(NEW.so_tien<=>OLD.so_tien) OR NOT(NEW.loai_phat<=>OLD.loai_phat)) THEN
-  SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='BR17: Khong sua so tien/loai phieu da thu';
- END IF;
- IF OLD.trang_thai IN ('đã thu','đã hủy') AND NOT(NEW.trang_thai<=>OLD.trang_thai) THEN
-  SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='BR35: Trang thai da thu/da huy la ket thuc';
- END IF;
- IF NEW.trang_thai='đã hủy' AND OLD.trang_thai NOT IN ('chưa thu','đã hủy') THEN
-  SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='BR35: Chi huy phieu chua thu';
- END IF;
- -- Không cho chuyển phiếu đã thu sang một khoản nợ/dòng mượn khác.
- IF OLD.trang_thai='đã thu' AND
-  (NOT(NEW.ma_phieu_muon<=>OLD.ma_phieu_muon) OR NOT(NEW.stt_chi_tiet<=>OLD.stt_chi_tiet)
-   OR NOT(NEW.ma_phieu_phat<=>OLD.ma_phieu_phat) OR NOT(NEW.ngay_lap<=>OLD.ngay_lap)
-   OR NOT(NEW.ngay_thu<=>OLD.ngay_thu) OR NOT(NEW.ma_nv_thu<=>OLD.ma_nv_thu)
-   OR NOT(NEW.phuong_thuc_thu<=>OLD.phuong_thuc_thu)) THEN
-  SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='BR17: Khong thay doi thong tin phieu da thu';
- END IF;
-END$$
-DROP TRIGGER IF EXISTS trg_d_pp_bd$$
-CREATE TRIGGER trg_d_pp_bd BEFORE DELETE ON PHIEU_PHAT FOR EACH ROW
-BEGIN
- IF OLD.trang_thai='đã thu' THEN
-  SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='BR19: Khong xoa phieu da thu';
- END IF;
-END$$
-DELIMITER ;
+ SET NOCOUNT ON;
+ IF EXISTS(SELECT 1 FROM inserted i WHERE NOT EXISTS(
+ SELECT 1 FROM PHIEU_MUON m JOIN CHI_TIET_PHIEU_MUON c ON c.ma_phieu_muon=m.ma_phieu_muon
+ JOIN TAI_LIEU tl ON tl.ma_tai_lieu=c.ma_tai_lieu
+ WHERE m.ma_doc_gia=i.ma_doc_gia AND c.ma_tai_lieu=i.ma_tai_lieu AND tl.loai_tai_lieu<>'e_book'))
+ THROW 50018,N'BR18: Chỉ được đánh giá tài liệu đã mượn.',1;
+END
+GO
