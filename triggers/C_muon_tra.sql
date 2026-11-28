@@ -3,11 +3,6 @@
 -- Mảng C: Mượn, trả, gia hạn
 -- Người phụ trách: Dương Phúc Tất Nhiên
 -- Nội dung: Trigger kiểm tra bất biến liên bảng và đồng bộ BAN_SAO, DAT_TRUOC (SQL Server).
---
--- Quy tắc T-SQL:
---   - Trigger chạy AFTER theo tập hợp (hỗ trợ nhiều dòng trong inserted/deleted).
---   - Chỉ giữ bất biến và đồng bộ trạng thái khớp nhau; logic nhiều bước
---     (phân bổ hàng đợi BR12, lập phiếu phạt BR15/BR16) đặt trong thủ tục.
 -- =====================================================================
 
 USE libms;

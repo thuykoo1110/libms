@@ -3,12 +3,6 @@
 -- Mảng C: Mượn, trả, gia hạn
 -- Người phụ trách: Dương Phúc Tất Nhiên
 -- Nội dung: Ca thử (đúng & bị chặn đúng mã BR) cho hàm, trigger, thủ tục mảng C (SQL Server).
---
--- Lưu ý khi chạy:
---   - Mỗi ca thử chạy trong TRANSACTION rồi ROLLBACK để giữ sạch dữ liệu mẫu.
---   - Các ca gọi sp_ghi_nhan_tra (trễ hạn), sp_bao_mat_hu_hong, sp_tim_lai_ban_sao
---     cần thủ tục sp_lap_phieu_phat, sp_huy_phieu_phat, sp_phan_bo_ban_sao của D
---     đã được nạp trên SQL Server.
 -- =====================================================================
 
 USE libms;
