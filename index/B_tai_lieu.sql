@@ -9,6 +9,11 @@
 -- báo cáo BTL1. Mỗi hàm, thủ tục, trigger ghi rõ đang hiện thực BR nào.
 -- =====================================================================
 --
--- Việc cần làm:
---   [ ] Chỉ mục cho các truy vấn hay dùng của mảng, ghi lý do chọn cột và thứ tự cột
+--   [x] Chỉ mục cho các truy vấn hay dùng của mảng, ghi lý do chọn cột và thứ tự cột
 
+USE libms;
+GO
+
+CREATE INDEX idx_ban_sao_tinh_trang_ma_khu_vuc
+ON BAN_SAO (tinh_trang, ma_khu_vuc);
+GO
