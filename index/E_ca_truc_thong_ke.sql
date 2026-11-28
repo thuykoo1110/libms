@@ -12,3 +12,9 @@
 -- Việc cần làm:
 --   [ ] Chỉ mục cho các truy vấn hay dùng của mảng, ghi lý do chọn cột và thứ tự cột
 
+USE libms;
+GO
+
+CREATE INDEX ix_ca_truc_ngay_truc
+    ON CA_TRUC (ngay_truc);
+GO

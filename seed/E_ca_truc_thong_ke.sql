@@ -61,7 +61,7 @@ INSERT INTO CA_TRUC (ma_ca, ten_ca, ngay_truc, gio_bat_dau, gio_ket_thuc) VALUES
 ('CA0042', 'toi', '2026-12-06', '17:00', '21:00');
 GO
 
--- 2. PHAN_CONG (86 dòng)
+-- 2. PHAN_CONG
 INSERT INTO PHAN_CONG (ma_nv, ma_ca, ma_khu_vuc, ghi_chu) VALUES
 ('ND002', 'CA0001', 'KV01', 'Truc quay muon tra'),
 ('ND003', 'CA0001', 'KV02', NULL),
@@ -155,13 +155,13 @@ GO
 SELECT 'CA_TRUC' AS bang, COUNT(*) AS so_dong, 42 AS mong_doi FROM CA_TRUC
 UNION ALL SELECT 'PHAN_CONG', COUNT(*), 86 FROM PHAN_CONG;
 
--- BR20: không (nhân viên, ca) nào trực quá 2 khu vực. Mong đợi: 0 dòng.
+-- BR20: không (nhân viên, ca) nào trực quá 2 khu vực
 SELECT ma_nv, ma_ca, COUNT(*) AS so_khu_vuc
 FROM PHAN_CONG
 GROUP BY ma_nv, ma_ca
 HAVING COUNT(*) > 2;
 
--- BR20: không xếp nhân viên đã nghỉ việc. Mong đợi: 0 dòng.
+-- BR20: không xếp nhân viên đã nghỉ việc
 SELECT pc.ma_nv
 FROM PHAN_CONG pc
 JOIN NHAN_VIEN nv ON nv.ma_nguoi_dung = pc.ma_nv
