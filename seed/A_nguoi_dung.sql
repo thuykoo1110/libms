@@ -1,13 +1,11 @@
-
 USE libms;
 GO
- 
--- Mật khẩu mặc định LibMS@2026, băm SHA-256, dạng hex chữ thường.
+
 DECLARE @mk varchar(64) =
     LOWER(CONVERT(varchar(64), HASHBYTES('SHA2_256', 'LibMS@2026'), 2));
  
 
--- 1. NGUOI_DUNG 
+-- NGUOI_DUNG 
 --    ND001-ND010: nhân viên; ND011-ND040: sinh viên; ND041-ND050: giảng viên;
 --    ND051-ND058: nhân viên khác. ND004, ND009 vừa là nhân viên vừa là độc giả 
 INSERT INTO NGUOI_DUNG (ma_nguoi_dung, ho, ten_dem, ten, gioi_tinh, ngay_sinh, email, ten_dang_nhap, mat_khau_ma_hoa, trang_thai_tai_khoan) VALUES
@@ -71,7 +69,7 @@ INSERT INTO NGUOI_DUNG (ma_nguoi_dung, ho, ten_dem, ten, gioi_tinh, ngay_sinh, e
 ('ND058', 'Ngô', 'Văn', 'Phúc', 'nam', '1975-03-13', 'phuc.ngo.nd058@libms.edu.vn', 'cb008', @mk, 'hoạt động');
 
 
--- 2. NGUOI_DUNG_SDT 
+-- NGUOI_DUNG_SDT 
 INSERT INTO NGUOI_DUNG_SDT (ma_nguoi_dung, so_dien_thoai) VALUES
 ('ND001', '0986873561'),
 ('ND002', '0707323375'),
@@ -147,7 +145,7 @@ INSERT INTO NGUOI_DUNG_SDT (ma_nguoi_dung, so_dien_thoai) VALUES
 ('ND058', '0918026772');
  
 
--- 3. DIA_CHI_LIEN_HE 
+-- DIA_CHI_LIEN_HE 
 INSERT INTO DIA_CHI_LIEN_HE (ma_nguoi_dung, loai_dia_chi, so_nha, duong, phuong_xa, tinh_thanh) VALUES
 ('ND001', 'thường trú', '76', 'Võ Văn Ngân', 'Phường 4', 'Long An'),
 ('ND002', 'thường trú', '78', 'Phạm Văn Đồng', 'Phường Hiệp Phú', 'Bình Dương'),
@@ -221,9 +219,8 @@ INSERT INTO DIA_CHI_LIEN_HE (ma_nguoi_dung, loai_dia_chi, so_nha, duong, phuong_
 ('ND057', 'thường trú', '63', 'Lê Văn Việt', 'Phường 12', 'Thành phố Hồ Chí Minh'),
 ('ND058', 'thường trú', '241', 'Hoàng Diệu', 'Phường 12', 'Thành phố Hồ Chí Minh');
  
--- =====================================================================
--- 4. DOC_GIA (50 độc giả: 30 sinh viên, 10 giảng viên, 10 nhân viên khác)
--- =====================================================================
+
+-- DOC_GIA 
 INSERT INTO DOC_GIA (ma_nguoi_dung, ngay_dang_ky) VALUES
 ('ND004', '2026-01-05'),
 ('ND009', '2026-02-09'),
@@ -276,7 +273,7 @@ INSERT INTO DOC_GIA (ma_nguoi_dung, ngay_dang_ky) VALUES
 ('ND057', '2026-04-16'),
 ('ND058', '2026-02-24');
  
--- 5.1 SINH_VIEN (ND011 - ND040)
+-- SINH_VIEN
 INSERT INTO SINH_VIEN (ma_nguoi_dung, mssv, khoa, lop, nien_khoa) VALUES
 ('ND011', '2510001', 'Khoa học và Kỹ thuật Máy tính', 'MT24KHM3', '2024-2028'),
 ('ND012', '2510002', 'Điện - Điện tử', 'DD23CC3', '2023-2027'),
@@ -309,7 +306,7 @@ INSERT INTO SINH_VIEN (ma_nguoi_dung, mssv, khoa, lop, nien_khoa) VALUES
 ('ND039', '2510029', 'Quản lý Công nghiệp', 'QL25CC2', '2025-2029'),
 ('ND040', '2510030', 'Công nghệ Vật liệu', 'VL25CC1', '2025-2029');
  
--- 5.2 GIANG_VIEN (ND041 - ND050)
+-- GIANG_VIEN
 INSERT INTO GIANG_VIEN (ma_nguoi_dung, ma_giang_vien, bo_mon, hoc_vi) VALUES
 ('ND041', 'GV001', 'Hệ thống thông tin', 'tiến sĩ'),
 ('ND042', 'GV002', 'Khoa học máy tính', 'thạc sĩ'),
@@ -322,7 +319,7 @@ INSERT INTO GIANG_VIEN (ma_nguoi_dung, ma_giang_vien, bo_mon, hoc_vi) VALUES
 ('ND049', 'GV009', 'Hệ thống thông tin', 'thạc sĩ'),
 ('ND050', 'GV010', 'Khoa học máy tính', 'tiến sĩ');
  
--- 5.3 NHAN_VIEN_KHAC (ND051 - ND058 và hai nhân viên-độc giả ND004, ND009)
+-- NHAN_VIEN_KHAC 
 INSERT INTO NHAN_VIEN_KHAC (ma_nguoi_dung, ma_nhan_vien_khac, don_vi_cong_tac) VALUES
 ('ND051', 'NK001', 'Phòng Đào tạo'),
 ('ND052', 'NK002', 'Phòng Tài chính - Kế toán'),
@@ -336,10 +333,7 @@ INSERT INTO NHAN_VIEN_KHAC (ma_nguoi_dung, ma_nhan_vien_khac, don_vi_cong_tac) V
 ('ND009', 'NK010', 'Thư viện');
  
 
--- 6. NHAN_VIEN (ND001 - ND010)
---    Cây quản lý (QUAN_LY đệ quy): ND001 -> ND002, ND003; ND002 -> ND004, ND005, ND006, ND010;
---    ND003 -> ND007, ND009; ND004 -> ND008.
---    ND008, ND010 nghỉ việc và tài khoản đã khóa (BR21).
+-- NHAN_VIEN 
 INSERT INTO NHAN_VIEN (ma_nguoi_dung, ma_nhan_vien, ngay_vao_lam, chuc_vu, luong_co_ban, trang_thai_lam_viec, ma_nguoi_quan_ly) VALUES
 ('ND001', 'NV001', '2018-08-15', 'quản trị viên', 24000000, 'đang làm', NULL),
 ('ND002', 'NV002', '2019-03-04', 'quản trị viên', 20000000, 'đang làm', 'ND001'),
@@ -409,7 +403,7 @@ INSERT INTO THE_THU_VIEN (so_the, ngay_cap, ngay_het_han, trang_thai, ma_doc_gia
 ('TH050', '2026-02-09', '2027-02-09', 'hoạt động', 'ND009');
  
 
--- 8. THAM_SO_HE_THONG (mục 1.3.9 của báo cáo). Khóa chính (ma_tham_so, pham_vi_ap_dung)
+-- THAM_SO_HE_THONG. Khóa chính (ma_tham_so, pham_vi_ap_dung)
 INSERT INTO THAM_SO_HE_THONG (ma_tham_so, pham_vi_ap_dung, gia_tri, don_vi, mo_ta) VALUES
 ('SO_CUON_TOI_DA', 'sinh viên', '5', 'cuốn', 'Số cuốn được mượn đồng thời (BR06)'),
 ('SO_CUON_TOI_DA', 'giảng viên', '10', 'cuốn', 'Số cuốn được mượn đồng thời (BR06)'),
@@ -434,7 +428,7 @@ INSERT INTO THAM_SO_HE_THONG (ma_tham_so, pham_vi_ap_dung, gia_tri, don_vi, mo_t
 ('GIO_KET_THUC', 'ca tối', '21:00', 'giờ', 'Giờ kết thúc mặc định của ca tối');
 
 
--- 9. KIỂM TRA SAU KHI CHÈN 
+-- KIỂM TRA SAU KHI CHÈN 
 SELECT 'NGUOI_DUNG' AS bang, COUNT(*) AS so_dong, 58 AS mong_doi FROM NGUOI_DUNG
 UNION ALL SELECT 'NGUOI_DUNG_SDT',   COUNT(*), 72 FROM NGUOI_DUNG_SDT
 UNION ALL SELECT 'DIA_CHI_LIEN_HE',  COUNT(*), 71 FROM DIA_CHI_LIEN_HE
@@ -445,17 +439,14 @@ UNION ALL SELECT 'NHAN_VIEN_KHAC',   COUNT(*), 10 FROM NHAN_VIEN_KHAC
 UNION ALL SELECT 'NHAN_VIEN',        COUNT(*), 10 FROM NHAN_VIEN
 UNION ALL SELECT 'THE_THU_VIEN',     COUNT(*), 50 FROM THE_THU_VIEN
 UNION ALL SELECT 'THAM_SO_HE_THONG', COUNT(*), 21 FROM THAM_SO_HE_THONG;
- 
--- Tiếng Việt có dấu lưu đúng (không thành dấu ?)
-SELECT ma_nguoi_dung, ho, ten_dem, ten FROM NGUOI_DUNG WHERE ma_nguoi_dung IN ('ND053', 'ND054');
- 
--- BR04: mỗi độc giả thuộc đúng 1 lớp con. Mong đợi: 0 dòng.
+
+-- mỗi độc giả thuộc đúng 1 lớp con. Mong đợi: 0 dòng.
 SELECT d.ma_nguoi_dung
 FROM DOC_GIA d
-WHERE (SELECT COUNT(*) FROM SINH_VIEN     s WHERE s.ma_nguoi_dung = d.ma_nguoi_dung)
-    + (SELECT COUNT(*) FROM GIANG_VIEN    g WHERE g.ma_nguoi_dung = d.ma_nguoi_dung)
+WHERE (SELECT COUNT(*) FROM SINH_VIEN s WHERE s.ma_nguoi_dung = d.ma_nguoi_dung)
+    + (SELECT COUNT(*) FROM GIANG_VIEN g WHERE g.ma_nguoi_dung = d.ma_nguoi_dung)
     + (SELECT COUNT(*) FROM NHAN_VIEN_KHAC c WHERE c.ma_nguoi_dung = d.ma_nguoi_dung) <> 1;
- 
--- Mật khẩu đã băm. Mong đợi: 1 giá trị duy nhất b224e966...4b80ca87, đếm 58.
+
+-- Mật khẩu đã hash.
 SELECT mat_khau_ma_hoa, COUNT(*) AS so_nguoi FROM NGUOI_DUNG GROUP BY mat_khau_ma_hoa;
 GO

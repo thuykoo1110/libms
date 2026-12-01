@@ -1,14 +1,25 @@
--- =====================================================================
--- LibMS | index/A_nguoi_dung.sql
--- Mảng A: Người dùng, thẻ, tham số
--- Người phụ trách: Cái Ngọc Phương Thùy
--- Nội dung: CREATE INDEX, mỗi index ghi rõ phục vụ truy vấn nào.
---
--- Quy tắc: chỉ người phụ trách sửa file này. Thấy lỗi thì nhắn người
--- phụ trách hoặc mở Issue trên GitHub. Giữ đúng tên bảng, tên cột trong
--- báo cáo BTL1. Mỗi hàm, thủ tục, trigger ghi rõ đang hiện thực BR nào.
--- =====================================================================
---
--- Việc cần làm:
---   [ ] Chỉ mục cho các truy vấn hay dùng của mảng, ghi lý do chọn cột và thứ tự cột
+﻿USE libms;
+GO
 
+
+-- ---------------------------------------------------------------------
+-- 1. idx_nhan_vien_quan_ly  (khóa ngoại QUAN_LY, BR22) tìm cấp dưới trực tiếp của một người quản lý
+-- ---------------------------------------------------------------------
+CREATE INDEX idx_nhan_vien_quan_ly
+ON NHAN_VIEN (ma_nguoi_quan_ly);
+GO
+
+-- ---------------------------------------------------------------------
+-- 2. idx_the_thu_vien_trang_thai_het_han 
+-- ---------------------------------------------------------------------
+CREATE INDEX idx_the_thu_vien_trang_thai_het_han
+ON THE_THU_VIEN (trang_thai, ngay_het_han)
+INCLUDE (ma_doc_gia);
+GO
+
+-- ---------------------------------------------------------------------
+-- 3. idx_nguoi_dung_ten_ho  
+-- ---------------------------------------------------------------------
+CREATE INDEX idx_nguoi_dung_ten_ho
+ON NGUOI_DUNG (ten, ho);
+GO

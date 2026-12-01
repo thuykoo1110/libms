@@ -102,7 +102,7 @@ create table NHAN_VIEN (
     ma_nguoi_dung       varchar(10)     not null,   -- D_MA_ND
     ma_nhan_vien        varchar(20)     not null,   -- D_MA_NGHIEP_VU
     ngay_vao_lam        date            not null,   -- D_NGAY
-    chuc_vu             varchar(30)     not null,   -- D_TRANG_THAI (CHUC_VU); varchar tính theo byte, "cán bộ thư viện" dài 21 byte
+    chuc_vu             varchar(30)     not null,   -- D_TRANG_THAI (CHUC_VU)
     luong_co_ban        decimal(12,0)   null,       -- D_TIEN
     trang_thai_lam_viec varchar(20)     not null    -- D_TRANG_THAI (TT_LAM_VIEC)
         constraint df_nhan_vien_trang_thai default 'đang làm',
@@ -135,11 +135,11 @@ create table THE_THU_VIEN (
         check (ngay_cap < ngay_het_han)
 );
  
--- THAM_SO_HE_THONG (bảng cấu hình độc lập)
+-- THAM_SO_HE_THONG 
 create table THAM_SO_HE_THONG (
     ma_tham_so      varchar(30)     not null,   -- D_MA_THAM_SO
     pham_vi_ap_dung varchar(20)     not null,   -- D_TRANG_THAI (PHAM_VI)
-    gia_tri         varchar(20)     not null,   -- D_GIA_TRI_TS (V1)
+    gia_tri         varchar(20)     not null,   -- D_GIA_TRI_TS
     don_vi          varchar(30)     null,       -- D_CHUOI_NGAN
     mo_ta           varchar(255)    null,       -- D_GHI_CHU
     constraint pk_tham_so_he_thong primary key (ma_tham_so, pham_vi_ap_dung),

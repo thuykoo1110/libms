@@ -17,17 +17,17 @@ const SQL_DANG_NHAP = `
   SELECT nd.ma_nguoi_dung, nd.ho, nd.ten_dem, nd.ten,
          nd.mat_khau_ma_hoa, nd.trang_thai_tai_khoan,
          nv.chuc_vu, nv.trang_thai_lam_viec,
-         (dg.ma_nguoi_dung IS NOT NULL) AS la_doc_gia,
-         CASE WHEN sv.ma_nguoi_dung IS NOT NULL THEN 'sinh viên'
-              WHEN gv.ma_nguoi_dung IS NOT NULL THEN 'giảng viên'
-              WHEN cb.ma_nguoi_dung IS NOT NULL THEN 'cán bộ trường'
+         CASE WHEN dg.ma_nguoi_dung IS NOT NULL THEN 1 ELSE 0 END AS la_doc_gia,
+         CASE WHEN sv.ma_nguoi_dung IS NOT NULL THEN 'sinh_vien'
+              WHEN gv.ma_nguoi_dung IS NOT NULL THEN 'giang_vien'
+              WHEN cb.ma_nguoi_dung IS NOT NULL THEN 'nhan_vien_khac'
          END AS loai_doc_gia
     FROM NGUOI_DUNG nd
     LEFT JOIN NHAN_VIEN     nv ON nv.ma_nguoi_dung = nd.ma_nguoi_dung
     LEFT JOIN DOC_GIA       dg ON dg.ma_nguoi_dung = nd.ma_nguoi_dung
     LEFT JOIN SINH_VIEN     sv ON sv.ma_nguoi_dung = nd.ma_nguoi_dung
     LEFT JOIN GIANG_VIEN    gv ON gv.ma_nguoi_dung = nd.ma_nguoi_dung
-    LEFT JOIN CAN_BO_TRUONG cb ON cb.ma_nguoi_dung = nd.ma_nguoi_dung
+    LEFT JOIN NHAN_VIEN_KHAC cb ON cb.ma_nguoi_dung = nd.ma_nguoi_dung
    WHERE nd.ten_dang_nhap = ?`;
 
 router.get('/', (req, res) => res.redirect(req.session.user ? '/trang-chu' : '/dang-nhap'));
@@ -47,7 +47,7 @@ router.post('/dang-nhap', async (req, res) => {
     const [dong] = await truyVan(SQL_DANG_NHAP, [tenDangNhap]);
     // Cùng một thông báo cho "không có tài khoản" và "sai mật khẩu" để không lộ tài khoản nào tồn tại.
     if (!dong || !khopMatKhau(matKhau, dong.mat_khau_ma_hoa)) return loi('Sai tên đăng nhập hoặc mật khẩu.');
-    if (dong.trang_thai_tai_khoan === 'khóa') return loi('Tài khoản đang bị khóa. Liên hệ thư viện (BR05, BR21).');
+    if (dong.trang_thai_tai_khoan === 'khoa') return loi('Tài khoản đang bị khóa. Liên hệ thư viện (BR05, BR21).');
 
     const vaiTro = tinhVaiTro(dong);
     if (vaiTro.length === 0) return loi('Tài khoản không còn quyền sử dụng hệ thống.');
@@ -94,7 +94,7 @@ router.post('/doi-mat-khau', canDangNhap, async (req, res) => {
     datThongBao(req, 'ok', 'Đã đổi mật khẩu.');
     res.redirect('/trang-chu');
   } catch (err) {
-    datThongBao(req, 'loi', err.sqlState ? thongBaoLoi(err) : err.message);
+    datThongBao(req, 'loi', err.number || err.code ? thongBaoLoi(err) : err.message);
     res.redirect('/doi-mat-khau');
   }
 });

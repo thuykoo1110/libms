@@ -19,11 +19,11 @@ test('khopMatKhau dung/sai/rong/null', () => {
 });
 
 test('tinhVaiTro: quan tri vien, can bo, doc gia, nhan vien da nghi', () => {
-  assert.deepStrictEqual(tinhVaiTro({ chuc_vu: 'quản trị viên', trang_thai_lam_viec: 'đang làm', la_doc_gia: 0 }), ['can_bo', 'quan_tri']);
-  assert.deepStrictEqual(tinhVaiTro({ chuc_vu: 'cán bộ thư viện', trang_thai_lam_viec: 'đang làm', la_doc_gia: 1 }), ['can_bo', 'doc_gia']);
+  assert.deepStrictEqual(tinhVaiTro({ chuc_vu: 'quan_tri_vien', trang_thai_lam_viec: 'dang_lam', la_doc_gia: 0 }), ['can_bo', 'quan_tri']);
+  assert.deepStrictEqual(tinhVaiTro({ chuc_vu: 'can_bo_thu_vien', trang_thai_lam_viec: 'dang_lam', la_doc_gia: 1 }), ['can_bo', 'doc_gia']);
   assert.deepStrictEqual(tinhVaiTro({ chuc_vu: null, trang_thai_lam_viec: null, la_doc_gia: 1 }), ['doc_gia']);
-  assert.deepStrictEqual(tinhVaiTro({ chuc_vu: 'cán bộ thư viện', trang_thai_lam_viec: 'nghỉ việc', la_doc_gia: 0 }), []);
-  assert.deepStrictEqual(tinhVaiTro({ chuc_vu: 'cán bộ thư viện', trang_thai_lam_viec: 'nghỉ việc', la_doc_gia: '1' }), ['doc_gia']);
+  assert.deepStrictEqual(tinhVaiTro({ chuc_vu: 'can_bo_thu_vien', trang_thai_lam_viec: 'nghỉ việc', la_doc_gia: 0 }), []);
+  assert.deepStrictEqual(tinhVaiTro({ chuc_vu: 'can_bo_thu_vien', trang_thai_lam_viec: 'nghỉ việc', la_doc_gia: '1' }), ['doc_gia']);
 });
 
 test('hoTen bo ten dem NULL', () => {

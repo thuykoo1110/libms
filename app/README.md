@@ -1,21 +1,21 @@
 # LibMS app (BTL2, nộp 16/11)
 
-Node.js + Express + `mysql2` + EJS. Kiến trúc: trình duyệt → Express (route) → connection pool `mysql2` → MySQL.
-Logic nghiệp vụ nằm trong thủ tục/hàm/trigger của MySQL; app chỉ nhận form, gọi SQL của mảng mình và hiện kết quả
-hoặc nguyên văn lỗi `SIGNAL` (có mã BR).
+Node.js + Express + `mssql` + EJS. Kiến trúc: trình duyệt → Express (route) → connection pool `mssql` → SQL Server.
+Logic nghiệp vụ nằm trong thủ tục/hàm/trigger của SQL Server; app chỉ nhận form, gọi SQL của mảng mình và hiện kết quả
+hoặc nguyên văn lỗi `THROW` (có mã BR).
 
 ## Chạy lần đầu
 
 ```bash
-# 1. Dựng database (ở thư mục gốc repo)
-mysql -u root -p --default-character-set=utf8mb4 < run_all_mysql.sql
+# 1. Dựng database libms bằng SQL Server (chạy các file schema → fk → index → seed → functions → procedures → triggers)
+#    Bật "SQL Server and Windows Authentication" và TCP/IP để app đăng nhập bằng tài khoản SQL (vd sa).
 
 # 2. Cài và chạy app
 cd app
 npm install
-copy .env.example .env      # Windows (macOS/Linux: cp). Mở .env điền DB_PASSWORD của máy bạn
+copy .env.example .env      # Windows (macOS/Linux: cp). Mở .env điền DB_USER, DB_PASSWORD (và DB_INSTANCE nếu dùng SQLEXPRESS)
 npm start                   # http://localhost:3000
-npm test                    # kiểm thử phần băm mật khẩu, vai trò, menu (không cần MySQL)
+npm test                    # kiểm thử phần băm mật khẩu, vai trò, menu, đổi ? thành @p1 (không cần SQL Server)
 ```
 
 Đăng nhập thử (sau khi có `seed/A_nguoi_dung.sql`; mật khẩu mẫu xem đầu file seed):
@@ -51,7 +51,7 @@ app/
 1. Sao chép `routes/_mau.js` thành `routes/<Mảng>_<tên>.js`, ví dụ `routes/C_muon_tra.js`. Server tự nạp, **không sửa `server.js`**.
 2. Dùng đúng đường dẫn đã khai trong `menu.js` (ví dụ M05 là `/quay-muon-tra`). Trang "chưa làm" tự nhường cho route thật.
 3. Tạo `views/<tên>.ejs`, bắt đầu bằng `<%- include('partials/dau') %>` và kết thúc bằng `<%- include('partials/cuoi') %>`.
-4. Mọi tham số truyền bằng `?` qua `truyVan()` hoặc `goiThuTuc()`. **Không nối chuỗi SQL** (SQL injection).
+4. Mọi tham số truyền bằng `?` qua `truyVan()`, `goiThuTuc()` hoặc `goiHam()` (db.js tự đổi thành `@p1, @p2...`; `goiThuTuc` truyền theo vị trí). **Không nối chuỗi SQL** (SQL injection).
 5. Người thao tác (`ma_nv_xu_ly`, `ma_nv_nhan_tra`...) lấy từ `req.session.user.ma`, không lấy từ form (BR21, BR34).
 6. Lỗi: `catch (err) { datThongBao(req, 'loi', thongBaoLoi(err)); }` để hiện nguyên văn `BR10: ...`.
 7. Code đúng đặc tả giao diện M01–M12 của BTL1 (trường dữ liệu, nút), cô đối chiếu khi demo.

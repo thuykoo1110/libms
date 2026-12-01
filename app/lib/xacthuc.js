@@ -21,13 +21,13 @@ function khopMatKhau(matKhauNhap, daBam) {
 
 // Vai trò từ một dòng kết quả đăng nhập.
 //   can_bo   : nhân viên ĐANG LÀM (cán bộ thư viện hoặc quản trị viên), BR21
-//   quan_tri : nhân viên đang làm có chuc_vu = quản trị viên
+//   quan_tri : nhân viên đang làm có chuc_vu = quan_tri_vien
 //   doc_gia  : có bản ghi DOC_GIA (nhân viên cũng có thể là độc giả, BR04/BR34)
 function tinhVaiTro(dong) {
   const vaiTro = [];
-  if (dong.chuc_vu && dong.trang_thai_lam_viec === 'đang làm') {
+  if (dong.chuc_vu && dong.trang_thai_lam_viec === 'dang_lam') {
     vaiTro.push('can_bo');
-    if (dong.chuc_vu === 'quản trị viên') vaiTro.push('quan_tri');
+    if (dong.chuc_vu === 'quan_tri_vien') vaiTro.push('quan_tri');
   }
   if (Number(dong.la_doc_gia) === 1) vaiTro.push('doc_gia');
   return vaiTro;

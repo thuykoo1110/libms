@@ -1,6 +1,6 @@
 // =====================================================================
 // LibMS app | server.js  (mảng A: Thùy)
-// Kiến trúc: trình duyệt -> Express (route) -> pool mysql2 -> MySQL.
+// Kiến trúc: trình duyệt -> Express (route) -> pool mssql -> SQL Server.
 // Mọi file trong routes/ (không bắt đầu bằng _) được nạp tự động, nên mỗi
 // người chỉ thêm file route của mảng mình, không phải sửa file này.
 // =====================================================================

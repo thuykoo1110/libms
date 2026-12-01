@@ -17,14 +17,14 @@ const router = express.Router();
 router.get('/quay-muon-tra', canDangNhap, canQuyen('can_bo'), async (req, res, next) => {
   try {
     const dongDangMuon = await truyVan(
-      'SELECT * FROM PHIEU_MUON WHERE ma_doc_gia = ? ORDER BY ma_phieu_muon DESC LIMIT 20',
+      'SELECT TOP 20 * FROM PHIEU_MUON WHERE ma_doc_gia = ? ORDER BY ma_phieu_muon DESC',
       [String(req.query.ma_doc_gia || '')]
     );
     res.render('ten-view-cua-ban', { tieuDe: 'Quầy mượn trả', dongDangMuon });   // tạo views/ten-view-cua-ban.ejs
   } catch (err) { next(err); }
 });
 
-// Gọi thủ tục. Lỗi SIGNAL 'BR10: ...' hiện nguyên văn lên màn hình.
+// Gọi thủ tục. Lỗi THROW 'BR10: ...' hiện nguyên văn lên màn hình.
 router.post('/quay-muon-tra/muon', canDangNhap, canQuyen('can_bo'), async (req, res) => {
   try {
     // Người xử lý lấy từ PHIÊN ĐĂNG NHẬP (req.session.user.ma), không lấy từ form (BR21, BR34).
