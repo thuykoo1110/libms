@@ -38,13 +38,13 @@ BEGIN
     IF EXISTS (SELECT 1
                FROM @moi m
                JOIN NHAN_VIEN nv ON nv.ma_nguoi_dung = m.ma_nv
-               WHERE nv.trang_thai_lam_viec = 'nghi_viec')
+               WHERE nv.trang_thai_lam_viec = 'nghỉ việc')
         THROW 50020, N'BR20: Không thể phân công nhân viên đã nghỉ việc.', 1;
 
     -- (2) Số khu vực tối đa mỗi nhân viên trong một ca
     IF EXISTS (SELECT 1 FROM @moi)
     BEGIN
-        DECLARE @toi_da int = TRY_CONVERT(int, dbo.fn_lay_tham_so('SO_KHU_VUC_TOI_DA_MOI_CA', 'tat_ca'));
+        DECLARE @toi_da int = TRY_CONVERT(int, dbo.fn_lay_tham_so('SO_KHU_VUC_TOI_DA_MOI_CA', 'tất cả'));
         IF @toi_da IS NULL OR @toi_da < 1
             THROW 50028, N'BR28: Thiếu hoặc sai tham số SO_KHU_VUC_TOI_DA_MOI_CA.', 1;
 

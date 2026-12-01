@@ -59,12 +59,12 @@ GO
 --         - Độc giả không mượn cùng lúc >= 2 bản sao của cùng 1 tài liệu.
 --      d) Đồng bộ BAN_SAO & DAT_TRUOC:
 --         - Khi chèn dòng mượn mới (ngay_tra_thuc_te IS NULL):
---           kiểm tra bản sao đang 'san_sang' hoặc 'dang_giu_cho' cho đúng độc giả;
---           chuyển BAN_SAO.tinh_trang = 'dang_muon' và DAT_TRUOC ('san_sang_nhan') -> 'da_nhan'.
+--           kiểm tra bản sao đang 'sẵn sàng' hoặc 'đang giữ chỗ' cho đúng độc giả;
+--           chuyển BAN_SAO.tinh_trang = 'đang mượn' và DAT_TRUOC ('sẵn sàng nhận') -> 'đã nhận'.
 --         - Khi trả / báo mất / hư hỏng (chuyển từ NULL sang NOT NULL):
---           cập nhật BAN_SAO.tinh_trang thành 'san_sang' / 'hu_hong' / 'mat'.
---         - Khi tìm lại bản sao báo mất (tinh_trang_khi_tra từ 'mat' -> 'binh_thuong'):
---           cập nhật BAN_SAO.tinh_trang = 'san_sang'.
+--           cập nhật BAN_SAO.tinh_trang thành 'sẵn sàng' / 'hư hỏng' / 'mất'.
+--         - Khi tìm lại bản sao báo mất (tinh_trang_khi_tra từ 'mất' -> 'bình thường'):
+--           cập nhật BAN_SAO.tinh_trang = 'sẵn sàng'.
 -- ---------------------------------------------------------------------
 CREATE OR ALTER TRIGGER dbo.trg_c_ctpm_aiu
 ON CHI_TIET_PHIEU_MUON
@@ -143,11 +143,11 @@ BEGIN
     END;
 
     -- d1) Khi chèn dòng mượn mới (chưa trả): kiểm tra trạng thái bản sao & giữ chỗ,
-    --     sau đó đồng bộ BAN_SAO -> 'dang_muon' và DAT_TRUOC -> 'da_nhan'.
+    --     sau đó đồng bộ BAN_SAO -> 'đang mượn' và DAT_TRUOC -> 'đã nhận'.
     IF NOT EXISTS (SELECT 1 FROM deleted)
        AND EXISTS (SELECT 1 FROM inserted WHERE ngay_tra_thuc_te IS NULL)
     BEGIN
-        -- Bản sao phải ở khu 'muon_ve', tài liệu 'dang_phuc_vu' và không phải 'e-book' (BR08, BR24)
+        -- Bản sao phải ở khu 'mượn về', tài liệu 'đang phục vụ' và không phải 'e-book' (BR08, BR24)
         IF EXISTS (
             SELECT 1
             FROM inserted i
@@ -156,8 +156,8 @@ BEGIN
             JOIN KHU_VUC kv ON kv.ma_khu_vuc = bs.ma_khu_vuc
             JOIN TAI_LIEU tl ON tl.ma_tai_lieu = i.ma_tai_lieu
             WHERE i.ngay_tra_thuc_te IS NULL
-              AND (kv.loai_khu_vuc <> 'muon_ve'
-                   OR tl.trang_thai_phuc_vu <> 'dang_phuc_vu'
+              AND (kv.loai_khu_vuc <> 'mượn về'
+                   OR tl.trang_thai_phuc_vu <> 'đang phục vụ'
                    OR tl.loai_tai_lieu = 'e-book')
         )
         BEGIN
@@ -165,7 +165,7 @@ BEGIN
             THROW 50008, 'BR08: Ban sao khong thuoc khu vuc muon ve hoac tai lieu ngung phuc vu.', 1;
         END;
 
-        -- Bản sao phải đang 'san_sang', hoặc 'dang_giu_cho' cho đúng độc giả của phiếu mượn
+        -- Bản sao phải đang 'sẵn sàng', hoặc 'đang giữ chỗ' cho đúng độc giả của phiếu mượn
         IF EXISTS (
             SELECT 1
             FROM inserted i
@@ -173,16 +173,16 @@ BEGIN
             JOIN BAN_SAO bs ON bs.ma_tai_lieu = i.ma_tai_lieu
                            AND bs.so_thu_tu_ban_sao = i.so_thu_tu_ban_sao
             WHERE i.ngay_tra_thuc_te IS NULL
-              AND bs.tinh_trang <> 'san_sang'
+              AND bs.tinh_trang <> 'sẵn sàng'
               AND NOT (
-                  bs.tinh_trang = 'dang_giu_cho'
+                  bs.tinh_trang = 'đang giữ chỗ'
                   AND EXISTS (
                       SELECT 1
                       FROM DAT_TRUOC dt
                       WHERE dt.ma_doc_gia = pm.ma_doc_gia
                         AND dt.ma_tai_lieu_giu_cho = i.ma_tai_lieu
                         AND dt.so_thu_tu_giu_cho = i.so_thu_tu_ban_sao
-                        AND dt.trang_thai = 'san_sang_nhan'
+                        AND dt.trang_thai = 'sẵn sàng nhận'
                   )
               )
         )
@@ -193,18 +193,18 @@ BEGIN
 
         -- Hoàn tất yêu cầu đặt trước nếu độc giả đến nhận bản sao đang giữ chỗ
         UPDATE dt
-        SET dt.trang_thai = 'da_nhan'
+        SET dt.trang_thai = 'đã nhận'
         FROM DAT_TRUOC dt
         JOIN inserted i ON i.ma_tai_lieu = dt.ma_tai_lieu_giu_cho
                        AND i.so_thu_tu_ban_sao = dt.so_thu_tu_giu_cho
         JOIN PHIEU_MUON pm ON pm.ma_phieu_muon = i.ma_phieu_muon
         WHERE i.ngay_tra_thuc_te IS NULL
           AND dt.ma_doc_gia = pm.ma_doc_gia
-          AND dt.trang_thai = 'san_sang_nhan';
+          AND dt.trang_thai = 'sẵn sàng nhận';
 
-        -- Chuyển trạng thái bản sao sang 'dang_muon'
+        -- Chuyển trạng thái bản sao sang 'đang mượn'
         UPDATE bs
-        SET bs.tinh_trang = 'dang_muon'
+        SET bs.tinh_trang = 'đang mượn'
         FROM BAN_SAO bs
         JOIN inserted i ON i.ma_tai_lieu = bs.ma_tai_lieu
                        AND i.so_thu_tu_ban_sao = bs.so_thu_tu_ban_sao
@@ -223,9 +223,9 @@ BEGIN
     BEGIN
         UPDATE bs
         SET bs.tinh_trang = CASE i.tinh_trang_khi_tra
-                                WHEN 'binh_thuong' THEN 'san_sang'
-                                WHEN 'hu_hong'     THEN 'hu_hong'
-                                WHEN 'mat'         THEN 'mat'
+                                WHEN 'bình thường' THEN 'sẵn sàng'
+                                WHEN 'hư hỏng'     THEN 'hư hỏng'
+                                WHEN 'mất'         THEN 'mất'
                             END
         FROM BAN_SAO bs
         JOIN inserted i ON i.ma_tai_lieu = bs.ma_tai_lieu
@@ -235,24 +235,24 @@ BEGIN
           AND i.ngay_tra_thuc_te IS NOT NULL;
     END;
 
-    -- d3) Khi tìm lại bản sao đã báo mất (tinh_trang_khi_tra: 'mat' -> 'binh_thuong'):
-    --     đưa bản sao về 'san_sang' để thủ tục sp_tim_lai_ban_sao phân bổ tiếp (BR12, BR35).
+    -- d3) Khi tìm lại bản sao đã báo mất (tinh_trang_khi_tra: 'mất' -> 'bình thường'):
+    --     đưa bản sao về 'sẵn sàng' để thủ tục sp_tim_lai_ban_sao phân bổ tiếp (BR12, BR35).
     IF EXISTS (
         SELECT 1
         FROM inserted i
         JOIN deleted d ON d.ma_phieu_muon = i.ma_phieu_muon AND d.stt = i.stt
-        WHERE d.tinh_trang_khi_tra = 'mat'
-          AND i.tinh_trang_khi_tra = 'binh_thuong'
+        WHERE d.tinh_trang_khi_tra = 'mất'
+          AND i.tinh_trang_khi_tra = 'bình thường'
     )
     BEGIN
         UPDATE bs
-        SET bs.tinh_trang = 'san_sang'
+        SET bs.tinh_trang = 'sẵn sàng'
         FROM BAN_SAO bs
         JOIN inserted i ON i.ma_tai_lieu = bs.ma_tai_lieu
                        AND i.so_thu_tu_ban_sao = bs.so_thu_tu_ban_sao
         JOIN deleted d ON d.ma_phieu_muon = i.ma_phieu_muon AND d.stt = i.stt
-        WHERE d.tinh_trang_khi_tra = 'mat'
-          AND i.tinh_trang_khi_tra = 'binh_thuong';
+        WHERE d.tinh_trang_khi_tra = 'mất'
+          AND i.tinh_trang_khi_tra = 'bình thường';
     END;
 END;
 GO

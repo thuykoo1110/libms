@@ -36,8 +36,8 @@ BEGIN
         -- BR21: chỉ quản trị viên đang làm mới được quản lý ca trực
         IF NOT EXISTS (SELECT 1 FROM NHAN_VIEN
                        WHERE ma_nguoi_dung = @nguoi_thuc_hien
-                         AND chuc_vu = 'quan_tri_vien'
-                         AND trang_thai_lam_viec = 'dang_lam')
+                         AND chuc_vu = 'quản trị viên'
+                         AND trang_thai_lam_viec = 'đang làm')
             THROW 50021, N'BR21: Chỉ quản trị viên đang làm mới được phân công ca trực.', 1;
 
         IF NOT EXISTS (SELECT 1 FROM NHAN_VIEN WHERE ma_nguoi_dung = @ma_nv)
@@ -91,7 +91,7 @@ BEGIN
         INSERT INTO @ds (ma_dat_truoc, ma_tai_lieu, so_thu_tu)
         SELECT ma_dat_truoc, ma_tai_lieu, so_thu_tu_giu_cho
         FROM DAT_TRUOC
-        WHERE trang_thai = 'san_sang_nhan' AND han_nhan < @ngay_xet;
+        WHERE trang_thai = 'sẵn sàng nhận' AND han_nhan < @ngay_xet;
 
         -- Kết quả trả về
         DECLARE @ket_qua TABLE (ma_dat_truoc varchar(10), ma_tai_lieu varchar(10), so_thu_tu smallint,
@@ -106,11 +106,11 @@ BEGIN
             FROM @ds
             ORDER BY ma_tai_lieu, ma_dat_truoc;
 
-            -- Đọc lại có khóa: chỉ xử lý nếu yêu cầu vẫn 'san_sang_nhan' và vẫn quá hạn
+            -- Đọc lại có khóa: chỉ xử lý nếu yêu cầu vẫn 'sẵn sàng nhận' và vẫn quá hạn
             IF EXISTS (SELECT 1 FROM DAT_TRUOC WITH (UPDLOCK, HOLDLOCK)
-                       WHERE ma_dat_truoc = @dt AND trang_thai = 'san_sang_nhan' AND han_nhan < @ngay_xet)
+                       WHERE ma_dat_truoc = @dt AND trang_thai = 'sẵn sàng nhận' AND han_nhan < @ngay_xet)
             BEGIN
-                UPDATE DAT_TRUOC SET trang_thai = 'het_han' WHERE ma_dat_truoc = @dt;
+                UPDATE DAT_TRUOC SET trang_thai = 'hết hạn' WHERE ma_dat_truoc = @dt;
 
                 -- BR12: phân bổ lại bản sao vừa được nhả
                 EXEC dbo.sp_phan_bo_ban_sao @tl, @stt, @ngay_xet;
@@ -119,7 +119,7 @@ BEGIN
                 VALUES (@dt, @tl, @stt,
                         (SELECT ma_doc_gia FROM DAT_TRUOC
                          WHERE ma_tai_lieu_giu_cho = @tl AND so_thu_tu_giu_cho = @stt
-                           AND trang_thai = 'san_sang_nhan'),
+                           AND trang_thai = 'sẵn sàng nhận'),
                         (SELECT tinh_trang FROM BAN_SAO
                          WHERE ma_tai_lieu = @tl AND so_thu_tu_ban_sao = @stt));
             END;

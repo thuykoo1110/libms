@@ -4,7 +4,7 @@ GO
 BEGIN TRY
  BEGIN TRAN;
  SELECT * FROM THAM_SO_HE_THONG WHERE ma_tham_so='KY_TEST';
-EXEC dbo.sp_them_tham_so 'ND001','KY_TEST','tat_ca','3';
+EXEC dbo.sp_them_tham_so 'ND001','KY_TEST','tất cả','3';
 SELECT * FROM THAM_SO_HE_THONG WHERE ma_tham_so='KY_TEST';IF NOT (EXISTS(SELECT 1 FROM THAM_SO_HE_THONG WHERE ma_tham_so='KY_TEST' AND gia_tri='3')) THROW 51998,N'Sai kết quả mong đợi.',1;
  ROLLBACK;
  PRINT N'PASS 01: 2.1.a Thêm';
@@ -17,7 +17,7 @@ GO
 -- 02   Sai quyền
 BEGIN TRY
  BEGIN TRAN;
- EXEC dbo.sp_them_tham_so 'ND003','KY_TEST','tat_ca','3';
+ EXEC dbo.sp_them_tham_so 'ND003','KY_TEST','tất cả','3';
  ROLLBACK;
  THROW 51999,N'FAIL: Câu lệnh sai đã lọt qua.',1;
 END TRY
@@ -30,7 +30,7 @@ GO
 -- 03   Trùng khóa
 BEGIN TRY
  BEGIN TRAN;
- EXEC dbo.sp_them_tham_so 'ND001','SO_NGAY_GIU_CHO','tat_ca','3';
+ EXEC dbo.sp_them_tham_so 'ND001','SO_NGAY_GIU_CHO','tất cả','3';
  ROLLBACK;
  THROW 51999,N'FAIL: Câu lệnh sai đã lọt qua.',1;
 END TRY
@@ -56,7 +56,7 @@ GO
 -- 05   Giờ sai
 BEGIN TRY
  BEGIN TRAN;
- EXEC dbo.sp_them_tham_so 'ND001','GIO_BAT_DAU','ca_sang','27:61';
+ EXEC dbo.sp_them_tham_so 'ND001','GIO_BAT_DAU','ca sáng','27:61';
  ROLLBACK;
  THROW 51999,N'FAIL: Câu lệnh sai đã lọt qua.',1;
 END TRY
@@ -69,7 +69,7 @@ GO
 -- 06   Sai tỷ lệ
 BEGIN TRY
  BEGIN TRAN;
- EXEC dbo.sp_them_tham_so 'ND001','TY_LE_PHAT_MAT','tat_ca','99';
+ EXEC dbo.sp_them_tham_so 'ND001','TY_LE_PHAT_MAT','tất cả','99';
  ROLLBACK;
  THROW 51999,N'FAIL: Câu lệnh sai đã lọt qua.',1;
 END TRY
@@ -82,7 +82,7 @@ GO
 -- 07   2.2.a INSERT hợp lệ
 BEGIN TRY
  BEGIN TRAN;
- INSERT PHIEU_PHAT(ma_phieu_phat,loai_phat,so_tien,ngay_lap,ma_phieu_muon,stt_chi_tiet) VALUES('PPTEST','qua_han',2000,GETDATE(),'PM006',1); SELECT * FROM PHIEU_PHAT WHERE ma_phieu_phat='PPTEST';
+ INSERT PHIEU_PHAT(ma_phieu_phat,loai_phat,so_tien,ngay_lap,ma_phieu_muon,stt_chi_tiet) VALUES('PPTEST','quá hạn',2000,GETDATE(),'PM006',1); SELECT * FROM PHIEU_PHAT WHERE ma_phieu_phat='PPTEST';
  ROLLBACK;
  PRINT N'PASS 07: 2.2.a INSERT hợp lệ';
 END TRY
@@ -94,7 +94,7 @@ GO
 -- 08   INSERT mới đã thu
 BEGIN TRY
  BEGIN TRAN;
- INSERT PHIEU_PHAT(ma_phieu_phat,loai_phat,so_tien,ngay_lap,ma_phieu_muon,stt_chi_tiet,trang_thai,ngay_thu,phuong_thuc_thu,ma_nv_thu) VALUES('PPTEST','qua_han',2000,GETDATE(),'PM006',1,'da_thu',GETDATE(),'tien_mat','ND003');
+ INSERT PHIEU_PHAT(ma_phieu_phat,loai_phat,so_tien,ngay_lap,ma_phieu_muon,stt_chi_tiet,trang_thai,ngay_thu,phuong_thuc_thu,ma_nv_thu) VALUES('PPTEST','quá hạn',2000,GETDATE(),'PM006',1,'đã thu',GETDATE(),'tiền mặt','ND003');
  ROLLBACK;
  THROW 51999,N'FAIL: Câu lệnh sai đã lọt qua.',1;
 END TRY
@@ -107,7 +107,7 @@ GO
 -- 09   Thu đúng
 BEGIN TRY
  BEGIN TRAN;
- SELECT * FROM PHIEU_PHAT WHERE ma_phieu_phat='PP003'; EXEC dbo.sp_thu_phat 'PP003','ND003','tien_mat'; SELECT * FROM PHIEU_PHAT WHERE ma_phieu_phat='PP003';IF NOT (EXISTS(SELECT 1 FROM PHIEU_PHAT WHERE ma_phieu_phat='PP003' AND trang_thai='da_thu')) THROW 51998,N'Sai kết quả mong đợi.',1;
+ SELECT * FROM PHIEU_PHAT WHERE ma_phieu_phat='PP003'; EXEC dbo.sp_thu_phat 'PP003','ND003','tiền mặt'; SELECT * FROM PHIEU_PHAT WHERE ma_phieu_phat='PP003';IF NOT (EXISTS(SELECT 1 FROM PHIEU_PHAT WHERE ma_phieu_phat='PP003' AND trang_thai='đã thu')) THROW 51998,N'Sai kết quả mong đợi.',1;
  ROLLBACK;
  PRINT N'PASS 09: Thu đúng';
 END TRY
@@ -182,7 +182,7 @@ GO
 -- 15   Thu lại
 BEGIN TRY
  BEGIN TRAN;
- EXEC dbo.sp_thu_phat 'PP001','ND003','tien_mat';
+ EXEC dbo.sp_thu_phat 'PP001','ND003','tiền mặt';
  ROLLBACK;
  THROW 51999,N'FAIL: Câu lệnh sai đã lọt qua.',1;
 END TRY
@@ -220,7 +220,7 @@ GO
 -- 18   Hủy và cấp lại FIFO
 BEGIN TRY
  BEGIN TRAN;
- EXEC dbo.sp_huy_dat_truoc 'DT001','ND018';IF NOT (EXISTS(SELECT 1 FROM DAT_TRUOC WHERE ma_dat_truoc='DT002' AND trang_thai='san_sang_nhan')) THROW 51998,N'Sai kết quả mong đợi.',1; SELECT * FROM DAT_TRUOC WHERE ma_dat_truoc IN ('DT001','DT002');
+ EXEC dbo.sp_huy_dat_truoc 'DT001','ND018';IF NOT (EXISTS(SELECT 1 FROM DAT_TRUOC WHERE ma_dat_truoc='DT002' AND trang_thai='sẵn sàng nhận')) THROW 51998,N'Sai kết quả mong đợi.',1; SELECT * FROM DAT_TRUOC WHERE ma_dat_truoc IN ('DT001','DT002');
  ROLLBACK;
  PRINT N'PASS 18: Hủy và cấp lại FIFO';
 END TRY
@@ -258,8 +258,8 @@ GO
 -- 21   Đặt hợp lệ
 BEGIN TRY
  BEGIN TRAN;
- UPDATE THE_THU_VIEN SET ngay_cap=DATEADD(day,-1,GETDATE()),ngay_het_han=DATEADD(day,60,GETDATE()),trang_thai='hoat_dong' WHERE ma_doc_gia='ND022';
-UPDATE BAN_SAO SET tinh_trang='dang_muon' WHERE ma_tai_lieu='TL001' AND tinh_trang='san_sang' AND so_thu_tu_ban_sao=1;
+ UPDATE THE_THU_VIEN SET ngay_cap=DATEADD(day,-1,GETDATE()),ngay_het_han=DATEADD(day,60,GETDATE()),trang_thai='hoạt động' WHERE ma_doc_gia='ND022';
+UPDATE BAN_SAO SET tinh_trang='đang mượn' WHERE ma_tai_lieu='TL001' AND tinh_trang='sẵn sàng' AND so_thu_tu_ban_sao=1;
 EXEC dbo.sp_dat_truoc 'DTTEST','ND022','TL001'; SELECT * FROM DAT_TRUOC WHERE ma_dat_truoc='DTTEST';
  ROLLBACK;
  PRINT N'PASS 21: Đặt hợp lệ';
@@ -285,7 +285,7 @@ GO
 -- 23   Phần thêm lập phạt thật
 BEGIN TRY
  BEGIN TRAN;
- UPDATE CHI_TIET_PHIEU_MUON SET ngay_tra_thuc_te=DATEADD(day,3,han_tra),ma_nv_nhan_tra='ND003',tinh_trang_khi_tra='binh_thuong' WHERE ma_phieu_muon='PM002' AND stt=1; EXEC dbo.sp_lap_phieu_phat 'PPTEST','PM002',1,'qua_han',NULL,'ND003'; SELECT * FROM PHIEU_PHAT WHERE ma_phieu_phat='PPTEST';IF NOT (EXISTS(SELECT 1 FROM PHIEU_PHAT WHERE ma_phieu_phat='PPTEST' AND so_tien=6000)) THROW 51998,N'Sai kết quả mong đợi.',1;
+ UPDATE CHI_TIET_PHIEU_MUON SET ngay_tra_thuc_te=DATEADD(day,3,han_tra),ma_nv_nhan_tra='ND003',tinh_trang_khi_tra='bình thường' WHERE ma_phieu_muon='PM002' AND stt=1; EXEC dbo.sp_lap_phieu_phat 'PPTEST','PM002',1,'quá hạn',NULL,'ND003'; SELECT * FROM PHIEU_PHAT WHERE ma_phieu_phat='PPTEST';IF NOT (EXISTS(SELECT 1 FROM PHIEU_PHAT WHERE ma_phieu_phat='PPTEST' AND so_tien=6000)) THROW 51998,N'Sai kết quả mong đợi.',1;
  ROLLBACK;
  PRINT N'PASS 23: Phần thêm lập phạt thật';
 END TRY
@@ -297,7 +297,7 @@ GO
 -- 24   Chưa trả
 BEGIN TRY
  BEGIN TRAN;
- EXEC dbo.sp_lap_phieu_phat 'PPTEST','PM002',1,'qua_han',NULL,'ND003';
+ EXEC dbo.sp_lap_phieu_phat 'PPTEST','PM002',1,'quá hạn',NULL,'ND003';
  ROLLBACK;
  THROW 51999,N'FAIL: Câu lệnh sai đã lọt qua.',1;
 END TRY
@@ -310,10 +310,10 @@ GO
 -- 25   Trần hư hỏng
 BEGIN TRY
  BEGIN TRAN;
- UPDATE CHI_TIET_PHIEU_MUON SET ngay_tra_thuc_te=DATEADD(day,400,han_tra),ma_nv_nhan_tra='ND003',tinh_trang_khi_tra='hu_hong' WHERE ma_phieu_muon='PM002' AND stt=1; EXEC dbo.sp_lap_phieu_phat 'PPT1','PM002',1,'qua_han',NULL,'ND003'; EXEC dbo.sp_lap_phieu_phat 'PPT2','PM002',1,'hu_hong',999999,'ND003'; DECLARE @gia_bia decimal(18,0), @ngay_phat decimal(18,4), @ty_le decimal(18,4);
+ UPDATE CHI_TIET_PHIEU_MUON SET ngay_tra_thuc_te=DATEADD(day,400,han_tra),ma_nv_nhan_tra='ND003',tinh_trang_khi_tra='hư hỏng' WHERE ma_phieu_muon='PM002' AND stt=1; EXEC dbo.sp_lap_phieu_phat 'PPT1','PM002',1,'quá hạn',NULL,'ND003'; EXEC dbo.sp_lap_phieu_phat 'PPT2','PM002',1,'hư hỏng',999999,'ND003'; DECLARE @gia_bia decimal(18,0), @ngay_phat decimal(18,4), @ty_le decimal(18,4);
  SELECT @gia_bia=t.gia_bia FROM CHI_TIET_PHIEU_MUON c JOIN TAI_LIEU t ON t.ma_tai_lieu=c.ma_tai_lieu WHERE c.ma_phieu_muon='PM002' AND c.stt=1;
- SELECT @ngay_phat=TRY_CONVERT(decimal(18,4),dbo.fn_lay_tham_so('MUC_PHAT_QUA_HAN','tat_ca')),
-        @ty_le=TRY_CONVERT(decimal(18,4),dbo.fn_lay_tham_so('TY_LE_PHAT_MAT','tat_ca'));
+ SELECT @ngay_phat=TRY_CONVERT(decimal(18,4),dbo.fn_lay_tham_so('MUC_PHAT_QUA_HAN','tất cả')),
+        @ty_le=TRY_CONVERT(decimal(18,4),dbo.fn_lay_tham_so('TY_LE_PHAT_MAT','tất cả'));
  DECLARE @qh decimal(18,0)=CASE WHEN 400*@ngay_phat>@gia_bia THEN @gia_bia ELSE 400*@ngay_phat END;
  DECLARE @hh decimal(18,0);
  SELECT @hh=MIN(v) FROM (VALUES (CAST(999999 AS decimal(18,0))),(@gia_bia),(ROUND(@gia_bia*@ty_le/100,0)-@qh)) x(v);
@@ -475,7 +475,7 @@ GO
 -- 37   CHECK PHIEU_PHAT pp_cancel
 BEGIN TRY
  BEGIN TRAN;
- UPDATE PHIEU_PHAT SET trang_thai='da_huy' WHERE ma_phieu_phat='PP003';
+ UPDATE PHIEU_PHAT SET trang_thai='đã hủy' WHERE ma_phieu_phat='PP003';
  ROLLBACK;
  THROW 51999,N'FAIL: Câu lệnh sai đã lọt qua.',1;
 END TRY
@@ -488,7 +488,7 @@ GO
 -- 38   CHECK PHIEU_PHAT pp_payment
 BEGIN TRY
  BEGIN TRAN;
- UPDATE PHIEU_PHAT SET trang_thai='da_thu',ngay_thu=GETDATE(),phuong_thuc_thu='tien_mat' WHERE ma_phieu_phat='PP003';
+ UPDATE PHIEU_PHAT SET trang_thai='đã thu',ngay_thu=GETDATE(),phuong_thuc_thu='tiền mặt' WHERE ma_phieu_phat='PP003';
  ROLLBACK;
  THROW 51999,N'FAIL: Câu lệnh sai đã lọt qua.',1;
 END TRY
@@ -501,7 +501,7 @@ GO
 -- 39   CHECK PHIEU_PHAT pp_method
 BEGIN TRY
  BEGIN TRAN;
- UPDATE PHIEU_PHAT SET trang_thai='da_thu',ngay_thu=GETDATE(),phuong_thuc_thu='sai',ma_nv_thu='ND003' WHERE ma_phieu_phat='PP003';
+ UPDATE PHIEU_PHAT SET trang_thai='đã thu',ngay_thu=GETDATE(),phuong_thuc_thu='sai',ma_nv_thu='ND003' WHERE ma_phieu_phat='PP003';
  ROLLBACK;
  THROW 51999,N'FAIL: Câu lệnh sai đã lọt qua.',1;
 END TRY
@@ -514,7 +514,7 @@ GO
 -- 40   CHECK PHIEU_PHAT pp_date
 BEGIN TRY
  BEGIN TRAN;
- UPDATE PHIEU_PHAT SET trang_thai='da_thu',ngay_thu=DATEADD(day,-1,ngay_lap),phuong_thuc_thu='tien_mat',ma_nv_thu='ND003' WHERE ma_phieu_phat='PP003';
+ UPDATE PHIEU_PHAT SET trang_thai='đã thu',ngay_thu=DATEADD(day,-1,ngay_lap),phuong_thuc_thu='tiền mặt',ma_nv_thu='ND003' WHERE ma_phieu_phat='PP003';
  ROLLBACK;
  THROW 51999,N'FAIL: Câu lệnh sai đã lọt qua.',1;
 END TRY
@@ -553,7 +553,7 @@ GO
 -- 43   Khóa thẻ tài khoản và hủy giữ chỗ
 BEGIN TRY
  BEGIN TRAN;
- UPDATE NGUOI_DUNG SET trang_thai_tai_khoan='khoa' WHERE ma_nguoi_dung='ND018'; EXEC dbo.sp_d_huy_dat_truoc_he_thong 'ND018',NULL;IF NOT (EXISTS(SELECT 1 FROM DAT_TRUOC WHERE ma_dat_truoc='DT001' AND trang_thai='da_huy')) THROW 51998,N'Sai kết quả mong đợi.',1;
+ UPDATE NGUOI_DUNG SET trang_thai_tai_khoan='khóa' WHERE ma_nguoi_dung='ND018'; EXEC dbo.sp_d_huy_dat_truoc_he_thong 'ND018',NULL;IF NOT (EXISTS(SELECT 1 FROM DAT_TRUOC WHERE ma_dat_truoc='DT001' AND trang_thai='đã hủy')) THROW 51998,N'Sai kết quả mong đợi.',1;
  ROLLBACK;
  PRINT N'PASS 43: Khóa thẻ tài khoản và hủy giữ chỗ';
 END TRY
@@ -600,15 +600,15 @@ END TRY BEGIN CATCH
 END CATCH;
 GO
 -- 47   FR33 - kiểm tra tổng hai tháng trên seed đã chốt
-IF NOT EXISTS(SELECT 1 FROM PHIEU_PHAT WHERE ngay_lap>='20260301' AND ngay_lap<'20260401' AND trang_thai<>'da_huy' AND loai_phat='mat' HAVING SUM(so_tien)=1200000)
- OR NOT EXISTS(SELECT 1 FROM PHIEU_PHAT WHERE ngay_lap>='20260401' AND ngay_lap<'20260501' AND trang_thai<>'da_huy' AND loai_phat='qua_han' HAVING SUM(so_tien)=12000)
+IF NOT EXISTS(SELECT 1 FROM PHIEU_PHAT WHERE ngay_lap>='20260301' AND ngay_lap<'20260401' AND trang_thai<>'đã hủy' AND loai_phat='mất' HAVING SUM(so_tien)=1200000)
+ OR NOT EXISTS(SELECT 1 FROM PHIEU_PHAT WHERE ngay_lap>='20260401' AND ngay_lap<'20260501' AND trang_thai<>'đã hủy' AND loai_phat='quá hạn' HAVING SUM(so_tien)=12000)
  THROW 51998,N'FR33: Kiểm tra seed và tổng tháng.',1;
 GO
 -- 48   BR13 - còn bản khả dụng thì không cho đặt
 BEGIN TRY
  BEGIN TRAN;
- UPDATE THE_THU_VIEN SET ngay_cap=DATEADD(day,-1,GETDATE()),ngay_het_han=DATEADD(day,60,GETDATE()),trang_thai='hoat_dong' WHERE ma_doc_gia='ND022';
- UPDATE BAN_SAO SET tinh_trang='san_sang' WHERE ma_tai_lieu='TL001' AND so_thu_tu_ban_sao=1;
+ UPDATE THE_THU_VIEN SET ngay_cap=DATEADD(day,-1,GETDATE()),ngay_het_han=DATEADD(day,60,GETDATE()),trang_thai='hoạt động' WHERE ma_doc_gia='ND022';
+ UPDATE BAN_SAO SET tinh_trang='sẵn sàng' WHERE ma_tai_lieu='TL001' AND so_thu_tu_ban_sao=1;
  EXEC dbo.sp_dat_truoc 'DTTEST','ND022','TL001';
  ROLLBACK;
  THROW 51999,N'FAIL: Cho đặt khi còn bản khả dụng.',1;

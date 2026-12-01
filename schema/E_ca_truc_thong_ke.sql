@@ -10,7 +10,7 @@ CREATE TABLE CA_TRUC (
     CONSTRAINT pk_ca_truc PRIMARY KEY (ma_ca),
     -- BR01
     CONSTRAINT uq_ca_truc_ten_ca_ngay_truc UNIQUE (ten_ca, ngay_truc),
-    CONSTRAINT chk_ca_truc_ten_ca CHECK (ten_ca IN ('sang', 'chieu', 'toi')),
+    CONSTRAINT chk_ca_truc_ten_ca CHECK (ten_ca IN ('sáng', 'chiều', 'tối')),
     CONSTRAINT chk_ca_truc_gio CHECK (gio_ket_thuc > gio_bat_dau)
 );
 GO

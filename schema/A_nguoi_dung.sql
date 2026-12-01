@@ -14,14 +14,14 @@ create table NGUOI_DUNG (
     ten_dang_nhap           varchar(50)     not null,   
     mat_khau_ma_hoa         varchar(255)    not null,   
     trang_thai_tai_khoan    varchar(20)     not null    
-        constraint df_nguoi_dung_trang_thai default 'hoat_dong',
+        constraint df_nguoi_dung_trang_thai default 'hoạt động',
  
     constraint pk_ma_nguoi_dung primary key (ma_nguoi_dung),
     constraint uq_nguoi_dung_email unique (email),
     constraint uq_nguoi_dung_ten_dang_nhap unique (ten_dang_nhap),
-    constraint chk_nguoi_dung_gioi_tinh check (gioi_tinh in ('nam', 'nu')),
+    constraint chk_nguoi_dung_gioi_tinh check (gioi_tinh in ('nam', 'nữ')),
     constraint chk_nguoi_dung_trang_thai_tai_khoan
-        check (trang_thai_tai_khoan in ('hoat_dong', 'khoa'))
+        check (trang_thai_tai_khoan in ('hoạt động', 'khóa'))
 );
  
 -- NGUOI_DUNG_SDT 
@@ -55,7 +55,7 @@ create table DIA_CHI_LIEN_HE (
     constraint pk_dia_chi_lien_he
         primary key (ma_nguoi_dung, loai_dia_chi, so_nha, duong, phuong_xa, tinh_thanh),
     constraint chk_dia_chi_lien_he_local
-        check (loai_dia_chi in ('thuong_tru', 'tam_tru'))
+        check (loai_dia_chi in ('thường trú', 'tạm trú'))
 );
  
 -- DOC_GIA 
@@ -85,7 +85,7 @@ create table GIANG_VIEN (
     constraint pk_giang_vien primary key (ma_nguoi_dung),
     constraint uq_giang_vien_ma_giang_vien unique (ma_giang_vien),
     constraint chk_giang_vien_hoc_vi
-        check (hoc_vi in ('cu_nhan', 'ky_su', 'thac_si', 'tien_si'))
+        check (hoc_vi in ('cử nhân', 'kỹ sư', 'thạc sĩ', 'tiến sĩ'))
 );
  
 -- NHAN_VIEN_KHAC (lớp con của DOC_GIA, trước đây là CAN_BO_TRUONG)
@@ -102,18 +102,18 @@ create table NHAN_VIEN (
     ma_nguoi_dung       varchar(10)     not null,   -- D_MA_ND
     ma_nhan_vien        varchar(20)     not null,   -- D_MA_NGHIEP_VU
     ngay_vao_lam        date            not null,   -- D_NGAY
-    chuc_vu             varchar(20)     not null,   -- D_TRANG_THAI (CHUC_VU)
+    chuc_vu             varchar(30)     not null,   -- D_TRANG_THAI (CHUC_VU); varchar tính theo byte, "cán bộ thư viện" dài 21 byte
     luong_co_ban        decimal(12,0)   null,       -- D_TIEN
     trang_thai_lam_viec varchar(20)     not null    -- D_TRANG_THAI (TT_LAM_VIEC)
-        constraint df_nhan_vien_trang_thai default 'dang_lam',
+        constraint df_nhan_vien_trang_thai default 'đang làm',
     ma_nguoi_quan_ly    varchar(10)     null,       -- D_MA_ND
  
     constraint pk_nhan_vien primary key (ma_nguoi_dung),
     constraint uq_nhan_vien_ma_nhan_vien unique (ma_nhan_vien),
     constraint chk_nhan_vien_chuc_vu
-        check (chuc_vu in ('can_bo_thu_vien', 'quan_tri_vien')),
+        check (chuc_vu in ('cán bộ thư viện', 'quản trị viên')),
     constraint chk_nhan_vien_trang_thai_lam_viec
-        check (trang_thai_lam_viec in ('dang_lam', 'nghi_viec')),
+        check (trang_thai_lam_viec in ('đang làm', 'nghỉ việc')),
     constraint chk_nhan_vien_luong_khong_am     
         check (luong_co_ban >= 0),
     constraint chk_nhan_vien_khong_tu_quan_ly   -- nhân viên không tự quản lý mình
@@ -130,7 +130,7 @@ create table THE_THU_VIEN (
     constraint pk_the_thu_vien primary key (so_the),
     constraint uq_the_thu_vien_ma_doc_gia unique (ma_doc_gia),
     constraint chk_the_thu_vien_trang_thai
-        check (trang_thai in ('hoat_dong', 'khoa', 'bao_mat')),
+        check (trang_thai in ('hoạt động', 'khóa', 'báo mất')),
     constraint chk_the_thu_vien_het_han_sau_cap     -- BR03
         check (ngay_cap < ngay_het_han)
 );
@@ -144,8 +144,8 @@ create table THAM_SO_HE_THONG (
     mo_ta           varchar(255)    null,       -- D_GHI_CHU
     constraint pk_tham_so_he_thong primary key (ma_tham_so, pham_vi_ap_dung),
     constraint chk_tham_so_pham_vi
-        check (pham_vi_ap_dung in ('sinh_vien', 'giang_vien', 'nhan_vien_khac',
-                                   'ca_sang', 'ca_chieu', 'ca_toi', 'tat_ca')),
+        check (pham_vi_ap_dung in ('sinh viên', 'giảng viên', 'nhân viên khác',
+                                   'ca sáng', 'ca chiều', 'ca tối', 'tất cả')),
 
     constraint chk_tham_so_dinh_dang check (
         (  

@@ -142,8 +142,8 @@ WHERE name = 'libms';
 | Phần | Nghĩa | Vì sao cần |
 |---|---|---|
 | `Vietnamese_100` | Quy tắc so sánh, sắp xếp tiếng Việt | `ORDER BY ten` xếp đúng thứ tự chữ Việt |
-| `CI` | Không phân biệt hoa thường | `'Hoat_Dong'` = `'hoat_dong'` khi so sánh |
-| `AS` | **Có phân biệt dấu** | `'mat'` khác `'mất'`, nên CHECK `IN (...)` kiểm tra chặt |
+| `CI` | Không phân biệt hoa thường | `'Hoạt động'` = `'hoạt động'` khi so sánh |
+| `AS` | **Có phân biệt dấu** | `'mat'` khác `'mất'`, `'khoá'` khác `'khóa'`, nên CHECK `IN (...)` chặn giá trị gõ sai dấu |
 | `SC` | Hỗ trợ đủ ký tự Unicode | |
 | `UTF8` | Cột `varchar` lưu dạng UTF-8 | Chữ có dấu lưu đúng mà không phải đổi sang `nvarchar` hay viết `N'...'` |
 
@@ -152,7 +152,36 @@ Hai lưu ý:
 - **`varchar(n)` tính theo byte, không theo ký tự.** Một chữ có dấu như "ồ" chiếm 3 byte, nên `varchar(50)` có thể chứa ít hơn 50 chữ. Họ tên, địa chỉ vẫn dư chỗ. Cột nào chứa câu dài (mô tả, bình luận) thì để độ dài rộng.
 - **Mọi file `.sql` mở đầu bằng `USE libms; GO`.** Thiếu dòng này, chạy nhầm trong tab đang đứng ở `master` sẽ bị lỗi kiểu *Cannot find the object ...* hoặc *Invalid object name ...*.
 
-Giá trị liệt kê viết **không dấu, gạch dưới** (`'hoat_dong'`, `'sinh_vien'`, `'tat_ca'`). Dữ liệu tự do (họ tên, địa chỉ, mô tả) được viết có dấu.
+Giá trị liệt kê viết **có dấu, cách nhau bằng khoảng trắng** (`'hoạt động'`, `'sinh viên'`, `'tất cả'`, `'đang giữ chỗ'`). Dữ liệu tự do (họ tên, địa chỉ, mô tả) cũng viết có dấu.
+
+**Chép đúng giá trị từ bảng dưới, không tự gõ lại.** Tiếng Việt có hai kiểu đặt dấu (`khóa`/`khoá`, `đã hủy`/`đã huỷ`, `kỹ sư`/`kĩ sư`, `thanh lý`/`thanh lí`). Nhóm dùng **kiểu dấu mới** (cột bên dưới). Gõ lệch kiểu thì INSERT bị CHECK chặn ngay, nhưng trong `WHERE` thì **không báo lỗi gì, chỉ trả 0 dòng**: lỗi khó thấy nhất.
+
+| Cột | Giá trị |
+|---|---|
+| NGUOI_DUNG.trang_thai_tai_khoan | `hoạt động`, `khóa` |
+| NGUOI_DUNG.gioi_tinh | `nam`, `nữ` |
+| DIA_CHI_LIEN_HE.loai_dia_chi | `thường trú`, `tạm trú` |
+| GIANG_VIEN.hoc_vi | `cử nhân`, `kỹ sư`, `thạc sĩ`, `tiến sĩ` |
+| NHAN_VIEN.chuc_vu | `cán bộ thư viện`, `quản trị viên` |
+| NHAN_VIEN.trang_thai_lam_viec | `đang làm`, `nghỉ việc` |
+| THE_THU_VIEN.trang_thai | `hoạt động`, `khóa`, `báo mất` |
+| THAM_SO_HE_THONG.pham_vi_ap_dung | `sinh viên`, `giảng viên`, `nhân viên khác`, `ca sáng`, `ca chiều`, `ca tối`, `tất cả` |
+| TAI_LIEU.loai_tai_lieu | `sách in`, `giáo trình`, `luận văn`, `e-book` |
+| TAI_LIEU.trang_thai_phuc_vu | `đang phục vụ`, `ngừng phục vụ` |
+| VIET.vai_tro | `tác giả chính`, `đồng tác giả`, `chủ biên`, `dịch giả` |
+| KHU_VUC.loai_khu_vuc | `đọc tại chỗ`, `mượn về`, `tham khảo`, `luận văn` |
+| BAN_SAO.tinh_trang | `sẵn sàng`, `đang mượn`, `đang giữ chỗ`, `hư hỏng`, `mất`, `thanh lý` |
+| NHA_CUNG_CAP.trang_thai_hop_tac | `đang hợp tác`, `ngừng hợp tác` |
+| PHIEU_NHAP.hinh_thuc_nhap | `mua`, `biếu tặng`, `nộp lưu chiểu` |
+| CHI_TIET_PHIEU_MUON.tinh_trang_khi_tra | `bình thường`, `hư hỏng`, `mất` |
+| DAT_TRUOC.trang_thai | `đang chờ`, `sẵn sàng nhận`, `đã nhận`, `đã hủy`, `hết hạn` |
+| PHIEU_PHAT.loai_phat | `quá hạn`, `hư hỏng`, `mất` |
+| PHIEU_PHAT.trang_thai | `chưa thu`, `đã thu`, `đã hủy` |
+| PHIEU_PHAT.phuong_thuc_thu | `tiền mặt`, `chuyển khoản` |
+| DANH_GIA.trang_thai_hien_thi | `hiện`, `ẩn` |
+| CA_TRUC.ten_ca | `sáng`, `chiều`, `tối` |
+
+Cột `varchar(20)` tính theo byte: `'cán bộ thư viện'` dài 21 byte nên `NHAN_VIEN.chuc_vu` là `varchar(30)`. Biến, tham số chứa giá trị liệt kê nên khai `varchar(30)` hoặc `nvarchar(20)`, khai thiếu thì SQL Server **cắt cụt không báo lỗi** khi gán vào biến.
 
 ### Lưu ý khi chuyển code MySQL sang SQL Server
 
@@ -267,8 +296,8 @@ Bản báo cáo main 12 thêm BR36, BR37 và sửa BR11, BR13, BR14, BR16, BR21,
 ## Quyết định đã chốt
 
 - [x] Hệ quản trị: **SQL Server 2019+** (đổi từ MySQL, 11/2026), collation `Vietnamese_100_CI_AS_SC_UTF8`
-- [x] Giá trị liệt kê: **không dấu, gạch dưới** (`'hoat_dong'`), theo từ điển dữ liệu bản SQL Server (trước đây là có dấu)
-- [x] Lớp con "cán bộ trường" của DOC_GIA đổi thành **NHAN_VIEN_KHAC** (cột `ma_nhan_vien_khac`, phạm vi tham số `'nhan_vien_khac'`)
+- [x] Giá trị liệt kê: **có dấu** (`'hoạt động'`, `'đang giữ chỗ'`), kiểu dấu mới, chép từ bảng ở mục Hệ quản trị CSDL (12/2026 đổi lại từ không dấu, để thống nhất với mảng B và ứng dụng)
+- [x] Lớp con "cán bộ trường" của DOC_GIA đổi thành **NHAN_VIEN_KHAC** (cột `ma_nhan_vien_khac`, phạm vi tham số `'nhân viên khác'`)
 - [x] S1: nhân viên thư viện được mượn sách, chuyên biệt hóa NGUOI_DUNG đổi sang **chồng lấn** (o), thêm BR34. Báo cáo BTL2 phải sửa câu ở mục 3.2.1 (đang ghi "rời nhau") và ghi vào bảng thay đổi ở Phụ lục
 - [x] S4: **không làm** THONG_BAO, đã ghi vào phạm vi
 - [x] S5: **có làm** hình thức nhập (mua, biếu tặng, nộp lưu chiểu), `ma_ncc` chỉ bắt buộc khi mua
