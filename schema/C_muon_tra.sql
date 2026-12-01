@@ -5,7 +5,7 @@
 -- Nội dung: CREATE TABLE cho PHIEU_MUON và CHI_TIET_PHIEU_MUON (SQL Server).
 --
 -- Quy tắc: chỉ người phụ trách sửa file này. Không khai báo khóa ngoại ở đây
--- (tách sang fk/C_muon_tra.sql). Giá trị liệt kê viết không dấu, gạch dưới.
+-- (tách sang fk/C_muon_tra.sql). Giá trị liệt kê viết có dấu (xem README).
 -- =====================================================================
 
 USE libms;
@@ -44,7 +44,7 @@ CREATE TABLE CHI_TIET_PHIEU_MUON (
     CONSTRAINT chk_ctpm_so_thu_tu_ban_sao CHECK (so_thu_tu_ban_sao >= 1),
     CONSTRAINT chk_ctpm_so_lan_gia_han CHECK (so_lan_gia_han >= 0),
     CONSTRAINT chk_ctpm_tinh_trang_khi_tra
-        CHECK (tinh_trang_khi_tra IN ('binh_thuong', 'hu_hong', 'mat') OR tinh_trang_khi_tra IS NULL),
+        CHECK (tinh_trang_khi_tra IN ('bình thường', 'hư hỏng', 'mất') OR tinh_trang_khi_tra IS NULL),
     CONSTRAINT chk_ctpm_bo_ba_tra_sach CHECK (
         (ngay_tra_thuc_te IS NULL AND ma_nv_nhan_tra IS NULL AND tinh_trang_khi_tra IS NULL)
         OR

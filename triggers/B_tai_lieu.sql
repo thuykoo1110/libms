@@ -12,11 +12,11 @@
 -- Việc cần làm (Hàng 1.1 - Mảng B):
 --   [x] Thể loại cha không tạo chu trình (BR22)
 --   [x] E-book không có bản sao, không nằm trong chi tiết phiếu nhập (BR26)
---   [x] Bản sao luận văn không được xếp vào khu 'muon_ve' (BR32)
+--   [x] Bản sao luận văn không được xếp vào khu 'mượn về' (BR32)
 --   [x] Chuyển tình trạng bản sao đúng bước, không đổi khu vực khi đang mượn/giữ chỗ (BR36)
 --
 -- Việc cần làm (Hàng 2.2.b - Trigger 2):
---   [x] Dòng mượn mới -> cập nhật BAN_SAO ('dang_muon') và DAT_TRUOC ('da_nhan');
+--   [x] Dòng mượn mới -> cập nhật BAN_SAO ('đang mượn') và DAT_TRUOC ('đã nhận');
 --       ghi nhận trả/mất -> cập nhật tình trạng BAN_SAO tương ứng (BR08, BR27)
 
 USE libms;
@@ -101,9 +101,9 @@ GO
 -- =====================================================================
 -- 3. Trigger trên BAN_SAO (BR26, BR32, BR36):
 --    - BR26: E-book không có bản sao vật lý.
---    - BR32: Bản sao luận văn không được xếp vào khu vực 'muon_ve'.
+--    - BR32: Bản sao luận văn không được xếp vào khu vực 'mượn về'.
 --    - BR36: Chỉ chuyển tình trạng bản sao theo bước hợp lệ;
---            không đổi khu vực khi đang 'dang_muon' hoặc 'dang_giu_cho'.
+--            không đổi khu vực khi đang 'đang mượn' hoặc 'đang giữ chỗ'.
 -- =====================================================================
 CREATE OR ALTER TRIGGER trg_ban_sao_br26_br32_br36
 ON BAN_SAO
@@ -124,13 +124,13 @@ BEGIN
         THROW 50026, N'BR26: Tài liệu điện tử (e-book) không được tạo bản sao vật lý.', 1;
     END
 
-    -- BR32: Bản sao luận văn không được xếp vào khu 'muon_ve'
+    -- BR32: Bản sao luận văn không được xếp vào khu 'mượn về'
     IF EXISTS (
         SELECT 1
         FROM inserted i
         JOIN TAI_LIEU tl ON i.ma_tai_lieu = tl.ma_tai_lieu
         JOIN KHU_VUC kv ON i.ma_khu_vuc = kv.ma_khu_vuc
-        WHERE tl.loai_tai_lieu = 'luan_van' AND kv.loai_khu_vuc = 'muon_ve'
+        WHERE tl.loai_tai_lieu = 'luận văn' AND kv.loai_khu_vuc = 'mượn về'
     )
     BEGIN
         ROLLBACK TRANSACTION;
@@ -146,7 +146,7 @@ BEGIN
             FROM inserted i
             JOIN deleted d
                 ON i.ma_tai_lieu = d.ma_tai_lieu AND i.so_thu_tu_ban_sao = d.so_thu_tu_ban_sao
-            WHERE d.tinh_trang IN ('dang_muon', 'dang_giu_cho') AND i.ma_khu_vuc <> d.ma_khu_vuc
+            WHERE d.tinh_trang IN ('đang mượn', 'đang giữ chỗ') AND i.ma_khu_vuc <> d.ma_khu_vuc
         )
         BEGIN
             ROLLBACK TRANSACTION;
@@ -161,11 +161,11 @@ BEGIN
                 ON i.ma_tai_lieu = d.ma_tai_lieu AND i.so_thu_tu_ban_sao = d.so_thu_tu_ban_sao
             WHERE i.tinh_trang <> d.tinh_trang
               AND NOT (
-                  (d.tinh_trang = 'san_sang'     AND i.tinh_trang IN ('dang_muon', 'dang_giu_cho', 'hu_hong', 'mat', 'thanh_ly'))
-               OR (d.tinh_trang = 'dang_giu_cho' AND i.tinh_trang IN ('dang_muon', 'san_sang', 'hu_hong', 'mat'))
-               OR (d.tinh_trang = 'dang_muon'    AND i.tinh_trang IN ('san_sang', 'dang_giu_cho', 'hu_hong', 'mat'))
-               OR (d.tinh_trang = 'hu_hong'      AND i.tinh_trang IN ('san_sang', 'mat', 'thanh_ly'))
-               OR (d.tinh_trang = 'mat'          AND i.tinh_trang IN ('san_sang', 'dang_giu_cho', 'hu_hong', 'thanh_ly'))
+                  (d.tinh_trang = 'sẵn sàng'     AND i.tinh_trang IN ('đang mượn', 'đang giữ chỗ', 'hư hỏng', 'mất', 'thanh lý'))
+               OR (d.tinh_trang = 'đang giữ chỗ' AND i.tinh_trang IN ('đang mượn', 'sẵn sàng', 'hư hỏng', 'mất'))
+               OR (d.tinh_trang = 'đang mượn'    AND i.tinh_trang IN ('sẵn sàng', 'đang giữ chỗ', 'hư hỏng', 'mất'))
+               OR (d.tinh_trang = 'hư hỏng'      AND i.tinh_trang IN ('sẵn sàng', 'mất', 'thanh lý'))
+               OR (d.tinh_trang = 'mất'          AND i.tinh_trang IN ('sẵn sàng', 'đang giữ chỗ', 'hư hỏng', 'thanh lý'))
               )
         )
         BEGIN
@@ -178,7 +178,7 @@ GO
 
 -- =====================================================================
 -- 4. Trigger trên CHI_TIET_PHIEU_MUON (BR08, BR27):
---    - INSERT: Cập nhật BAN_SAO sang 'dang_muon' và DAT_TRUOC sang 'da_nhan' (BR08).
+--    - INSERT: Cập nhật BAN_SAO sang 'đang mượn' và DAT_TRUOC sang 'đã nhận' (BR08).
 --    - UPDATE: Cập nhật tình trạng BAN_SAO theo kết quả trả/hư hỏng/mất (BR27).
 -- =====================================================================
 CREATE OR ALTER TRIGGER trg_chi_tiet_phieu_muon_br08_br27
@@ -192,30 +192,30 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM deleted)
     BEGIN
         UPDATE bs
-        SET bs.tinh_trang = 'dang_muon'
+        SET bs.tinh_trang = 'đang mượn'
         FROM BAN_SAO bs
         JOIN inserted i
             ON bs.ma_tai_lieu = i.ma_tai_lieu
            AND bs.so_thu_tu_ban_sao = i.so_thu_tu_ban_sao;
 
         UPDATE dt
-        SET dt.trang_thai = 'da_nhan'
+        SET dt.trang_thai = 'đã nhận'
         FROM DAT_TRUOC dt
         JOIN PHIEU_MUON pm
             ON dt.ma_doc_gia = pm.ma_doc_gia
         JOIN inserted i
             ON i.ma_phieu_muon = pm.ma_phieu_muon
            AND dt.ma_tai_lieu = i.ma_tai_lieu
-        WHERE dt.trang_thai IN ('dang_cho', 'san_sang_nhan');
+        WHERE dt.trang_thai IN ('đang chờ', 'sẵn sàng nhận');
     END
     -- Nhánh 2: Cập nhật dòng mượn (UPDATE) -> BR27
     ELSE
     BEGIN
         UPDATE bs
         SET bs.tinh_trang = CASE i.tinh_trang_khi_tra
-                                WHEN 'binh_thuong' THEN 'san_sang'
-                                WHEN 'hu_hong'     THEN 'hu_hong'
-                                WHEN 'mat'         THEN 'mat'
+                                WHEN 'bình thường' THEN 'sẵn sàng'
+                                WHEN 'hư hỏng'     THEN 'hư hỏng'
+                                WHEN 'mất'         THEN 'mất'
                                 ELSE bs.tinh_trang
                             END
         FROM BAN_SAO bs

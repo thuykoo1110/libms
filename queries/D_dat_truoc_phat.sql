@@ -3,9 +3,9 @@ GO
 -- FR33/M10. Nhóm theo tháng lập, loại phạt. Tách khoản đã thu và khoản còn nợ.
 SELECT DATEFROMPARTS(YEAR(ngay_lap), MONTH(ngay_lap), 1) AS thang, loai_phat,
        COUNT(*) AS so_phieu, SUM(so_tien) AS tong_phat,
-       SUM(CASE WHEN trang_thai='da_thu' THEN so_tien ELSE 0 END) AS da_thu,
-       SUM(CASE WHEN trang_thai='chua_thu' THEN so_tien ELSE 0 END) AS chua_thu
-FROM PHIEU_PHAT WHERE trang_thai<>'da_huy'
+       SUM(CASE WHEN trang_thai='đã thu' THEN so_tien ELSE 0 END) AS da_thu,
+       SUM(CASE WHEN trang_thai='chưa thu' THEN so_tien ELSE 0 END) AS chua_thu
+FROM PHIEU_PHAT WHERE trang_thai<>'đã hủy'
 GROUP BY DATEFROMPARTS(YEAR(ngay_lap), MONTH(ngay_lap), 1), loai_phat
 ORDER BY thang, loai_phat;
 GO

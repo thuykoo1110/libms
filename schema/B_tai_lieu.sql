@@ -10,7 +10,7 @@ CREATE TABLE TAI_LIEU (
     so_trang SMALLINT,
     ngon_ngu NVARCHAR(30),
     loai_tai_lieu NVARCHAR(20) NOT NULL,
-    trang_thai_phuc_vu NVARCHAR(20) NOT NULL DEFAULT 'dang_phuc_vu',
+    trang_thai_phuc_vu NVARCHAR(20) NOT NULL DEFAULT 'đang phục vụ',
     gia_bia DECIMAL(12,0),
     tom_tat NVARCHAR(MAX),
     duong_dan_dien_tu NVARCHAR(500),
@@ -22,13 +22,13 @@ CREATE TABLE TAI_LIEU (
     CONSTRAINT chk_tai_lieu_nam_xb CHECK (nam_xuat_ban IS NULL OR (nam_xuat_ban >= 1000 AND nam_xuat_ban <= YEAR(GETDATE()))),
     CONSTRAINT chk_tai_lieu_lan_tai_ban CHECK (lan_tai_ban >= 1),
     CONSTRAINT chk_tai_lieu_so_trang CHECK (so_trang >= 1),
-    CONSTRAINT chk_tai_lieu_loai CHECK (loai_tai_lieu IN ('sach_in', 'giao_trinh', 'luan_van', 'e-book')),
-    CONSTRAINT chk_tai_lieu_trang_thai CHECK (trang_thai_phuc_vu IN ('dang_phuc_vu', 'ngung_phuc_vu')),
+    CONSTRAINT chk_tai_lieu_loai CHECK (loai_tai_lieu IN ('sách in', 'giáo trình', 'luận văn', 'e-book')),
+    CONSTRAINT chk_tai_lieu_trang_thai CHECK (trang_thai_phuc_vu IN ('đang phục vụ', 'ngừng phục vụ')),
     CONSTRAINT chk_tai_lieu_gia_bia CHECK (gia_bia >= 0),
     
     -- BR26: e-book bắt buộc có đường dẫn điện tử
     CONSTRAINT chk_tai_lieu_ebook_url CHECK (loai_tai_lieu <> 'e-book' OR duong_dan_dien_tu IS NOT NULL),
-    CONSTRAINT chk_tai_lieu_nxb CHECK (loai_tai_lieu = 'luan_van' OR ma_nxb IS NOT NULL)
+    CONSTRAINT chk_tai_lieu_nxb CHECK (loai_tai_lieu = 'luận văn' OR ma_nxb IS NOT NULL)
 );
 
 CREATE TABLE TAI_LIEU_TU_KHOA (
@@ -55,7 +55,7 @@ CREATE TABLE VIET (
     thu_tu_tac_gia SMALLINT NOT NULL,
     CONSTRAINT pk_viet PRIMARY KEY (ma_tac_gia, ma_tai_lieu),
     CONSTRAINT uq_viet_thu_tu UNIQUE (ma_tai_lieu, thu_tu_tac_gia),
-    CONSTRAINT chk_viet_vai_tro CHECK (vai_tro IN ('tac_gia_chinh', 'dong_tac_gia', 'chu_bien', 'dich_gia')),
+    CONSTRAINT chk_viet_vai_tro CHECK (vai_tro IN ('tác giả chính', 'đồng tác giả', 'chủ biên', 'dịch giả')),
     CONSTRAINT chk_viet_thu_tu CHECK (thu_tu_tac_gia >= 1)
 );
 
@@ -100,7 +100,7 @@ CREATE TABLE KHU_VUC (
     
     CONSTRAINT pk_khu_vuc PRIMARY KEY (ma_khu_vuc),
     CONSTRAINT chk_khu_vuc_suc_chua CHECK (suc_chua >= 0),
-    CONSTRAINT chk_khu_vuc_loai CHECK (loai_khu_vuc IN ('doc_tai_cho', 'muon_ve', 'tham_khao', 'luan_van'))
+    CONSTRAINT chk_khu_vuc_loai CHECK (loai_khu_vuc IN ('đọc tại chỗ', 'mượn về', 'tham khảo', 'luận văn'))
 );
 
 CREATE TABLE BAN_SAO (
@@ -116,7 +116,7 @@ CREATE TABLE BAN_SAO (
     
     CONSTRAINT pk_ban_sao PRIMARY KEY (ma_tai_lieu, so_thu_tu_ban_sao),
     CONSTRAINT chk_ban_sao_stt CHECK (so_thu_tu_ban_sao >= 1),
-    CONSTRAINT chk_ban_sao_tinh_trang CHECK (tinh_trang IN ('san_sang', 'dang_muon', 'dang_giu_cho', 'hu_hong', 'mat', 'thanh_ly')),
+    CONSTRAINT chk_ban_sao_tinh_trang CHECK (tinh_trang IN ('sẵn sàng', 'đang mượn', 'đang giữ chỗ', 'hư hỏng', 'mất', 'thanh lý')),
     CONSTRAINT chk_ban_sao_gia_mua CHECK (gia_mua >= 0),
     CONSTRAINT chk_ban_sao_stt_nguon CHECK (stt_nhap_nguon >= 1),
     CONSTRAINT chk_ban_sao_nguon CHECK ((ma_phieu_nhap_nguon IS NULL AND stt_nhap_nguon IS NULL) OR (ma_phieu_nhap_nguon IS NOT NULL AND stt_nhap_nguon IS NOT NULL))
@@ -136,7 +136,7 @@ CREATE TABLE NHA_CUNG_CAP (
     
     CONSTRAINT pk_nha_cung_cap PRIMARY KEY (ma_ncc),
     CONSTRAINT uq_ncc_mst UNIQUE (ma_so_thue),
-    CONSTRAINT chk_ncc_trang_thai CHECK (trang_thai_hop_tac IN ('dang_hop_tac', 'ngung_hop_tac'))
+    CONSTRAINT chk_ncc_trang_thai CHECK (trang_thai_hop_tac IN ('đang hợp tác', 'ngừng hợp tác'))
 );
 
 CREATE TABLE NCC_SDT (
@@ -154,7 +154,7 @@ CREATE TABLE PHIEU_NHAP (
     ma_nv_lap VARCHAR(10) NOT NULL,
     CONSTRAINT pk_phieu_nhap PRIMARY KEY (ma_phieu_nhap),
     CONSTRAINT chk_phieu_nhap_hinh_thuc
-        CHECK (hinh_thuc_nhap IN ('mua', 'bieu_tang', 'nop_luu_chieu')),
+        CHECK (hinh_thuc_nhap IN ('mua', 'biếu tặng', 'nộp lưu chiểu')),
     CONSTRAINT chk_phieu_nhap_ncc
         CHECK ((hinh_thuc_nhap = 'mua' AND ma_ncc IS NOT NULL)
             OR (hinh_thuc_nhap <> 'mua' AND ma_ncc IS NULL))

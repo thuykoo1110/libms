@@ -85,7 +85,7 @@ GO
 DECLARE @hom_nay  date = CAST(GETDATE() AS date);
 DECLARE @muc_phat decimal(18,0) = (SELECT TRY_CONVERT(decimal(18,0), gia_tri)
                                    FROM THAM_SO_HE_THONG
-                                   WHERE ma_tham_so = 'MUC_PHAT_QUA_HAN' AND pham_vi_ap_dung = 'tat_ca');
+                                   WHERE ma_tham_so = 'MUC_PHAT_QUA_HAN' AND pham_vi_ap_dung = 'tất cả');
 
 SELECT pm.ma_doc_gia,
        CONCAT_WS(' ', nd.ho, nd.ten_dem, nd.ten) AS ho_ten,
