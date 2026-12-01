@@ -24,23 +24,26 @@ INSERT INTO PHIEU_MUON (ma_phieu_muon, ngay_muon, ghi_chu, ma_doc_gia, ma_nv_xu_
 -- 2. Dữ liệu mẫu cho bảng CHI_TIET_PHIEU_MUON
 -- Tham chiếu (ma_tai_lieu, so_thu_tu_ban_sao) tồn tại trong seed/B_tai_lieu.sql
 -- và ma_nv_nhan_tra từ NHAN_VIEN (ND003 - ND005) cho các dòng đã trả.
--- Ghi chú: TL001 #1 để 'san_sang' (sau khi PM007 trả), TL001 #2 đang 'dang_muon' (PM002),
---          TL001 #4 đang 'hu_hong' (PM005), TL001 #5 đang 'mat' (PM006).
+-- Ghi chú (khớp BAN_SAO của mảng B):
+--   TL001 #1 'san_sang' (PM007 đã trả), TL001 #2 'dang_muon' (PM002; trước đó PM003 đã trả),
+--   TL001 #4 'hu_hong' (PM005), TL001 #5 'mat' (PM006),
+--   TL002 #2 'dang_muon' (PM001; trước đó PM004 nhận theo yêu cầu đặt trước DT005).
+--   Một bản sao không có hai dòng mượn chồng thời gian.
 INSERT INTO CHI_TIET_PHIEU_MUON (
     ma_phieu_muon, stt, han_tra, ngay_tra_thuc_te,
     so_lan_gia_han, tinh_trang_khi_tra, ma_tai_lieu, so_thu_tu_ban_sao, ma_nv_nhan_tra
 ) VALUES
 -- Ca 1: Đang mượn còn hạn (14 ngày theo quy định sinh viên)
-('PM001', 1, '2026-12-04', NULL, 0, NULL, 'TL002', 1, NULL),
+('PM001', 1, '2026-12-04', NULL, 0, NULL, 'TL002', 2, NULL),
 
 -- Ca 2: Đang quá hạn (bản sao TL001 #2 đang ở trạng thái dang_muon bên mảng B)
 ('PM002', 1, '2026-10-15', NULL, 0, NULL, 'TL001', 2, NULL),
 
--- Ca 3: Đã trả đúng hạn
-('PM003', 1, '2026-04-24', '2026-04-20', 0, 'binh_thuong', 'TL001', 1, 'ND004'),
+-- Ca 3: Đã trả đúng hạn (TL001 #2, không trùng thời gian với PM007 trên TL001 #1)
+('PM003', 1, '2026-04-24', '2026-04-20', 0, 'binh_thuong', 'TL001', 2, 'ND004'),
 
--- Ca 4: Trả trễ hạn
-('PM004', 1, '2026-03-29', '2026-04-05', 0, 'binh_thuong', 'TL002', 1, 'ND004'),
+-- Ca 4: Trả trễ hạn 7 ngày (nhận bản TL002 #2 đang giữ chỗ cho DT005)
+('PM004', 1, '2026-03-29', '2026-04-05', 0, 'binh_thuong', 'TL002', 2, 'ND004'),
 
 -- Ca 5: Trả bị hư hỏng (khớp trạng thái hu_hong của TL001 #4 bên mảng B)
 ('PM005', 1, '2026-04-03', '2026-04-02', 0, 'hu_hong', 'TL001', 4, 'ND005'),

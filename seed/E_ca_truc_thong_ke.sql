@@ -63,7 +63,7 @@ GO
 
 -- 2. PHAN_CONG
 INSERT INTO PHAN_CONG (ma_nv, ma_ca, ma_khu_vuc, ghi_chu) VALUES
-('ND002', 'CA0001', 'KV01', 'Truc quay muon tra'),
+('ND002', 'CA0001', 'KV01', 'Trực quầy mượn trả'),
 ('ND003', 'CA0001', 'KV02', NULL),
 ('ND004', 'CA0001', 'KV03', NULL),
 ('ND005', 'CA0002', 'KV01', NULL),
@@ -78,7 +78,7 @@ INSERT INTO PHAN_CONG (ma_nv, ma_ca, ma_khu_vuc, ghi_chu) VALUES
 ('ND002', 'CA0005', 'KV02', NULL),
 ('ND003', 'CA0005', 'KV04', NULL),
 ('ND004', 'CA0006', 'KV01', NULL),
-('ND004', 'CA0006', 'KV02', 'Kiem nhiem them khu doc tai cho'),
+('ND004', 'CA0006', 'KV02', 'Kiêm nhiệm thêm khu đọc tại chỗ'),
 ('ND006', 'CA0007', 'KV01', NULL),
 ('ND007', 'CA0007', 'KV02', NULL),
 ('ND002', 'CA0007', 'KV03', NULL),
