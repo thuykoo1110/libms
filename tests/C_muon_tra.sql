@@ -105,7 +105,7 @@ GO
 
 -- ---------------------------------------------------------------------
 -- T6. sp_lap_phieu_muon — Ca ĐÚNG (ND013 mượn TL001 #1, nhân viên ND003)
---     Kỳ vọng: lập phiếu thành công, BAN_SAO TL001 #1 chuyển sang 'dang_muon'.
+--     Kỳ vọng: lập phiếu thành công, BAN_SAO TL001 #1 chuyển sang 'đang mượn'.
 -- ---------------------------------------------------------------------
 BEGIN TRY
     BEGIN TRANSACTION;
@@ -133,7 +133,7 @@ GO
 -- ---------------------------------------------------------------------
 -- T7. sp_lap_phieu_muon — Các ca BỊ CHẶN theo BR
 -- ---------------------------------------------------------------------
--- T7a. BR05: thẻ bị khóa (ND022 có thẻ TH012 trạng thái 'khoa')
+-- T7a. BR05: thẻ bị khóa (ND022 có thẻ TH012 trạng thái 'khóa')
 BEGIN TRY
     BEGIN TRANSACTION;
     EXEC dbo.sp_lap_phieu_muon 'PM_BR05', 'ND022', 'ND003', 'TL001:1', '2026-11-28', NULL;
@@ -159,7 +159,7 @@ BEGIN CATCH
 END CATCH;
 GO
 
--- T7c. BR21: nhân viên đã nghỉ việc (ND008 trạng thái 'nghi_viec')
+-- T7c. BR21: nhân viên đã nghỉ việc (ND008 trạng thái 'nghỉ việc')
 BEGIN TRY
     BEGIN TRANSACTION;
     EXEC dbo.sp_lap_phieu_muon 'PM_BR21', 'ND013', 'ND008', 'TL001:1', '2026-11-28', NULL;
@@ -172,7 +172,7 @@ BEGIN CATCH
 END CATCH;
 GO
 
--- T7d. BR08: mượn tài liệu luận văn ở khu 'luan_van' (TL003 #1 ở KV04)
+-- T7d. BR08: mượn tài liệu luận văn ở khu 'luận văn' (TL003 #1 ở KV04)
 BEGIN TRY
     BEGIN TRANSACTION;
     EXEC dbo.sp_lap_phieu_muon 'PM_BR08', 'ND013', 'ND003', 'TL003:1', '2026-11-28', NULL;
@@ -251,7 +251,7 @@ GO
 BEGIN TRY
     BEGIN TRANSACTION;
     EXEC dbo.sp_lap_phieu_muon 'PM_MAT_01', 'ND013', 'ND003', 'TL001:1', '2026-11-28', NULL;
-    EXEC dbo.sp_bao_mat_hu_hong 'PM_MAT_01', 1, 'mat', 'ND004', 'PP_MAT_01', NULL, NULL, '2026-11-28';
+    EXEC dbo.sp_bao_mat_hu_hong 'PM_MAT_01', 1, 'mất', 'ND004', 'PP_MAT_01', NULL, NULL, '2026-11-28';
     EXEC dbo.sp_tim_lai_ban_sao 'PM_MAT_01', 1, 'ND004', '2026-11-29', NULL;
     PRINT '[PASS] T9c: sp_bao_mat_hu_hong & sp_tim_lai_ban_sao thanh cong!';
     ROLLBACK TRANSACTION;

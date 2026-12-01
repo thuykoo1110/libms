@@ -35,8 +35,8 @@ BEGIN
         FROM NHAN_VIEN nv
         JOIN NGUOI_DUNG nd ON nd.ma_nguoi_dung = nv.ma_nguoi_dung
         WHERE nv.ma_nguoi_dung = @ma_nv
-          AND nv.trang_thai_lam_viec = 'dang_lam'
-          AND nd.trang_thai_tai_khoan = 'hoat_dong'
+          AND nv.trang_thai_lam_viec = 'đang làm'
+          AND nd.trang_thai_tai_khoan = 'hoạt động'
     )
         THROW 50021, 'BR21: Nhan vien khong ton tai, da nghi viec hoac tai khoan bi khoa.', 1;
 END;
@@ -63,8 +63,8 @@ BEGIN
         JOIN NGUOI_DUNG nd ON nd.ma_nguoi_dung = dg.ma_nguoi_dung
         JOIN THE_THU_VIEN th ON th.ma_doc_gia = dg.ma_nguoi_dung
         WHERE dg.ma_nguoi_dung = @ma_doc_gia
-          AND nd.trang_thai_tai_khoan = 'hoat_dong'
-          AND th.trang_thai = 'hoat_dong'
+          AND nd.trang_thai_tai_khoan = 'hoạt động'
+          AND th.trang_thai = 'hoạt động'
           AND th.ngay_cap <= @ngay_xet
           AND th.ngay_het_han >= @ngay_xet
     )
@@ -87,7 +87,7 @@ BEGIN
         THROW 50010, 'BR10: Doc gia dang co tai lieu qua han chua tra.', 1;
 
     -- BR10 & BR28: tổng nợ phạt chưa thu không vượt ngưỡng NGUONG_NO_PHAT
-    DECLARE @nguong_no DECIMAL(12,2) = dbo.fn_c_tham_so_so('NGUONG_NO_PHAT', 'tat_ca');
+    DECLARE @nguong_no DECIMAL(12,2) = dbo.fn_c_tham_so_so('NGUONG_NO_PHAT', 'tất cả');
     IF @nguong_no IS NULL OR @nguong_no < 0
         THROW 50028, 'BR28: Tham so NGUONG_NO_PHAT chua duoc cau hinh hop le.', 1;
 
@@ -96,7 +96,7 @@ BEGIN
         FROM PHIEU_PHAT pp
         JOIN PHIEU_MUON pm ON pm.ma_phieu_muon = pp.ma_phieu_muon
         WHERE pm.ma_doc_gia = @ma_doc_gia
-          AND pp.trang_thai = 'chua_thu'
+          AND pp.trang_thai = 'chưa thu'
     );
 
     IF @tong_no > @nguong_no
@@ -229,20 +229,20 @@ BEGIN
             IF @tinh_trang_bs IS NULL
                 THROW 50001, 'BR01: Ban sao khong ton tai.', 1;
 
-            IF @loai_tl = 'e-book' OR @tt_phuc_vu <> 'dang_phuc_vu' OR @loai_kv <> 'muon_ve'
+            IF @loai_tl = 'e-book' OR @tt_phuc_vu <> 'đang phục vụ' OR @loai_kv <> 'mượn về'
                 THROW 50008, 'BR08: Tai lieu ngung phuc vu hoac ban sao khong nam o khu muon ve.', 1;
 
-            -- BR09: bản sao phải 'san_sang' hoặc 'dang_giu_cho' cho chính độc giả này
-            IF @tinh_trang_bs <> 'san_sang'
+            -- BR09: bản sao phải 'sẵn sàng' hoặc 'đang giữ chỗ' cho chính độc giả này
+            IF @tinh_trang_bs <> 'sẵn sàng'
                AND NOT (
-                   @tinh_trang_bs = 'dang_giu_cho'
+                   @tinh_trang_bs = 'đang giữ chỗ'
                    AND EXISTS (
                        SELECT 1
                        FROM DAT_TRUOC dt
                        WHERE dt.ma_doc_gia = @ma_doc_gia
                          AND dt.ma_tai_lieu_giu_cho = @ma_tl
                          AND dt.so_thu_tu_giu_cho = @stt_bs
-                         AND dt.trang_thai = 'san_sang_nhan'
+                         AND dt.trang_thai = 'sẵn sàng nhận'
                    )
                )
                 THROW 50009, 'BR09: Ban sao khong san sang hoac dang giu cho doc gia khac.', 1;
@@ -289,8 +289,8 @@ GO
 -- ---------------------------------------------------------------------
 -- 4. sp_ghi_nhan_tra (FR11, M05)
 --    BR: BR12, BR15, BR21, BR30, BR34.
---    Cập nhật ngày trả -> trigger đưa BAN_SAO về 'san_sang' -> nếu trễ hạn
---    gọi sp_lap_phieu_phat ('qua_han') -> gọi sp_phan_bo_ban_sao của D.
+--    Cập nhật ngày trả -> trigger đưa BAN_SAO về 'sẵn sàng' -> nếu trễ hạn
+--    gọi sp_lap_phieu_phat ('quá hạn') -> gọi sp_phan_bo_ban_sao của D.
 -- ---------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE dbo.sp_ghi_nhan_tra
     @ma_phieu_muon  VARCHAR(10),
@@ -350,10 +350,10 @@ BEGIN
         IF @ngay_thuc_te < @ngay_muon
             THROW 50030, 'BR30: Ngay tra thuc te khong duoc nho hon ngay muon.', 1;
 
-        -- Cập nhật chi tiết phiếu mượn -> trigger đưa bản sao về 'san_sang'
+        -- Cập nhật chi tiết phiếu mượn -> trigger đưa bản sao về 'sẵn sàng'
         UPDATE CHI_TIET_PHIEU_MUON
         SET ngay_tra_thuc_te   = @ngay_thuc_te,
-            tinh_trang_khi_tra = 'binh_thuong',
+            tinh_trang_khi_tra = 'bình thường',
             ma_nv_nhan_tra     = @ma_nv_nhan_tra
         WHERE ma_phieu_muon = @ma_phieu_muon
           AND stt = @stt;
@@ -368,7 +368,7 @@ BEGIN
                 @ma_phieu_phat,
                 @ma_phieu_muon,
                 @stt,
-                'qua_han',
+                'quá hạn',
                 NULL,
                 @ma_nv_nhan_tra;
         END;
@@ -393,7 +393,7 @@ GO
 -- ---------------------------------------------------------------------
 -- 5. sp_gia_han (FR12, M04/M05)
 --    BR: BR05, BR10, BR11, BR21, BR33, BR34.
---    - Chỉ chặn đặt trước khi tài liệu còn yêu cầu đặt trước 'dang_cho'.
+--    - Chỉ chặn đặt trước khi tài liệu còn yêu cầu đặt trước 'đang chờ'.
 --    - Nếu có nhân viên thao tác (@ma_nv_xu_ly IS NOT NULL): kiểm tra BR21
 --      và BR34 (nhân viên không gia hạn dòng mượn của chính mình).
 --    - Nếu độc giả tự gia hạn qua M04 (@ma_nv_xu_ly IS NULL): vẫn kiểm tra
@@ -473,12 +473,12 @@ BEGIN
         IF @so_lan >= CAST(@ts_gia_han AS SMALLINT)
             THROW 50011, 'BR11: Da dat so lan gia han toi da.', 1;
 
-        -- BR11 (bản main 12): chỉ chặn khi tài liệu còn yêu cầu đặt trước 'dang_cho'
+        -- BR11 (bản main 12): chỉ chặn khi tài liệu còn yêu cầu đặt trước 'đang chờ'
         IF EXISTS (
             SELECT 1
             FROM DAT_TRUOC
             WHERE ma_tai_lieu = @ma_tl
-              AND trang_thai = 'dang_cho'
+              AND trang_thai = 'đang chờ'
         )
             THROW 50011, 'BR11: Tai lieu dang co nguoi dat truoc dang cho, khong the gia han.', 1;
 
@@ -504,14 +504,14 @@ GO
 -- ---------------------------------------------------------------------
 -- 6. sp_bao_mat_hu_hong (FR13, M05)
 --    BR: BR16, BR21, BR27, BR30, BR33, BR34.
---    - Ghi nhận 'hu_hong' hoặc 'mat', cập nhật trạng thái bản sao qua trigger.
---    - Nếu 'mat': lập phiếu phạt loại 'mat' (không kèm phạt quá hạn, BR27).
---    - Nếu 'hu_hong': nếu trả trễ thì lập phiếu phạt 'qua_han' trước rồi lập 'hu_hong' (BR16/BR33).
+--    - Ghi nhận 'hư hỏng' hoặc 'mất', cập nhật trạng thái bản sao qua trigger.
+--    - Nếu 'mất': lập phiếu phạt loại 'mất' (không kèm phạt quá hạn, BR27).
+--    - Nếu 'hư hỏng': nếu trả trễ thì lập phiếu phạt 'quá hạn' trước rồi lập 'hư hỏng' (BR16/BR33).
 -- ---------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE dbo.sp_bao_mat_hu_hong
     @ma_phieu_muon          VARCHAR(10),
     @stt                    SMALLINT,
-    @tinh_trang_khi_tra     VARCHAR(20),    -- 'hu_hong' hoặc 'mat'
+    @tinh_trang_khi_tra     VARCHAR(20),    -- 'hư hỏng' hoặc 'mất'
     @ma_nv_nhan_tra         VARCHAR(10),
     @ma_phieu_phat_hu_mat   VARCHAR(10),
     @muc_hu_hong            DECIMAL(12,0) = NULL,
@@ -529,8 +529,8 @@ BEGIN
     DECLARE @han_tra DATE;
     DECLARE @da_tra DATE;
 
-    IF @tinh_trang_khi_tra NOT IN ('hu_hong', 'mat')
-        THROW 50001, 'BR01: Tinh trang ghi nhan chi nhan hu_hong hoac mat.', 1;
+    IF @tinh_trang_khi_tra NOT IN ('hư hỏng', 'mất')
+        THROW 50001, N'BR01: Tình trạng ghi nhận chỉ nhận "hư hỏng" hoặc "mất".', 1;
 
     IF @ma_phieu_phat_hu_mat IS NULL OR LTRIM(RTRIM(@ma_phieu_phat_hu_mat)) = ''
         THROW 50001, 'BR01: Ma phieu phat hu hong/mat khong duoc rong.', 1;
@@ -571,10 +571,10 @@ BEGIN
         IF @ngay_thuc_te < @ngay_muon
             THROW 50030, 'BR30: Ngay ghi nhan khong duoc nho hon ngay muon.', 1;
 
-        IF @tinh_trang_khi_tra = 'hu_hong' AND (@muc_hu_hong IS NULL OR @muc_hu_hong < 0)
+        IF @tinh_trang_khi_tra = 'hư hỏng' AND (@muc_hu_hong IS NULL OR @muc_hu_hong < 0)
             THROW 50016, 'BR16: Muc phat hu hong phai lon hon hoac bang 0.', 1;
 
-        -- Cập nhật chi tiết phiếu mượn -> trigger tự cập nhật BAN_SAO thành 'hu_hong'/'mat'
+        -- Cập nhật chi tiết phiếu mượn -> trigger tự cập nhật BAN_SAO thành 'hư hỏng'/'mất'
         UPDATE CHI_TIET_PHIEU_MUON
         SET ngay_tra_thuc_te   = @ngay_thuc_te,
             tinh_trang_khi_tra = @tinh_trang_khi_tra,
@@ -582,20 +582,20 @@ BEGIN
         WHERE ma_phieu_muon = @ma_phieu_muon
           AND stt = @stt;
 
-        IF @tinh_trang_khi_tra = 'mat'
+        IF @tinh_trang_khi_tra = 'mất'
         BEGIN
-            -- BR27: báo mất chỉ lập phiếu phạt 'mat', không kèm phạt quá hạn
+            -- BR27: báo mất chỉ lập phiếu phạt 'mất', không kèm phạt quá hạn
             EXEC dbo.sp_lap_phieu_phat
                 @ma_phieu_phat_hu_mat,
                 @ma_phieu_muon,
                 @stt,
-                'mat',
+                'mất',
                 NULL,
                 @ma_nv_nhan_tra;
         END
         ELSE
         BEGIN
-            -- BR16, BR33: nếu vừa trễ hạn vừa hư hỏng, lập phạt 'qua_han' trước
+            -- BR16, BR33: nếu vừa trễ hạn vừa hư hỏng, lập phạt 'quá hạn' trước
             IF @ngay_thuc_te > @han_tra
             BEGIN
                 IF @ma_phieu_phat_qua_han IS NULL OR LTRIM(RTRIM(@ma_phieu_phat_qua_han)) = ''
@@ -605,7 +605,7 @@ BEGIN
                     @ma_phieu_phat_qua_han,
                     @ma_phieu_muon,
                     @stt,
-                    'qua_han',
+                    'quá hạn',
                     NULL,
                     @ma_nv_nhan_tra;
             END;
@@ -614,7 +614,7 @@ BEGIN
                 @ma_phieu_phat_hu_mat,
                 @ma_phieu_muon,
                 @stt,
-                'hu_hong',
+                'hư hỏng',
                 @muc_hu_hong,
                 @ma_nv_nhan_tra;
         END;
@@ -636,10 +636,10 @@ GO
 -- 7. sp_tim_lai_ban_sao (phát sinh theo đặc tả main 12)
 --    BR: BR12, BR15, BR21, BR27, BR30, BR34, BR35.
 --    Khi sách đã báo mất được mang trả lại:
---      1) Hủy phiếu phạt 'mat' nếu đang 'chua_thu' qua sp_huy_phieu_phat.
---      2) Cập nhật chi tiết phiếu mượn sang ngay_mang_tra, 'binh_thuong'
---         (trigger đưa bản sao từ 'mat' -> 'san_sang').
---      3) Nếu trả trễ so với han_tra -> lập phiếu phạt 'qua_han' qua sp_lap_phieu_phat.
+--      1) Hủy phiếu phạt 'mất' nếu đang 'chưa thu' qua sp_huy_phieu_phat.
+--      2) Cập nhật chi tiết phiếu mượn sang ngay_mang_tra, 'bình thường'
+--         (trigger đưa bản sao từ 'mất' -> 'sẵn sàng').
+--      3) Nếu trả trễ so với han_tra -> lập phiếu phạt 'quá hạn' qua sp_lap_phieu_phat.
 --      4) Phân bổ bản sao cho hàng đợi đặt trước qua sp_phan_bo_ban_sao (BR12).
 -- ---------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE dbo.sp_tim_lai_ban_sao
@@ -691,7 +691,7 @@ BEGIN
         IF @ma_doc_gia IS NULL
             THROW 50001, 'BR01: Khong tim thay chi tiet phieu muon.', 1;
 
-        IF @tinh_trang_tra <> 'mat'
+        IF @tinh_trang_tra <> 'mất'
             THROW 50035, 'BR35: Chi duoc tim lai ban sao doi voi dong muon dang bao mat.', 1;
 
         -- BR34: nhân viên xử lý phải khác độc giả của phiếu
@@ -702,17 +702,17 @@ BEGIN
         IF @ngay_thuc_te < @ngay_muon
             THROW 50030, 'BR30: Ngay mang tra khong duoc nho hon ngay muon.', 1;
 
-        -- Tìm phiếu phạt 'mat' liên quan (nếu có)
+        -- Tìm phiếu phạt 'mất' liên quan (nếu có)
         SELECT TOP 1
             @ma_pp_mat = ma_phieu_phat,
             @tt_pp_mat = trang_thai
         FROM PHIEU_PHAT
         WHERE ma_phieu_muon = @ma_phieu_muon
           AND stt_chi_tiet = @stt
-          AND loai_phat = 'mat';
+          AND loai_phat = 'mất';
 
         -- BR35: nếu phiếu phạt mất chưa thu thì hủy; nếu đã thu thì giữ nguyên phiếu đã thu (không hủy)
-        IF @ma_pp_mat IS NOT NULL AND @tt_pp_mat = 'chua_thu'
+        IF @ma_pp_mat IS NOT NULL AND @tt_pp_mat = 'chưa thu'
         BEGIN
             EXEC dbo.sp_huy_phieu_phat
                 @ma_pp_mat,
@@ -720,17 +720,17 @@ BEGIN
                 'Tim lai ban sao da bao mat (BR35)';
         END;
 
-        -- Cập nhật chi tiết phiếu mượn -> trigger đưa BAN_SAO từ 'mat' về 'san_sang'
+        -- Cập nhật chi tiết phiếu mượn -> trigger đưa BAN_SAO từ 'mất' về 'sẵn sàng'
         UPDATE CHI_TIET_PHIEU_MUON
         SET ngay_tra_thuc_te   = @ngay_thuc_te,
-            tinh_trang_khi_tra = 'binh_thuong',
+            tinh_trang_khi_tra = 'bình thường',
             ma_nv_nhan_tra     = @ma_nv_xu_ly
         WHERE ma_phieu_muon = @ma_phieu_muon
           AND stt = @stt;
 
-        -- BR15 & BR27: nếu trả trễ hạn và không còn phiếu phạt 'mat' chưa hủy chặn lại
-        -- (lưu ý: nếu phiếu phạt 'mat' đã thu trước đó thì theo BR27 vẫn tồn tại phiếu mất chưa hủy)
-        IF @ngay_thuc_te > @han_tra AND (@tt_pp_mat IS NULL OR @tt_pp_mat <> 'da_thu')
+        -- BR15 & BR27: nếu trả trễ hạn và không còn phiếu phạt 'mất' chưa hủy chặn lại
+        -- (lưu ý: nếu phiếu phạt 'mất' đã thu trước đó thì theo BR27 vẫn tồn tại phiếu mất chưa hủy)
+        IF @ngay_thuc_te > @han_tra AND (@tt_pp_mat IS NULL OR @tt_pp_mat <> 'đã thu')
         BEGIN
             IF @ma_phieu_phat_qua_han IS NULL OR LTRIM(RTRIM(@ma_phieu_phat_qua_han)) = ''
                 THROW 50015, 'BR15: Mang tra qua han can cung cap ma phieu phat qua han.', 1;
@@ -739,7 +739,7 @@ BEGIN
                 @ma_phieu_phat_qua_han,
                 @ma_phieu_muon,
                 @stt,
-                'qua_han',
+                'quá hạn',
                 NULL,
                 @ma_nv_xu_ly;
         END;

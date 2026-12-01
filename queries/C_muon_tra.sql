@@ -32,9 +32,9 @@ SELECT
     ct.tinh_trang_khi_tra,
     dbo.fn_so_ngay_qua_han(ct.ma_phieu_muon, ct.stt) AS so_ngay_qua_han,
     CASE
-        WHEN ct.ngay_tra_thuc_te IS NOT NULL THEN 'da_ket_thuc'
-        WHEN ct.han_tra < CAST(GETDATE() AS DATE) THEN 'qua_han'
-        ELSE 'dang_muon'
+        WHEN ct.ngay_tra_thuc_te IS NOT NULL THEN 'đã kết thúc'
+        WHEN ct.han_tra < CAST(GETDATE() AS DATE) THEN 'quá hạn'
+        ELSE 'đang mượn'
     END AS trang_thai_dong
 FROM CHI_TIET_PHIEU_MUON ct
 JOIN PHIEU_MUON pm ON pm.ma_phieu_muon = ct.ma_phieu_muon
@@ -46,7 +46,7 @@ GO
 -- ---------------------------------------------------------------------
 -- Q2. FR10 (M05 Quầy mượn trả)
 --     Mục đích : Kiểm tra nhanh tình trạng độc giả & các bản sao có thể cho mượn
---                (bao gồm bản sao 'san_sang' hoặc 'dang_giu_cho' cho đúng độc giả).
+--                (bao gồm bản sao 'sẵn sàng' hoặc 'đang giữ chỗ' cho đúng độc giả).
 --     Đầu vào  : @ma_doc_gia, @ma_tai_lieu
 --     Đầu ra   : Thông tin thẻ/số sách đang mượn/nợ phạt và danh sách bản sao khả dụng.
 -- ---------------------------------------------------------------------
@@ -67,7 +67,7 @@ SELECT
         FROM PHIEU_PHAT pp
         JOIN PHIEU_MUON pm ON pm.ma_phieu_muon = pp.ma_phieu_muon
         WHERE pm.ma_doc_gia = dg.ma_nguoi_dung
-          AND pp.trang_thai = 'chua_thu'
+          AND pp.trang_thai = 'chưa thu'
     ), 0) AS tong_no_phat
 FROM DOC_GIA dg
 JOIN NGUOI_DUNG nd ON nd.ma_nguoi_dung = dg.ma_nguoi_dung
@@ -86,20 +86,20 @@ FROM BAN_SAO bs
 JOIN TAI_LIEU tl ON tl.ma_tai_lieu = bs.ma_tai_lieu
 JOIN KHU_VUC kv  ON kv.ma_khu_vuc  = bs.ma_khu_vuc
 WHERE bs.ma_tai_lieu = @ma_tai_lieu_q2
-  AND tl.trang_thai_phuc_vu = 'dang_phuc_vu'
+  AND tl.trang_thai_phuc_vu = 'đang phục vụ'
   AND tl.loai_tai_lieu <> 'e-book'
-  AND kv.loai_khu_vuc = 'muon_ve'
+  AND kv.loai_khu_vuc = 'mượn về'
   AND (
-      bs.tinh_trang = 'san_sang'
+      bs.tinh_trang = 'sẵn sàng'
       OR (
-          bs.tinh_trang = 'dang_giu_cho'
+          bs.tinh_trang = 'đang giữ chỗ'
           AND EXISTS (
               SELECT 1
               FROM DAT_TRUOC dt
               WHERE dt.ma_doc_gia = @ma_doc_gia_q2
                 AND dt.ma_tai_lieu_giu_cho = bs.ma_tai_lieu
                 AND dt.so_thu_tu_giu_cho = bs.so_thu_tu_ban_sao
-                AND dt.trang_thai = 'san_sang_nhan'
+                AND dt.trang_thai = 'sẵn sàng nhận'
           )
       )
   )
@@ -156,13 +156,13 @@ SELECT
     ct.so_lan_gia_han,
     @max_gh_q4 AS so_lan_toi_da,
     CASE
-        WHEN ct.han_tra < CAST(GETDATE() AS DATE) THEN 'khong_the_qua_han'
-        WHEN ct.so_lan_gia_han >= @max_gh_q4 THEN 'khong_the_het_luot'
+        WHEN ct.han_tra < CAST(GETDATE() AS DATE) THEN 'không thể: quá hạn'
+        WHEN ct.so_lan_gia_han >= @max_gh_q4 THEN 'không thể: hết lượt'
         WHEN EXISTS (
             SELECT 1 FROM DAT_TRUOC dt
-            WHERE dt.ma_tai_lieu = ct.ma_tai_lieu AND dt.trang_thai = 'dang_cho'
-        ) THEN 'khong_the_co_dat_truoc'
-        ELSE 'co_the_gia_han'
+            WHERE dt.ma_tai_lieu = ct.ma_tai_lieu AND dt.trang_thai = 'đang chờ'
+        ) THEN 'không thể: có đặt trước'
+        ELSE 'có thể gia hạn'
     END AS kha_nang_gia_han
 FROM CHI_TIET_PHIEU_MUON ct
 JOIN PHIEU_MUON pm ON pm.ma_phieu_muon = ct.ma_phieu_muon

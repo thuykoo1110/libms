@@ -92,19 +92,19 @@ BEGIN
     IF EXISTS (SELECT 1 FROM SINH_VIEN WHERE ma_nguoi_dung = @ma_doc_gia)
     BEGIN
         SET @dem += 1;
-        SET @loai = 'sinh_vien';
+        SET @loai = 'sinh viên';
     END;
 
     IF EXISTS (SELECT 1 FROM GIANG_VIEN WHERE ma_nguoi_dung = @ma_doc_gia)
     BEGIN
         SET @dem += 1;
-        SET @loai = 'giang_vien';
+        SET @loai = 'giảng viên';
     END;
 
     IF EXISTS (SELECT 1 FROM NHAN_VIEN_KHAC WHERE ma_nguoi_dung = @ma_doc_gia)
     BEGIN
         SET @dem += 1;
-        SET @loai = 'nhan_vien_khac';
+        SET @loai = 'nhân viên khác';
     END;
 
     IF @dem <> 1
@@ -117,7 +117,7 @@ GO
 -- ---------------------------------------------------------------------
 -- 4. fn_c_tham_so_so(@ma_tham_so, @pham_vi)
 --    Hàm hỗ trợ nội bộ mảng C: đọc tham số dạng số từ THAM_SO_HE_THONG (BR33),
---    ưu tiên @pham_vi rồi lùi về 'tat_ca'. Trả NULL nếu thiếu hoặc không hợp lệ.
+--    ưu tiên @pham_vi rồi lùi về 'tất cả'. Trả NULL nếu thiếu hoặc không hợp lệ.
 -- ---------------------------------------------------------------------
 CREATE OR ALTER FUNCTION dbo.fn_c_tham_so_so (
     @ma_tham_so VARCHAR(30),
@@ -138,7 +138,7 @@ BEGIN
         SELECT TOP 1 @gia_tri_str = gia_tri
         FROM THAM_SO_HE_THONG
         WHERE ma_tham_so = @ma_tham_so
-          AND pham_vi_ap_dung = 'tat_ca';
+          AND pham_vi_ap_dung = 'tất cả';
     END;
 
     IF @gia_tri_str IS NULL
