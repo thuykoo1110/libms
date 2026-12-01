@@ -229,11 +229,11 @@ INSERT INTO DOC_GIA (ma_nguoi_dung, ngay_dang_ky) VALUES
 ('ND009', '2026-02-09'),
 ('ND011', '2026-07-26'),
 ('ND012', '2026-09-18'),
-('ND013', '2026-07-19'),
+('ND013', '2026-01-19'),
 ('ND014', '2026-01-22'),
-('ND015', '2026-07-17'),
+('ND015', '2026-01-17'),
 ('ND016', '2026-02-24'),
-('ND017', '2026-10-23'),
+('ND017', '2026-01-23'),
 ('ND018', '2025-03-05'),
 ('ND019', '2026-08-30'),
 ('ND020', '2025-12-09'),
@@ -354,17 +354,17 @@ INSERT INTO NHAN_VIEN (ma_nguoi_dung, ma_nhan_vien, ngay_vao_lam, chuc_vu, luong
  
 
 -- 7. THE_THU_VIEN (TH001 - TH050), thẻ 1:1 với độc giả, hạn thẻ = ngày cấp + 12 tháng (BR28)
---    TH008, TH043 đã hết hạn nhưng trạng thái vẫn hoat_dong;
+--    TH043 đã hết hạn nhưng trạng thái vẫn hoat_dong (TH008 đã gia hạn 2026-03-05 vì ND018 có đặt trước DT001);
 --    TH015 hết hạn đúng 2026-11-10; TH012, TH036 bị khóa; TH020 báo mất.
 INSERT INTO THE_THU_VIEN (so_the, ngay_cap, ngay_het_han, trang_thai, ma_doc_gia) VALUES
 ('TH001', '2026-07-26', '2027-07-26', 'hoat_dong', 'ND011'),
 ('TH002', '2026-09-18', '2027-09-18', 'hoat_dong', 'ND012'),
-('TH003', '2026-07-19', '2027-07-19', 'hoat_dong', 'ND013'),
+('TH003', '2026-01-19', '2027-01-19', 'hoat_dong', 'ND013'),
 ('TH004', '2026-01-22', '2027-01-22', 'hoat_dong', 'ND014'),
-('TH005', '2026-07-17', '2027-07-17', 'hoat_dong', 'ND015'),
+('TH005', '2026-01-17', '2027-01-17', 'hoat_dong', 'ND015'),
 ('TH006', '2026-02-24', '2027-02-24', 'hoat_dong', 'ND016'),
-('TH007', '2026-10-23', '2027-10-23', 'hoat_dong', 'ND017'),
-('TH008', '2025-03-05', '2026-03-05', 'hoat_dong', 'ND018'),
+('TH007', '2026-01-23', '2027-01-23', 'hoat_dong', 'ND017'),
+('TH008', '2026-03-05', '2027-03-05', 'hoat_dong', 'ND018'),
 ('TH009', '2026-08-30', '2027-08-30', 'hoat_dong', 'ND019'),
 ('TH010', '2025-12-09', '2026-12-09', 'hoat_dong', 'ND020'),
 ('TH011', '2026-08-22', '2027-08-22', 'hoat_dong', 'ND021'),

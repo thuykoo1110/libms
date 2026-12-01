@@ -115,7 +115,7 @@ GO
 --                dùng vòng lặp WHILE tự động sinh đủ bản sao (BR23, BR26).
 --   - Đầu vào  : @ma_phieu_nhap   VARCHAR(20)   - mã phiếu nhập
 --                @ngay_nhap       DATE          - ngày nhập kho
---                @hinh_thuc_nhap  NVARCHAR(20)  - N'mua' hoặc N'biếu tặng'
+--                @hinh_thuc_nhap  NVARCHAR(20)  - 'mua' hoặc 'bieu_tang'
 --                @ma_ncc          VARCHAR(20)   - mã NCC (NULL nếu biếu tặng)
 --                @ma_nv_lap       VARCHAR(20)   - mã cán bộ thư viện lập phiếu
 --                @ghi_chu         NVARCHAR(255) = NULL
@@ -161,13 +161,13 @@ BEGIN
     IF @ma_phieu_nhap IS NULL OR LTRIM(RTRIM(@ma_phieu_nhap)) = '' OR @ngay_nhap IS NULL
         THROW 50001, N'Mã phiếu nhập và ngày nhập không được để trống.', 1;
 
-    IF @hinh_thuc_nhap IS NULL OR @hinh_thuc_nhap NOT IN (N'mua', N'biếu tặng')
+    IF @hinh_thuc_nhap IS NULL OR @hinh_thuc_nhap NOT IN ('mua', 'bieu_tang')
         THROW 50003, N'Hình thức nhập chỉ được phép là mua hoặc biếu tặng.', 1;
 
-    IF @hinh_thuc_nhap = N'mua' AND @ma_ncc IS NULL
+    IF @hinh_thuc_nhap = 'mua' AND @ma_ncc IS NULL
         THROW 50003, N'Phiếu nhập hình thức mua bắt buộc phải chọn nhà cung cấp.', 1;
 
-    IF @hinh_thuc_nhap = N'biếu tặng' AND @ma_ncc IS NOT NULL
+    IF @hinh_thuc_nhap = 'bieu_tang' AND @ma_ncc IS NOT NULL
         THROW 50003, N'Phiếu nhập biếu tặng không được gắn mã nhà cung cấp.', 1;
 
     IF @so_luong IS NULL OR @so_luong <= 0 OR @don_gia IS NULL OR @don_gia < 0
@@ -187,7 +187,7 @@ BEGIN
     IF @loai_tai_lieu IS NULL
         THROW 50004, N'Mã tài liệu không tồn tại trong hệ thống.', 1;
 
-    IF @loai_tai_lieu = N'e-book'
+    IF @loai_tai_lieu = 'e-book'
         THROW 50026, N'BR26: Tài liệu điện tử (e-book) không được nhập qua phiếu nhập.', 1;
 
     -- (BR23): Sinh đủ số lượng bản sao theo số lượng nhập
@@ -238,7 +238,7 @@ BEGIN
                 gia_mua, vi_tri_ke, ma_khu_vuc, ma_phieu_nhap_nguon, stt_nhap_nguon
             )
             VALUES (
-                @ma_tai_lieu, @stt_max + @dem, N'sẵn sàng', @ngay_nhap,
+                @ma_tai_lieu, @stt_max + @dem, 'san_sang', @ngay_nhap,
                 @don_gia, @vi_tri_ke, @ma_khu_vuc, @ma_phieu_nhap, @stt_moi
             );
 
@@ -269,7 +269,7 @@ GO
 --                @lan_tai_ban       TINYINT       - lần tái bản (>= 1)
 --                @so_trang          INT           - số trang (> 0, có thể NULL)
 --                @ngon_ngu          NVARCHAR(30)  - ngôn ngữ
---                @loai_tai_lieu     NVARCHAR(20)  - N'sách in', N'giáo trình', N'luận văn', N'e-book'
+--                @loai_tai_lieu     NVARCHAR(20)  - 'sach_in', 'giao_trinh', 'luan_van', 'e-book'
 --                @gia_bia           DECIMAL(12,0) - giá bìa (>= 0; NULL nếu luận văn)
 --                @tom_tat           NVARCHAR(MAX) - tóm tắt (có thể NULL)
 --                @duong_dan_dien_tu NVARCHAR(500) - URL file (bắt buộc nếu e-book)
@@ -322,7 +322,7 @@ BEGIN
         THROW 50001, N'Mã tài liệu và tiêu đề không được để trống.', 1;
 
     IF @loai_tai_lieu IS NULL
-       OR @loai_tai_lieu NOT IN (N'sách in', N'giáo trình', N'luận văn', N'e-book')
+       OR @loai_tai_lieu NOT IN ('sach_in', 'giao_trinh', 'luan_van', 'e-book')
         THROW 50001, N'Loại tài liệu không hợp lệ (chỉ nhận: sách in, giáo trình, luận văn, e-book).', 1;
 
     IF @nam_xuat_ban IS NULL OR @nam_xuat_ban > YEAR(GETDATE())
@@ -332,11 +332,11 @@ BEGIN
     IF @gia_bia < 0
         THROW 50002, N'BR02: Giá bìa không được nhỏ hơn 0.', 1;
 
-    IF @loai_tai_lieu <> N'luận văn' AND @gia_bia IS NULL
+    IF @loai_tai_lieu <> 'luan_van' AND @gia_bia IS NULL
         THROW 50002, N'BR02: Tài liệu không phải luận văn bắt buộc phải có giá bìa.', 1;
 
     -- Luận văn không áp dụng giá bìa
-    IF @loai_tai_lieu = N'luận văn'
+    IF @loai_tai_lieu = 'luan_van'
         SET @gia_bia = NULL;
 
     IF ISNULL(@lan_tai_ban, 1) < 1
@@ -351,7 +351,7 @@ BEGIN
     -- Kiểm tra ISBN (BR01): Chỉ luận văn được phép NULL; có ISBN thì không được trùng
     DECLARE @isbn_clean VARCHAR(20) = NULLIF(LTRIM(RTRIM(@isbn)), '');
 
-    IF @loai_tai_lieu <> N'luận văn' AND @isbn_clean IS NULL
+    IF @loai_tai_lieu <> 'luan_van' AND @isbn_clean IS NULL
         THROW 50001, N'Tài liệu không phải luận văn bắt buộc phải có mã ISBN.', 1;
 
     IF @isbn_clean IS NOT NULL
@@ -361,7 +361,7 @@ BEGIN
     -- Kiểm tra NXB (BR02): Chỉ luận văn được phép NULL ma_nxb; các loại khác bắt buộc có NXB hợp lệ
     DECLARE @ma_nxb_clean VARCHAR(20) = NULLIF(LTRIM(RTRIM(@ma_nxb)), '');
 
-    IF @loai_tai_lieu <> N'luận văn' AND @ma_nxb_clean IS NULL
+    IF @loai_tai_lieu <> 'luan_van' AND @ma_nxb_clean IS NULL
         THROW 50004, N'Tài liệu không phải luận văn phải có nhà xuất bản.', 1;
 
     IF @ma_nxb_clean IS NOT NULL
@@ -369,10 +369,10 @@ BEGIN
         THROW 50004, N'Mã nhà xuất bản không tồn tại trong hệ thống.', 1;
 
     -- Kiểm tra quy tắc e-book (BR26)
-    IF @loai_tai_lieu = N'e-book' AND (@duong_dan_dien_tu IS NULL OR LTRIM(RTRIM(@duong_dan_dien_tu)) = N'')
+    IF @loai_tai_lieu = 'e-book' AND (@duong_dan_dien_tu IS NULL OR LTRIM(RTRIM(@duong_dan_dien_tu)) = N'')
         THROW 50026, N'BR26: Tài liệu điện tử (e-book) bắt buộc phải có đường dẫn điện tử.', 1;
 
-    IF @loai_tai_lieu <> N'e-book' AND @duong_dan_dien_tu IS NOT NULL AND LTRIM(RTRIM(@duong_dan_dien_tu)) <> N''
+    IF @loai_tai_lieu <> 'e-book' AND @duong_dan_dien_tu IS NOT NULL AND LTRIM(RTRIM(@duong_dan_dien_tu)) <> N''
         THROW 50026, N'BR26: Tài liệu không phải e-book không được có đường dẫn điện tử.', 1;
 
     -- 3: Bóc tách và kiểm tra danh sách tác giả JSON (vai_tro, thu_tu_tac_gia)
@@ -404,7 +404,7 @@ BEGIN
         SELECT 1
         FROM @tac_gia_temp
         WHERE ma_tac_gia IS NULL OR ma_tac_gia = ''
-           OR vai_tro IS NULL OR vai_tro NOT IN (N'tác giả chính', N'đồng tác giả', N'chủ biên', N'dịch giả')
+           OR vai_tro IS NULL OR vai_tro NOT IN ('tac_gia_chinh', 'dong_tac_gia', 'chu_bien', 'dich_gia')
            OR thu_tu_tac_gia IS NULL OR thu_tu_tac_gia < 1
     )
     BEGIN
@@ -427,7 +427,7 @@ BEGIN
         VALUES (
             @ma_tai_lieu, @isbn_clean, @tieu_de, @nam_xuat_ban,
             ISNULL(@lan_tai_ban, 1), @so_trang, @ngon_ngu, @loai_tai_lieu,
-            N'đang phục vụ', @gia_bia, @tom_tat,
+            'dang_phuc_vu', @gia_bia, @tom_tat,
             NULLIF(LTRIM(RTRIM(@duong_dan_dien_tu)), N''), @ma_nxb_clean
         );
 
@@ -538,14 +538,14 @@ BEGIN
             JOIN KHU_VUC kv ON bs.ma_khu_vuc = kv.ma_khu_vuc
             WHERE bs.ma_tai_lieu = @ma_tai_lieu
               AND bs.so_thu_tu_ban_sao = @so_thu_tu_ban_sao
-              AND bs.tinh_trang = N'sẵn sàng'
-              AND kv.loai_khu_vuc = N'mượn về'
+              AND bs.tinh_trang = 'san_sang'
+              AND kv.loai_khu_vuc = 'muon_ve'
         )
         AND EXISTS (
             SELECT 1
             FROM DAT_TRUOC
             WHERE ma_tai_lieu = @ma_tai_lieu
-              AND trang_thai = N'đang chờ'
+              AND trang_thai = 'dang_cho'
         )
         BEGIN
             IF OBJECT_ID('dbo.sp_phan_bo_ban_sao', 'P') IS NOT NULL
