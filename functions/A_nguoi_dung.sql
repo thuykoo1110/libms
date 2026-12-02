@@ -4,10 +4,10 @@ GO
 -- ---------------------------------------------------------------------
 -- fn_lay_tham_so: đọc một tham số hệ thống dưới dạng chuỗi.
 --   Đầu vào : @ma_tham_so (ví dụ 'SO_NGAY_MUON'),
---             @pham_vi ('sinh_vien','giang_vien','nhan_vien_khac',
---                       'ca_sang','ca_chieu','ca_toi','tat_ca')
---   Đầu ra  : gia_tri (VARCHAR); ('SO_NGAY_MUON','sinh_vien') -> '14'
---   Quy tắc : tìm đúng phạm vi trước; không có thì dùng phạm vi 'tat_ca'.
+--             @pham_vi ('sinh viên','giảng viên','nhân viên khác',
+--                       'ca sáng','ca chiều','ca tối','tất cả')
+--   Đầu ra  : gia_tri (VARCHAR); ('SO_NGAY_MUON','sinh viên') -> '14'
+--   Quy tắc : tìm đúng phạm vi trước; không có thì dùng phạm vi 'tất cả'.
 --             Không có cả hai thì trả NULL (thủ tục gọi hàm phải kiểm tra
 --             NULL rồi THROW BR33, không tính tiếp với giá trị rỗng).
 --   BR liên quan: BR33 (áp dụng cấu hình hiện hành tại thời điểm giao dịch;
@@ -31,7 +31,7 @@ BEGIN
   IF @gia_tri IS NULL
     SELECT @gia_tri = gia_tri
     FROM dbo.THAM_SO_HE_THONG
-    WHERE ma_tham_so = @ma_tham_so AND pham_vi_ap_dung = 'tat_ca'
+    WHERE ma_tham_so = @ma_tham_so AND pham_vi_ap_dung = 'tất cả'
 
   RETURN @gia_tri
 END
@@ -115,7 +115,7 @@ GO
 --   Đầu ra : NULL nếu hợp lệ; ngược lại là câu báo lỗi để thủ tục THROW.
 --   Vì sao viết thành hàm: sp_them_tham_so và sp_cap_nhat_tham_so dùng
 --   chung một bộ luật, sửa một chỗ; hàm không THROW được nên trả chuỗi lỗi.
---   Các luật (đối chiếu với CHECK trong schema/A_nguoi_dung.sql):
+--   Các luật (đối chiếu với CHECK trong check/A_nguoi_dung.sql):
 --     1. Mã, phạm vi, giá trị không rỗng; phạm vi thuộc 7 giá trị cho phép.
 --     2. GIO_BAT_DAU / GIO_KET_THUC: chỉ dùng phạm vi ca_*, giá trị dạng
 --        HH:MM hợp lệ, giờ kết thúc phải sau giờ bắt đầu của cùng ca.
@@ -137,15 +137,15 @@ BEGIN
   IF @ma_tham_so IS NULL OR LEN(@ma_tham_so) = 0
     RETURN N'FR37: Mã tham số không được trống.';
   IF @pham_vi IS NULL OR @pham_vi NOT IN
-    ('sinh_vien','giang_vien','nhan_vien_khac','ca_sang','ca_chieu','ca_toi','tat_ca')
-    RETURN N'FR37: Phạm vi áp dụng không hợp lệ (sinh_vien, giang_vien, nhan_vien_khac, ca_sang, ca_chieu, ca_toi, tat_ca).';
+    ('sinh viên','giảng viên','nhân viên khác','ca sáng','ca chiều','ca tối','tất cả')
+    RETURN N'FR37: Phạm vi áp dụng không hợp lệ (sinh viên, giảng viên, nhân viên khác, ca sáng, ca chiều, ca tối, tất cả).';
   IF @gia_tri IS NULL OR LEN(@gia_tri) = 0
     RETURN N'FR37: Giá trị không được trống.';
 
   IF @ma_tham_so IN ('GIO_BAT_DAU', 'GIO_KET_THUC')
   BEGIN
     IF @pham_vi NOT LIKE 'ca[_]%'
-      RETURN N'FR37: GIO_BAT_DAU và GIO_KET_THUC chỉ áp dụng cho phạm vi ca_sang, ca_chieu, ca_toi.';
+      RETURN N'FR37: GIO_BAT_DAU và GIO_KET_THUC chỉ áp dụng cho phạm vi ca sáng, ca chiều, ca tối.';
     
     DECLARE @gio_moi TIME;
     DECLARE @gio_bat_dau TIME;
@@ -200,9 +200,9 @@ RETURNS VARCHAR(20)
 AS
 BEGIN
   RETURN CASE
-    WHEN EXISTS (SELECT 1 FROM dbo.SINH_VIEN      WHERE ma_nguoi_dung = @ma_doc_gia) THEN 'sinh_vien'
-    WHEN EXISTS (SELECT 1 FROM dbo.GIANG_VIEN     WHERE ma_nguoi_dung = @ma_doc_gia) THEN 'giang_vien'
-    WHEN EXISTS (SELECT 1 FROM dbo.NHAN_VIEN_KHAC WHERE ma_nguoi_dung = @ma_doc_gia) THEN 'nhan_vien_khac'
+    WHEN EXISTS (SELECT 1 FROM dbo.SINH_VIEN      WHERE ma_nguoi_dung = @ma_doc_gia) THEN 'sinh viên'
+    WHEN EXISTS (SELECT 1 FROM dbo.GIANG_VIEN     WHERE ma_nguoi_dung = @ma_doc_gia) THEN 'giảng viên'
+    WHEN EXISTS (SELECT 1 FROM dbo.NHAN_VIEN_KHAC WHERE ma_nguoi_dung = @ma_doc_gia) THEN 'nhân viên khác'
     ELSE NULL
   END;
 END
@@ -225,8 +225,8 @@ BEGIN
     FROM dbo.THE_THU_VIEN t
     JOIN dbo.NGUOI_DUNG n ON n.ma_nguoi_dung = t.ma_doc_gia
     WHERE t.ma_doc_gia = @ma_doc_gia
-      AND t.trang_thai = 'hoat_dong'
-      AND n.trang_thai_tai_khoan = 'hoat_dong'
+      AND t.trang_thai = 'hoạt động'
+      AND n.trang_thai_tai_khoan = 'hoạt động'
       AND CAST(GETDATE() AS DATE) BETWEEN t.ngay_cap AND t.ngay_het_han
   ) THEN 1 ELSE 0 END;
 END
@@ -248,7 +248,7 @@ CREATE OR ALTER FUNCTION dbo.fn_ngay_het_han_the
 RETURNS DATE
 AS
 BEGIN
-  DECLARE @so_thang DECIMAL(12,2) = dbo.fn_lay_tham_so_so('THOI_HAN_THE', 'tat_ca');
+  DECLARE @so_thang DECIMAL(12,2) = dbo.fn_lay_tham_so_so('THOI_HAN_THE', 'tất cả');
   IF @so_thang IS NULL OR @ngay_ap_dung IS NULL
     RETURN NULL;
 
@@ -262,14 +262,14 @@ GO
 -- ---------------------------------------------------------------------
 -- Chạy thử (kết quả mong đợi với seed/A_nguoi_dung.sql)
 -- ---------------------------------------------------------------------
--- SELECT dbo.fn_lay_tham_so('SO_NGAY_MUON', 'sinh_vien');      -- '14'
--- SELECT dbo.fn_lay_tham_so('SO_NGAY_MUON', 'giang_vien');     -- '30'
--- SELECT dbo.fn_lay_tham_so('MUC_PHAT_QUA_HAN', 'sinh_vien');  -- '2000' (lùi về 'tat_ca')
--- SELECT dbo.fn_lay_tham_so_so('NGUONG_NO_PHAT', 'tat_ca') + 1;-- 50001.00
--- SELECT dbo.fn_lay_tham_so('GIO_BAT_DAU', 'ca_chieu');        -- '12:30'
--- SELECT dbo.fn_lay_tham_so('KHONG_CO', 'tat_ca');             -- NULL
+-- SELECT dbo.fn_lay_tham_so('SO_NGAY_MUON', 'sinh viên');      -- '14'
+-- SELECT dbo.fn_lay_tham_so('SO_NGAY_MUON', 'giảng viên');     -- '30'
+-- SELECT dbo.fn_lay_tham_so('MUC_PHAT_QUA_HAN', 'sinh viên');  -- '2000' (lùi về 'tất cả')
+-- SELECT dbo.fn_lay_tham_so_so('NGUONG_NO_PHAT', 'tất cả') + 1;-- 50001.00
+-- SELECT dbo.fn_lay_tham_so('GIO_BAT_DAU', 'ca chiều');        -- '12:30'
+-- SELECT dbo.fn_lay_tham_so('KHONG_CO', 'tất cả');             -- NULL
 -- SELECT dbo.fn_tuoi('ND011');                                 -- 22 (sinh 2004-08-09)
 -- SELECT dbo.fn_tham_nien('ND001');                            -- 8 (vào làm 2018-08-15)
 -- SELECT dbo.fn_tham_nien('ND011');                            -- NULL (không phải nhân viên)
--- SELECT dbo.fn_kiem_tra_tham_so('TY_LE_PHAT_MAT','tat_ca','90'); -- câu lỗi BR16/BR28
--- SELECT dbo.fn_kiem_tra_tham_so('SO_NGAY_MUON','sinh_vien','14');-- NULL (hợp lệ)
+-- SELECT dbo.fn_kiem_tra_tham_so('TY_LE_PHAT_MAT','tất cả','90'); -- câu lỗi BR16/BR28
+-- SELECT dbo.fn_kiem_tra_tham_so('SO_NGAY_MUON','sinh viên','14');-- NULL (hợp lệ)

@@ -10,13 +10,13 @@ GO
 -- =====================================================================
 
 -- ===== A. HÀM =====
-SELECT 'fn_lay_tham_so SV'        AS ca, dbo.fn_lay_tham_so('SO_NGAY_MUON','sinh_vien')      AS ket_qua, '14'    AS mong_doi
-UNION ALL SELECT 'fn_lay_tham_so GV',       dbo.fn_lay_tham_so('SO_NGAY_MUON','giang_vien'),     '30'
-UNION ALL SELECT 'lùi về tat_ca',           dbo.fn_lay_tham_so('MUC_PHAT_QUA_HAN','sinh_vien'),  '2000'
-UNION ALL SELECT 'giờ ca chiều',            dbo.fn_lay_tham_so('GIO_BAT_DAU','ca_chieu'),        '12:30'
-UNION ALL SELECT 'không có tham số',        ISNULL(dbo.fn_lay_tham_so('KHONG_CO','tat_ca'),'NULL'), 'NULL'
-UNION ALL SELECT 'fn_lay_tham_so_so',       CAST(dbo.fn_lay_tham_so_so('NGUONG_NO_PHAT','tat_ca') AS VARCHAR(20)), '50000.00'
-UNION ALL SELECT 'số từ giá trị giờ',       ISNULL(CAST(dbo.fn_lay_tham_so_so('GIO_BAT_DAU','ca_sang') AS VARCHAR(20)),'NULL'), 'NULL'
+SELECT 'fn_lay_tham_so SV'        AS ca, dbo.fn_lay_tham_so('SO_NGAY_MUON','sinh viên')      AS ket_qua, '14'    AS mong_doi
+UNION ALL SELECT 'fn_lay_tham_so GV',       dbo.fn_lay_tham_so('SO_NGAY_MUON','giảng viên'),     '30'
+UNION ALL SELECT 'lùi về tất cả',           dbo.fn_lay_tham_so('MUC_PHAT_QUA_HAN','sinh viên'),  '2000'
+UNION ALL SELECT 'giờ ca chiều',            dbo.fn_lay_tham_so('GIO_BAT_DAU','ca chiều'),        '12:30'
+UNION ALL SELECT 'không có tham số',        ISNULL(dbo.fn_lay_tham_so('KHONG_CO','tất cả'),'NULL'), 'NULL'
+UNION ALL SELECT 'fn_lay_tham_so_so',       CAST(dbo.fn_lay_tham_so_so('NGUONG_NO_PHAT','tất cả') AS VARCHAR(20)), '50000.00'
+UNION ALL SELECT 'số từ giá trị giờ',       ISNULL(CAST(dbo.fn_lay_tham_so_so('GIO_BAT_DAU','ca sáng') AS VARCHAR(20)),'NULL'), 'NULL'
 UNION ALL SELECT 'fn_tuoi ND011',           CAST(dbo.fn_tuoi('ND011') AS VARCHAR(20)),           '22'
 UNION ALL SELECT 'fn_tham_nien ND001',      CAST(dbo.fn_tham_nien('ND001') AS VARCHAR(20)),      '8'
 UNION ALL SELECT 'fn_tham_nien không phải NV', ISNULL(CAST(dbo.fn_tham_nien('ND011') AS VARCHAR(20)),'NULL'), 'NULL';
@@ -33,13 +33,13 @@ GO
 
 -- ---- B1. sp_them_tham_so ----
 PRINT N'--- B1.1 THÊM, trường hợp ĐÚNG: mong đợi 1 dòng SO_NGAY_THU_NGHIEM = 7 ---';
-EXEC dbo.sp_them_tham_so @ma_tham_so = 'so_ngay_thu_nghiem', @pham_vi_ap_dung = 'tat_ca',
+EXEC dbo.sp_them_tham_so @ma_tham_so = 'so_ngay_thu_nghiem', @pham_vi_ap_dung = 'tất cả',
      @gia_tri = '7', @don_vi = N'ngày', @mo_ta = N'Tham số thử nghiệm cho demo M11';
 GO
 
 PRINT N'--- B1.2 THÊM, LỖI trùng khóa: mong đợi 50033 "Tham số này đã tồn tại" ---';
 BEGIN TRY
-    EXEC dbo.sp_them_tham_so 'SO_NGAY_MUON', 'sinh_vien', '14';
+    EXEC dbo.sp_them_tham_so 'SO_NGAY_MUON', 'sinh viên', '14';
 END TRY
 BEGIN CATCH
     SELECT ERROR_NUMBER() AS ma_loi, ERROR_MESSAGE() AS thong_bao;
@@ -57,7 +57,7 @@ GO
 
 PRINT N'--- B1.4 THÊM, LỖI giá trị không phải số: mong đợi 50033 "phải là số không âm" ---';
 BEGIN TRY
-    EXEC dbo.sp_them_tham_so 'SO_NGAY_THU_NGHIEM', 'sinh_vien', 'abc';
+    EXEC dbo.sp_them_tham_so 'SO_NGAY_THU_NGHIEM', 'sinh viên', 'abc';
 END TRY
 BEGIN CATCH
     SELECT ERROR_NUMBER() AS ma_loi, ERROR_MESSAGE() AS thong_bao;
@@ -66,7 +66,7 @@ GO
 
 PRINT N'--- B1.5 THÊM, LỖI SO_* phải nguyên: mong đợi 50033 "phải là số nguyên" ---';
 BEGIN TRY
-    EXEC dbo.sp_them_tham_so 'SO_NGAY_THU_NGHIEM', 'giang_vien', '7.5';
+    EXEC dbo.sp_them_tham_so 'SO_NGAY_THU_NGHIEM', 'giảng viên', '7.5';
 END TRY
 BEGIN CATCH
     SELECT ERROR_NUMBER() AS ma_loi, ERROR_MESSAGE() AS thong_bao;
@@ -75,12 +75,12 @@ GO
 
 -- ---- B2. sp_cap_nhat_tham_so ----
 PRINT N'--- B2.1 SỬA, trường hợp ĐÚNG: mong đợi gia_tri_cu = 7, gia_tri_moi = 10 ---';
-EXEC dbo.sp_cap_nhat_tham_so 'SO_NGAY_THU_NGHIEM', 'tat_ca', '10';
+EXEC dbo.sp_cap_nhat_tham_so 'SO_NGAY_THU_NGHIEM', 'tất cả', '10';
 GO
 
 PRINT N'--- B2.2 SỬA, LỖI không có dòng: mong đợi 50033 "Không tìm thấy tham số cần sửa" ---';
 BEGIN TRY
-    EXEC dbo.sp_cap_nhat_tham_so 'SO_NGAY_THU_NGHIEM', 'sinh_vien', '10';
+    EXEC dbo.sp_cap_nhat_tham_so 'SO_NGAY_THU_NGHIEM', 'sinh viên', '10';
 END TRY
 BEGIN CATCH
     SELECT ERROR_NUMBER() AS ma_loi, ERROR_MESSAGE() AS thong_bao;
@@ -89,7 +89,7 @@ GO
 
 PRINT N'--- B2.3 SỬA, LỖI TY_LE_PHAT_MAT < 100: mong đợi 50033 "BR16/BR28" ---';
 BEGIN TRY
-    EXEC dbo.sp_cap_nhat_tham_so 'TY_LE_PHAT_MAT', 'tat_ca', '90';
+    EXEC dbo.sp_cap_nhat_tham_so 'TY_LE_PHAT_MAT', 'tất cả', '90';
 END TRY
 BEGIN CATCH
     SELECT ERROR_NUMBER() AS ma_loi, ERROR_MESSAGE() AS thong_bao;
@@ -98,7 +98,7 @@ GO
 
 PRINT N'--- B2.4 SỬA, LỖI giờ kết thúc ca sáng (06:00) trước giờ bắt đầu 07:00: mong đợi 50033 ---';
 BEGIN TRY
-    EXEC dbo.sp_cap_nhat_tham_so 'GIO_KET_THUC', 'ca_sang', '06:00';
+    EXEC dbo.sp_cap_nhat_tham_so 'GIO_KET_THUC', 'ca sáng', '06:00';
 END TRY
 BEGIN CATCH
     SELECT ERROR_NUMBER() AS ma_loi, ERROR_MESSAGE() AS thong_bao;
@@ -108,7 +108,7 @@ GO
 -- ---- B3. sp_xoa_tham_so ----
 PRINT N'--- B3.1 XÓA, LỖI tham số bắt buộc: mong đợi 50033 "BR33: ... không được xóa" ---';
 BEGIN TRY
-    EXEC dbo.sp_xoa_tham_so 'SO_NGAY_MUON', 'sinh_vien';
+    EXEC dbo.sp_xoa_tham_so 'SO_NGAY_MUON', 'sinh viên';
 END TRY
 BEGIN CATCH
     SELECT ERROR_NUMBER() AS ma_loi, ERROR_MESSAGE() AS thong_bao;
@@ -117,7 +117,7 @@ GO
 
 PRINT N'--- B3.2 XÓA, LỖI không có dòng: mong đợi 50033 "Không tìm thấy tham số cần xóa" ---';
 BEGIN TRY
-    EXEC dbo.sp_xoa_tham_so 'KHONG_CO', 'tat_ca';
+    EXEC dbo.sp_xoa_tham_so 'KHONG_CO', 'tất cả';
 END TRY
 BEGIN CATCH
     SELECT ERROR_NUMBER() AS ma_loi, ERROR_MESSAGE() AS thong_bao;
@@ -125,7 +125,7 @@ END CATCH;
 GO
 
 PRINT N'--- B3.3 XÓA, trường hợp ĐÚNG: mong đợi "Đã xóa tham số" ---';
-EXEC dbo.sp_xoa_tham_so 'SO_NGAY_THU_NGHIEM', 'tat_ca';
+EXEC dbo.sp_xoa_tham_so 'SO_NGAY_THU_NGHIEM', 'tất cả';
 GO
 
 PRINT N'--- Sau khi thử: mong đợi lại đúng 21 dòng, không còn SO_NGAY_THU_NGHIEM ---';
@@ -139,16 +139,16 @@ GO
 --    không đổi dữ liệu mẫu. Chạy sau khi đã nạp seed và triggers/A_nguoi_dung.sql.
 --    Cây QUAN_LY: ND001 -> ND002, ND003; ND002 -> ND004, ND005, ND006, ND010;
 --                 ND003 -> ND007, ND009; ND004 -> ND008.
---    ND008, ND010 đã nghi_viec và tài khoản 'khoa'; ND005, ND006, ND007 đang làm.
+--    ND008, ND010 đã nghỉ việc và tài khoản 'khóa'; ND005, ND006, ND007 đang làm.
 -- =====================================================================
 -- A01  BR21: nhân viên chuyển sang nghỉ việc thì tài khoản bị khóa
 BEGIN TRY
  BEGIN TRAN;
- UPDATE NGUOI_DUNG SET trang_thai_tai_khoan = 'hoat_dong' WHERE ma_nguoi_dung = 'ND005'; -- điểm xuất phát
+ UPDATE NGUOI_DUNG SET trang_thai_tai_khoan = 'hoạt động' WHERE ma_nguoi_dung = 'ND005'; -- điểm xuất phát
  SELECT ma_nguoi_dung, trang_thai_tai_khoan AS truoc FROM NGUOI_DUNG WHERE ma_nguoi_dung = 'ND005';
- UPDATE NHAN_VIEN SET trang_thai_lam_viec = 'nghi_viec' WHERE ma_nguoi_dung = 'ND005';
+ UPDATE NHAN_VIEN SET trang_thai_lam_viec = 'nghỉ việc' WHERE ma_nguoi_dung = 'ND005';
  SELECT ma_nguoi_dung, trang_thai_tai_khoan AS sau FROM NGUOI_DUNG WHERE ma_nguoi_dung = 'ND005';
- IF NOT EXISTS (SELECT 1 FROM NGUOI_DUNG WHERE ma_nguoi_dung = 'ND005' AND trang_thai_tai_khoan = 'khoa')
+ IF NOT EXISTS (SELECT 1 FROM NGUOI_DUNG WHERE ma_nguoi_dung = 'ND005' AND trang_thai_tai_khoan = 'khóa')
   THROW 51998, N'Sai kết quả mong đợi.', 1;
  ROLLBACK;
  PRINT N'PASS A01: BR21 nghỉ việc thì khóa tài khoản';
@@ -162,9 +162,9 @@ GO
 -- A02  BR21: sửa cột khác (đổi lương) không đụng tới tài khoản
 BEGIN TRY
  BEGIN TRAN;
- UPDATE NGUOI_DUNG SET trang_thai_tai_khoan = 'hoat_dong' WHERE ma_nguoi_dung = 'ND006';
+ UPDATE NGUOI_DUNG SET trang_thai_tai_khoan = 'hoạt động' WHERE ma_nguoi_dung = 'ND006';
  UPDATE NHAN_VIEN SET luong_co_ban = luong_co_ban + 1000000 WHERE ma_nguoi_dung = 'ND006';
- IF NOT EXISTS (SELECT 1 FROM NGUOI_DUNG WHERE ma_nguoi_dung = 'ND006' AND trang_thai_tai_khoan = 'hoat_dong')
+ IF NOT EXISTS (SELECT 1 FROM NGUOI_DUNG WHERE ma_nguoi_dung = 'ND006' AND trang_thai_tai_khoan = 'hoạt động')
   THROW 51998, N'Sai kết quả mong đợi.', 1;
  ROLLBACK;
  PRINT N'PASS A02: BR21 sửa cột khác không đổi tài khoản';
@@ -178,10 +178,10 @@ GO
 -- A03  BR21: một câu UPDATE cho nhiều người nghỉ việc, ai cũng bị khóa (trigger chạy theo tập)
 BEGIN TRY
  BEGIN TRAN;
- UPDATE NGUOI_DUNG SET trang_thai_tai_khoan = 'hoat_dong' WHERE ma_nguoi_dung IN ('ND006', 'ND007');
- UPDATE NHAN_VIEN SET trang_thai_lam_viec = 'nghi_viec' WHERE ma_nguoi_dung IN ('ND006', 'ND007');
+ UPDATE NGUOI_DUNG SET trang_thai_tai_khoan = 'hoạt động' WHERE ma_nguoi_dung IN ('ND006', 'ND007');
+ UPDATE NHAN_VIEN SET trang_thai_lam_viec = 'nghỉ việc' WHERE ma_nguoi_dung IN ('ND006', 'ND007');
  SELECT ma_nguoi_dung, trang_thai_tai_khoan FROM NGUOI_DUNG WHERE ma_nguoi_dung IN ('ND006', 'ND007');
- IF (SELECT COUNT(*) FROM NGUOI_DUNG WHERE ma_nguoi_dung IN ('ND006', 'ND007') AND trang_thai_tai_khoan = 'khoa') <> 2
+ IF (SELECT COUNT(*) FROM NGUOI_DUNG WHERE ma_nguoi_dung IN ('ND006', 'ND007') AND trang_thai_tai_khoan = 'khóa') <> 2
   THROW 51998, N'Sai kết quả mong đợi.', 1;
  ROLLBACK;
  PRINT N'PASS A03: BR21 nhiều nhân viên trong một câu lệnh';

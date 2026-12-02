@@ -179,7 +179,7 @@ CREATE OR ALTER PROCEDURE dbo.sp_dang_ky_doc_gia
   @email              VARCHAR(100),
   @ten_dang_nhap      VARCHAR(50),
   @mat_khau           VARCHAR(100),
-  @loai_doc_gia       VARCHAR(20),     -- sinh_vien | giang_vien | nhan_vien_khac
+  @loai_doc_gia       VARCHAR(20),     -- sinh viên | giảng viên | nhân viên khác
   @ma_dinh_danh       VARCHAR(20),     -- mssv | ma_giang_vien | ma_nhan_vien_khac
   @ten_dem            VARCHAR(50)  = NULL,
   @gioi_tinh          VARCHAR(20)  = NULL,
@@ -189,7 +189,7 @@ CREATE OR ALTER PROCEDURE dbo.sp_dang_ky_doc_gia
   @nien_khoa          VARCHAR(30)  = NULL,  -- chỉ sinh viên
   @hoc_vi             VARCHAR(20)  = NULL,  -- chỉ giảng viên
   @so_dien_thoai      VARCHAR(16) = NULL,
-  @loai_dia_chi       VARCHAR(20) = 'thuong_tru',
+  @loai_dia_chi       VARCHAR(20) = 'thường trú',
   @so_nha             VARCHAR(20) = NULL,
   @duong              VARCHAR(100) = NULL,
   @phuong_xa          VARCHAR(100) = NULL,
@@ -235,16 +235,16 @@ BEGIN
     IF @email NOT LIKE '_%@_%._%' OR @email LIKE '% %'
       THROW 50002, N'Email không hợp lệ', 1;
 
-    IF @loai_doc_gia IS NULL OR @loai_doc_gia NOT IN ('sinh_vien', 'giang_vien', 'nhan_vien_khac')
+    IF @loai_doc_gia IS NULL OR @loai_doc_gia NOT IN ('sinh viên', 'giảng viên', 'nhân viên khác')
       THROW 50002, N'Loại độc giả không hợp lệ.', 1;
 
-    IF @gioi_tinh NOT IN ('nam', 'nu')
+    IF @gioi_tinh NOT IN ('nam', 'nữ')
       THROW 50002, N'Giới tính không hợp lệ.', 1;
 
-    IF @hoc_vi NOT IN ('cu_nhan', 'ky_su', 'thac_si', 'tien_si')
+    IF @hoc_vi NOT IN ('cử nhân', 'kỹ sư', 'thạc sĩ', 'tiến sĩ')
       THROW 50002, N'Học vị không hợp lệ.', 1;
 
-    IF @loai_dia_chi IS NULL OR @loai_dia_chi NOT IN ('thuong_tru', 'tam_tru')
+    IF @loai_dia_chi IS NULL OR @loai_dia_chi NOT IN ('thường trú', 'tạm trú')
       THROW 50002, N'Loại địa chỉ không hợp lệ.', 1;
 
     IF (@so_nha IS NOT NULL OR @duong IS NOT NULL OR @phuong_xa IS NOT NULL OR @tinh_thanh IS NOT NULL) AND (@so_nha IS NULL OR @duong IS NULL OR @phuong_xa IS NULL OR @tinh_thanh IS NULL)
@@ -258,7 +258,7 @@ BEGIN
       SELECT 1
       FROM dbo.NHAN_VIEN nv
       JOIN dbo.NGUOI_DUNG nd ON nv.ma_nguoi_dung = nd.ma_nguoi_dung
-      WHERE nv.ma_nguoi_dung = @ma_nguoi_thuc_hien AND nv.trang_thai_lam_viec = 'dang_lam' AND nd.trang_thai_tai_khoan = 'hoat_dong'
+      WHERE nv.ma_nguoi_dung = @ma_nguoi_thuc_hien AND nv.trang_thai_lam_viec = 'đang làm' AND nd.trang_thai_tai_khoan = 'hoạt động'
     )
       THROW 50021, N'BR21: Nhân viên không có quyền đăng ký độc giả.', 1;
 
@@ -282,19 +282,19 @@ BEGIN
     )
       THROW 50001, N'BR01: Tên đăng nhập đã tồn tại', 1;
 
-    IF @loai_doc_gia = 'sinh_vien' AND EXISTS (
+    IF @loai_doc_gia = 'sinh viên' AND EXISTS (
       SELECT 1 FROM dbo.SINH_VIEN WITH (UPDLOCK, HOLDLOCK)
       WHERE mssv = @ma_dinh_danh
     )
       THROW 50001, N'BR01: MSSV đã tồn tại', 1;
 
-    IF @loai_doc_gia = 'giang_vien' AND EXISTS (
+    IF @loai_doc_gia = 'giảng viên' AND EXISTS (
       SELECT 1 FROM dbo.GIANG_VIEN WITH (UPDLOCK, HOLDLOCK)
       WHERE ma_giang_vien = @ma_dinh_danh
     )
       THROW 50001, N'BR01: Mã giảng viên đã tồn tại.', 1;
 
-    IF @loai_doc_gia = 'nhan_vien_khac' AND EXISTS (
+    IF @loai_doc_gia = 'nhân viên khác' AND EXISTS (
       SELECT 1 FROM dbo.NHAN_VIEN_KHAC WITH (UPDLOCK, HOLDLOCK)
       WHERE ma_nhan_vien_khac = @ma_dinh_danh
     )
@@ -323,7 +323,7 @@ BEGIN
       @gioi_tinh, @ngay_sinh, @email,
       @ten_dang_nhap,
       LOWER(CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', @mat_khau), 2)),
-      'hoat_dong'
+      'hoạt động'
     );
 
     -- Thêm số điện thoại nếu có
@@ -350,13 +350,13 @@ BEGIN
       (@ma_nguoi_dung, @hom_nay);
 
     -- thêm đúng một lớp con 
-    IF @loai_doc_gia = 'sinh_vien'
+    IF @loai_doc_gia = 'sinh viên'
       INSERT INTO dbo.SINH_VIEN
         (ma_nguoi_dung, mssv, khoa, lop, nien_khoa)
       VALUES
         (@ma_nguoi_dung, @ma_dinh_danh, @don_vi, @lop, @nien_khoa);
 
-    ELSE IF @loai_doc_gia = 'giang_vien'
+    ELSE IF @loai_doc_gia = 'giảng viên'
       INSERT INTO dbo.GIANG_VIEN
         (ma_nguoi_dung, ma_giang_vien, bo_mon, hoc_vi)
       VALUES
@@ -372,7 +372,7 @@ BEGIN
     INSERT INTO dbo.THE_THU_VIEN
       (so_the, ngay_cap, ngay_het_han, trang_thai, ma_doc_gia)
     VALUES
-      (@so_the, @hom_nay, @ngay_het_han, 'hoat_dong', @ma_nguoi_dung);
+      (@so_the, @hom_nay, @ngay_het_han, 'hoạt động', @ma_nguoi_dung);
 
     COMMIT TRANSACTION;
 

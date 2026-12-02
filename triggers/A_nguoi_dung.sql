@@ -21,13 +21,13 @@ BEGIN
   IF NOT UPDATE(trang_thai_lam_viec) RETURN;
 
   UPDATE nd
-  SET    nd.trang_thai_tai_khoan = 'khoa'
+  SET    nd.trang_thai_tai_khoan = 'khóa'
   FROM   dbo.NGUOI_DUNG AS nd
   JOIN   inserted       AS i ON i.ma_nguoi_dung = nd.ma_nguoi_dung
   LEFT JOIN deleted     AS d ON d.ma_nguoi_dung = i.ma_nguoi_dung   -- NULL khi INSERT
-  WHERE  i.trang_thai_lam_viec = 'nghi_viec'
-    AND (d.ma_nguoi_dung IS NULL OR d.trang_thai_lam_viec <> 'nghi_viec')
-    AND  nd.trang_thai_tai_khoan <> 'khoa';                          -- khóa rồi thì bỏ qua
+  WHERE  i.trang_thai_lam_viec = 'nghỉ việc'
+    AND (d.ma_nguoi_dung IS NULL OR d.trang_thai_lam_viec <> 'nghỉ việc')
+    AND  nd.trang_thai_tai_khoan <> 'khóa';                          -- khóa rồi thì bỏ qua
 END
 GO
 

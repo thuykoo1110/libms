@@ -18,7 +18,7 @@ Cô yêu cầu nộp **cả SQL (Phần 1, 2) và ứng dụng kết nối CSDL*
 
 ## Tiến độ hiện tại (4/11)
 
-- [x] `schema/`, `fk/`: đủ 31 bảng và khóa ngoại
+- [x] `schema/`, `fk/`, `check/`: đủ 31 bảng, khóa ngoại và 64 ràng buộc CHECK
 - [ ] `seed/`
 - [ ] `functions/`, `procedures/`, `triggers/`
 - [ ] `index/`, `queries/`
@@ -92,8 +92,9 @@ Làm xong hết "Bắt buộc" mới sang "Nên có", rồi mới tới "Nếu k
 
 ```
 libms/
-├── schema/       CREATE TABLE (PK, UQ, NOT NULL, CHECK). Không khai báo khóa ngoại ở đây
+├── schema/       CREATE TABLE (PK, UQ, NOT NULL, DEFAULT). Không khai báo khóa ngoại và CHECK ở đây
 ├── fk/           ALTER TABLE ... ADD FOREIGN KEY
+├── check/        ALTER TABLE ... ADD CONSTRAINT ... CHECK (64 ràng buộc, chia theo mảng như schema/)
 ├── index/        CREATE INDEX, ghi rõ phục vụ truy vấn nào
 ├── seed/         INSERT dữ liệu mẫu
 ├── functions/    hàm (thuộc tính dẫn xuất, giá trị dùng lại)
@@ -105,6 +106,8 @@ libms/
 ├── app/          ứng dụng Node.js kết nối CSDL
 └── run_all_mysql.sql       bản MySQL cũ, sẽ thay bằng bản SQL Server
 ```
+
+**Vì sao tách CHECK ra `check/`:** báo cáo có mục riêng "Khai báo ràng buộc kiểm tra", và mỗi CHECK cần một ca sai bị chặn kèm một ca đúng, nên mỗi ràng buộc được khai bằng một câu `ALTER TABLE ... ADD CONSTRAINT chk_... CHECK (...)` riêng (tên `chk_...` hiện trong thông báo lỗi). Chạy `check/` ngay sau `fk/` và trước `seed/`, nên dữ liệu mẫu cũng bị CHECK kiểm tra khi nạp.
 
 **Vì sao tách khóa ngoại ra riêng:** `run_all` tạo hết bảng trước rồi mới thêm khóa ngoại, nên ai viết bảng trước cũng được, không phải lo bảng nào tạo trước.
 
@@ -217,7 +220,7 @@ cd libms
 
 1. Trong SSMS, Connect vào server (`localhost` hoặc `.\SQLEXPRESS`).
 2. Chạy đoạn **tạo database** ở mục Hệ quản trị CSDL. Đoạn này xóa `libms` cũ rồi tạo lại từ đầu, nên chạy bao nhiêu lần cũng được.
-3. Mở từng file (Ctrl+O) rồi bấm F5, theo đúng thứ tự: `schema/` → `fk/` → `seed/` → `functions/` → `procedures/` → `triggers/` → `index/`. Trong mỗi thư mục, chạy theo thứ tự A → B → C → D → E.
+3. Mở từng file (Ctrl+O) rồi bấm F5, theo đúng thứ tự: `schema/` → `fk/` → `check/` → `seed/` → `functions/` → `procedures/` → `triggers/` → `index/`. Trong mỗi thư mục, chạy theo thứ tự A → B → C → D → E.
 4. Xem tab **Messages**. Không có dòng chữ đỏ là được.
 
 Bản `run_all` cho SQL Server (chạy một lần bằng `sqlcmd`) đang làm.
@@ -265,7 +268,7 @@ Mảng A và B nên xong dữ liệu mẫu sớm, vì C, D, E cần mã độc g
 
 ## Việc đang mở
 
-- [ ] **C (Nhiên):** thêm CHECK `ma_nv_xu_ly <> ma_doc_gia` cho PHIEU_MUON (BR34, khai được trong CREATE TABLE); đặt tên cho các CHECK trong `schema/C_muon_tra.sql`
+- [ ] **C (Nhiên):** thêm CHECK `ma_nv_xu_ly <> ma_doc_gia` cho PHIEU_MUON (BR34, khai bằng ALTER TABLE ... ADD CONSTRAINT); đặt tên cho các CHECK trong `check/C_muon_tra.sql`
 - [ ] **E (Linh):** demo chỉ mục trước/sau bằng cùng một câu truy vấn, lần đầu thêm `IGNORE INDEX (idx_...)`. Cần thêm script sinh vài chục nghìn dòng riêng cho phần demo này, vì dữ liệu mẫu nhỏ thì thời gian chạy gần như không khác nhau
 - [x] **Cả nhóm:** collation chốt `Vietnamese_100_CI_AS_SC_UTF8` (có phân biệt dấu), xem mục Hệ quản trị CSDL
 - [ ] **B (Phát), D (Kỳ):** chuyển code từ MySQL sang SQL Server theo bảng lưu ý ở mục Hệ quản trị CSDL

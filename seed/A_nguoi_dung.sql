@@ -3,11 +3,10 @@ GO
 
 DECLARE @mk varchar(64) =
     LOWER(CONVERT(varchar(64), HASHBYTES('SHA2_256', 'LibMS@2026'), 2));
- 
 
--- NGUOI_DUNG 
+-- NGUOI_DUNG
 --    ND001-ND010: nhân viên; ND011-ND040: sinh viên; ND041-ND050: giảng viên;
---    ND051-ND058: nhân viên khác. ND004, ND009 vừa là nhân viên vừa là độc giả 
+--    ND051-ND058: nhân viên khác. ND004, ND009 vừa là nhân viên vừa là độc giả
 INSERT INTO NGUOI_DUNG (ma_nguoi_dung, ho, ten_dem, ten, gioi_tinh, ngay_sinh, email, ten_dang_nhap, mat_khau_ma_hoa, trang_thai_tai_khoan) VALUES
 ('ND001', 'Hồ', 'Tuấn', 'Việt', 'nam', '1998-06-21', 'viet.ho.nd001@libms.edu.vn', 'nv001', @mk, 'hoạt động'),
 ('ND002', 'Vũ', 'Hoàng', 'Vinh', 'nữ', '1982-01-20', 'vinh.vu.nd002@libms.edu.vn', 'nv002', @mk, 'hoạt động'),
@@ -68,8 +67,7 @@ INSERT INTO NGUOI_DUNG (ma_nguoi_dung, ho, ten_dem, ten, gioi_tinh, ngay_sinh, e
 ('ND057', 'Trần', 'Hoàng', 'Nam', 'nam', '1995-08-11', 'nam.tran.nd057@libms.edu.vn', 'cb007', @mk, 'hoạt động'),
 ('ND058', 'Ngô', 'Văn', 'Phúc', 'nam', '1975-03-13', 'phuc.ngo.nd058@libms.edu.vn', 'cb008', @mk, 'hoạt động');
 
-
--- NGUOI_DUNG_SDT 
+-- NGUOI_DUNG_SDT
 INSERT INTO NGUOI_DUNG_SDT (ma_nguoi_dung, so_dien_thoai) VALUES
 ('ND001', '0986873561'),
 ('ND002', '0707323375'),
@@ -143,9 +141,8 @@ INSERT INTO NGUOI_DUNG_SDT (ma_nguoi_dung, so_dien_thoai) VALUES
 ('ND056', '0916232627'),
 ('ND057', '0812969237'),
 ('ND058', '0918026772');
- 
 
--- DIA_CHI_LIEN_HE 
+-- DIA_CHI_LIEN_HE
 INSERT INTO DIA_CHI_LIEN_HE (ma_nguoi_dung, loai_dia_chi, so_nha, duong, phuong_xa, tinh_thanh) VALUES
 ('ND001', 'thường trú', '76', 'Võ Văn Ngân', 'Phường 4', 'Long An'),
 ('ND002', 'thường trú', '78', 'Phạm Văn Đồng', 'Phường Hiệp Phú', 'Bình Dương'),
@@ -218,9 +215,8 @@ INSERT INTO DIA_CHI_LIEN_HE (ma_nguoi_dung, loai_dia_chi, so_nha, duong, phuong_
 ('ND056', 'thường trú', '58', 'Đường số 7', 'Phường 4', 'Đắk Lắk'),
 ('ND057', 'thường trú', '63', 'Lê Văn Việt', 'Phường 12', 'Thành phố Hồ Chí Minh'),
 ('ND058', 'thường trú', '241', 'Hoàng Diệu', 'Phường 12', 'Thành phố Hồ Chí Minh');
- 
 
--- DOC_GIA 
+-- DOC_GIA
 INSERT INTO DOC_GIA (ma_nguoi_dung, ngay_dang_ky) VALUES
 ('ND004', '2026-01-05'),
 ('ND009', '2026-02-09'),
@@ -272,7 +268,7 @@ INSERT INTO DOC_GIA (ma_nguoi_dung, ngay_dang_ky) VALUES
 ('ND056', '2026-04-21'),
 ('ND057', '2026-04-16'),
 ('ND058', '2026-02-24');
- 
+
 -- SINH_VIEN
 INSERT INTO SINH_VIEN (ma_nguoi_dung, mssv, khoa, lop, nien_khoa) VALUES
 ('ND011', '2510001', 'Khoa học và Kỹ thuật Máy tính', 'MT24KHM3', '2024-2028'),
@@ -305,7 +301,7 @@ INSERT INTO SINH_VIEN (ma_nguoi_dung, mssv, khoa, lop, nien_khoa) VALUES
 ('ND038', '2510028', 'Kỹ thuật Hóa học', 'HH24CC1', '2024-2028'),
 ('ND039', '2510029', 'Quản lý Công nghiệp', 'QL25CC2', '2025-2029'),
 ('ND040', '2510030', 'Công nghệ Vật liệu', 'VL25CC1', '2025-2029');
- 
+
 -- GIANG_VIEN
 INSERT INTO GIANG_VIEN (ma_nguoi_dung, ma_giang_vien, bo_mon, hoc_vi) VALUES
 ('ND041', 'GV001', 'Hệ thống thông tin', 'tiến sĩ'),
@@ -318,8 +314,8 @@ INSERT INTO GIANG_VIEN (ma_nguoi_dung, ma_giang_vien, bo_mon, hoc_vi) VALUES
 ('ND048', 'GV008', 'Vật lý kỹ thuật', 'cử nhân'),
 ('ND049', 'GV009', 'Hệ thống thông tin', 'thạc sĩ'),
 ('ND050', 'GV010', 'Khoa học máy tính', 'tiến sĩ');
- 
--- NHAN_VIEN_KHAC 
+
+-- NHAN_VIEN_KHAC
 INSERT INTO NHAN_VIEN_KHAC (ma_nguoi_dung, ma_nhan_vien_khac, don_vi_cong_tac) VALUES
 ('ND051', 'NK001', 'Phòng Đào tạo'),
 ('ND052', 'NK002', 'Phòng Tài chính - Kế toán'),
@@ -331,9 +327,8 @@ INSERT INTO NHAN_VIEN_KHAC (ma_nguoi_dung, ma_nhan_vien_khac, don_vi_cong_tac) V
 ('ND058', 'NK008', 'Phòng Quản trị Thiết bị'),
 ('ND004', 'NK009', 'Thư viện'),
 ('ND009', 'NK010', 'Thư viện');
- 
 
--- NHAN_VIEN 
+-- NHAN_VIEN
 INSERT INTO NHAN_VIEN (ma_nguoi_dung, ma_nhan_vien, ngay_vao_lam, chuc_vu, luong_co_ban, trang_thai_lam_viec, ma_nguoi_quan_ly) VALUES
 ('ND001', 'NV001', '2018-08-15', 'quản trị viên', 24000000, 'đang làm', NULL),
 ('ND002', 'NV002', '2019-03-04', 'quản trị viên', 20000000, 'đang làm', 'ND001'),
@@ -345,10 +340,10 @@ INSERT INTO NHAN_VIEN (ma_nguoi_dung, ma_nhan_vien, ngay_vao_lam, chuc_vu, luong
 ('ND009', 'NV009', '2024-05-06', 'cán bộ thư viện', 10500000, 'đang làm', 'ND003'),
 ('ND010', 'NV010', '2021-10-04', 'cán bộ thư viện', NULL, 'nghỉ việc', 'ND002'),
 ('ND008', 'NV008', '2022-09-12', 'cán bộ thư viện', 11500000, 'nghỉ việc', 'ND004');
- 
 
--- 7. THE_THU_VIEN (TH001 - TH050), thẻ 1:1 với độc giả, hạn thẻ = ngày cấp + 12 tháng (BR28)
---    TH043 đã hết hạn nhưng trạng thái vẫn hoat_dong (TH008 đã gia hạn 2026-03-05 vì ND018 có đặt trước DT001);
+-- THE_THU_VIEN
+--    TH001-TH050: thẻ 1:1 với độc giả, hạn thẻ = ngày cấp + 12 tháng (BR28)
+--    TH043 đã hết hạn nhưng trạng thái vẫn 'hoạt động' (TH008 đã gia hạn 2026-03-05 vì ND018 có đặt trước DT001);
 --    TH015 hết hạn đúng 2026-11-10; TH012, TH036 bị khóa; TH020 báo mất.
 INSERT INTO THE_THU_VIEN (so_the, ngay_cap, ngay_het_han, trang_thai, ma_doc_gia) VALUES
 ('TH001', '2026-07-26', '2027-07-26', 'hoạt động', 'ND011'),
@@ -401,9 +396,9 @@ INSERT INTO THE_THU_VIEN (so_the, ngay_cap, ngay_het_han, trang_thai, ma_doc_gia
 ('TH048', '2026-02-24', '2027-02-24', 'hoạt động', 'ND058'),
 ('TH049', '2026-01-05', '2027-01-05', 'hoạt động', 'ND004'),
 ('TH050', '2026-02-09', '2027-02-09', 'hoạt động', 'ND009');
- 
 
--- THAM_SO_HE_THONG. Khóa chính (ma_tham_so, pham_vi_ap_dung)
+-- THAM_SO_HE_THONG
+--    Khóa chính (ma_tham_so, pham_vi_ap_dung)
 INSERT INTO THAM_SO_HE_THONG (ma_tham_so, pham_vi_ap_dung, gia_tri, don_vi, mo_ta) VALUES
 ('SO_CUON_TOI_DA', 'sinh viên', '5', 'cuốn', 'Số cuốn được mượn đồng thời (BR06)'),
 ('SO_CUON_TOI_DA', 'giảng viên', '10', 'cuốn', 'Số cuốn được mượn đồng thời (BR06)'),
@@ -427,8 +422,7 @@ INSERT INTO THAM_SO_HE_THONG (ma_tham_so, pham_vi_ap_dung, gia_tri, don_vi, mo_t
 ('GIO_KET_THUC', 'ca chiều', '17:00', 'giờ', 'Giờ kết thúc mặc định của ca chiều'),
 ('GIO_KET_THUC', 'ca tối', '21:00', 'giờ', 'Giờ kết thúc mặc định của ca tối');
 
-
--- KIỂM TRA SAU KHI CHÈN 
+-- KIỂM TRA SAU KHI CHÈN
 SELECT 'NGUOI_DUNG' AS bang, COUNT(*) AS so_dong, 58 AS mong_doi FROM NGUOI_DUNG
 UNION ALL SELECT 'NGUOI_DUNG_SDT',   COUNT(*), 72 FROM NGUOI_DUNG_SDT
 UNION ALL SELECT 'DIA_CHI_LIEN_HE',  COUNT(*), 71 FROM DIA_CHI_LIEN_HE

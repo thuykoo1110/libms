@@ -1,48 +1,29 @@
--- =====================================================================
--- LibMS | seed/B_tai_lieu.sql
--- Mảng B: Tài liệu, bản sao, nhập kho
--- Người phụ trách: Châu Mạnh Phát
--- Nội dung: INSERT dữ liệu mẫu, chỉ dùng mã trong khoảng của mảng mình.
---
--- Quy tắc: chỉ người phụ trách sửa file này. Thấy lỗi thì nhắn người
--- phụ trách hoặc mở Issue trên GitHub. Giữ đúng tên bảng, tên cột trong
--- báo cáo BTL1. Mỗi hàm, thủ tục, trigger ghi rõ đang hiện thực BR nào.
--- =====================================================================
-
 USE libms;
 GO
 
--- Việc cần làm:
---   [x] Khoảng mã: TL001–TL040, tác giả TG001–, NXB NXB01–, thể loại TLO01–, khu vực KV01–KV06, NCC NCC01–NCC05, phiếu nhập PN001–
---   [x] Làm sớm sau A. Phủ đủ: sách in, giáo trình, luận văn (ma_nxb NULL), e-book (có đường dẫn, không bản sao); bản sao đủ 6 trạng thái; khu vực đủ 4 loại; thể loại cha-con 3 cấp; tài liệu ngừng phục vụ.
-
--- =====================================================================
--- 1. THỂ LOẠI (TLO01 - ...)
--- * TLO01, TLO04: Thể loại gốc (ma_the_loai_cha = NULL)
--- * TLO02, TLO05: Thể loại cấp 2
--- * TLO03, TLO06: Thể loại cấp 3
--- ...
--- =====================================================================
+-- THE_LOAI
+--    TLO01, TLO04: Thể loại gốc (ma_the_loai_cha = NULL)
+--    TLO02, TLO05: Thể loại cấp 2
+--    TLO03, TLO06: Thể loại cấp 3
 INSERT INTO THE_LOAI (ma_the_loai, ten_the_loai, mo_ta, ma_the_loai_cha) VALUES
-    ('TLO01', N'Khoa học Công nghệ', N'Các tài liệu thuộc lĩnh vực khoa học tự nhiên, kỹ thuật và công nghệ', NULL),
-    ('TLO02', N'Công nghệ thông tin', N'Tài liệu về công nghệ thông tin, hệ thống máy tính và ứng dụng công nghệ', 'TLO01'),
-    ('TLO03', N'Kỹ thuật Lập trình', N'Các tài liệu về lập trình có cấu trúc, lập trình hướng đối tượng và phát triển phần mềm', 'TLO02'),
-    ('TLO04', N'Khoa học Cơ bản', N'Các tài liệu thuộc lĩnh vực toán học, vật lý, hóa học và khoa học tự nhiên cơ bản', NULL),
-    ('TLO05', N'Toán cao cấp', N'Tài liệu về toán học đại cương, đại số tuyến tính và các phương pháp toán học', 'TLO04'),
-    ('TLO06', N'Giải tích', N'Các tài liệu về giải tích toán học, giới hạn, đạo hàm và tích phân', 'TLO04'),
-    ('TLO07', N'Văn học', N'Các tài liệu thuộc lĩnh vực văn học Việt Nam và văn học thế giới', NULL),
-    ('TLO08', N'Văn học Việt Nam', N'Tác phẩm văn học của các tác giả Việt Nam qua các thời kỳ', 'TLO07'),
-    ('TLO09', N'Tiểu thuyết', N'Các tác phẩm tiểu thuyết thuộc văn học Việt Nam qua các thời kỳ', 'TLO08'),
-    ('TLO10', N'Kinh tế và Quản trị', N'Tài liệu về kinh tế học, quản trị và hoạt động kinh doanh', NULL),
-    ('TLO11', N'Quản trị kinh doanh', N'Tài liệu về quản lý, điều hành doanh nghiệp và hoạch định chiến lược kinh doanh', 'TLO10'),
-    ('TLO12', N'Marketing', N'Tài liệu về tiếp thị, nghiên cứu thị trường và xây dựng thương hiệu', 'TLO11');
+('TLO01', N'Khoa học Công nghệ', N'Các tài liệu thuộc lĩnh vực khoa học tự nhiên, kỹ thuật và công nghệ', NULL),
+('TLO02', N'Công nghệ thông tin', N'Tài liệu về công nghệ thông tin, hệ thống máy tính và ứng dụng công nghệ', 'TLO01'),
+('TLO03', N'Kỹ thuật Lập trình', N'Các tài liệu về lập trình có cấu trúc, lập trình hướng đối tượng và phát triển phần mềm', 'TLO02'),
+('TLO04', N'Khoa học Cơ bản', N'Các tài liệu thuộc lĩnh vực toán học, vật lý, hóa học và khoa học tự nhiên cơ bản', NULL),
+('TLO05', N'Toán cao cấp', N'Tài liệu về toán học đại cương, đại số tuyến tính và các phương pháp toán học', 'TLO04'),
+('TLO06', N'Giải tích', N'Các tài liệu về giải tích toán học, giới hạn, đạo hàm và tích phân', 'TLO04'),
+('TLO07', N'Văn học', N'Các tài liệu thuộc lĩnh vực văn học Việt Nam và văn học thế giới', NULL),
+('TLO08', N'Văn học Việt Nam', N'Tác phẩm văn học của các tác giả Việt Nam qua các thời kỳ', 'TLO07'),
+('TLO09', N'Tiểu thuyết', N'Các tác phẩm tiểu thuyết thuộc văn học Việt Nam qua các thời kỳ', 'TLO08'),
+('TLO10', N'Kinh tế và Quản trị', N'Tài liệu về kinh tế học, quản trị và hoạt động kinh doanh', NULL),
+('TLO11', N'Quản trị kinh doanh', N'Tài liệu về quản lý, điều hành doanh nghiệp và hoạch định chiến lược kinh doanh', 'TLO10'),
+('TLO12', N'Marketing', N'Tài liệu về tiếp thị, nghiên cứu thị trường và xây dựng thương hiệu', 'TLO11');
 GO
--- =====================================================================
--- 2. NHÀ XUẤT BẢN & SĐT (NXB01 - ...)
--- * NXB01: NXB trong nước
--- * NXB02: NXB trong nước
--- * NXB03: NXB quốc tế
--- =====================================================================
+
+-- NHA_XUAT_BAN
+--    NXB01: NXB trong nước
+--    NXB02: NXB trong nước
+--    NXB03: NXB quốc tế
 INSERT INTO NHA_XUAT_BAN (ma_nxb, ten_nxb, email, so_nha, duong, phuong_xa, tinh_thanh) VALUES
 ('NXB01', N'NXB Đại học Quốc gia TP.HCM', 'ttmtien.nxb@vnuhcm.edu.vn', '1', N'Võ Trường Toản', N'Thủ Đức', N'Thành phố Hồ Chí Minh'),
 ('NXB02', N'NXB Khoa học và Kỹ thuật', 'nhaxuatbankhkt@gmail.com', '70', N'Trần Hưng Đạo', N'Cửa Nam', N'Hà Nội'),
@@ -52,17 +33,14 @@ INSERT INTO NHA_XUAT_BAN (ma_nxb, ten_nxb, email, so_nha, duong, phuong_xa, tinh
 ('NXB06', N'NXB Giáo dục Việt Nam', NULL, NULL, NULL, NULL, NULL);
 GO
 
+-- NXB_SDT
 INSERT INTO NXB_SDT (ma_nxb, so_dien_thoai) VALUES
 ('NXB01', '02862726361'),
 ('NXB02', '0982435558'),
 ('NXB03', '18003549706');
 GO
 
--- =====================================================================
--- 3. TÁC GIẢ (TG001 - TG025)
--- * Phủ đủ tác giả trong nước & quốc tế, có/không năm sinh,
---   và đủ nhân sự để ghép vai trò: tác giả chính, đồng tác giả, chủ biên, dịch giả.
--- =====================================================================
+-- TAC_GIA
 INSERT INTO TAC_GIA (ma_tac_gia, ho, ten_dem, ten, quoc_tich, nam_sinh, tieu_su) VALUES
 ('TG001', N'Nguyễn', N'Trung', N'Trực', N'Việt Nam', NULL, N'Tác giả sách Kỹ thuật Lập trình'),
 ('TG002', N'Nguyễn', N'Hoàng', N'Hiếu', N'Việt Nam', NULL, N'Học viên Cao học HCMUT'),
@@ -95,18 +73,13 @@ INSERT INTO TAC_GIA (ma_tac_gia, ho, ten_dem, ten, quoc_tich, nam_sinh, tieu_su)
 ('TG025', N'Vũ', N'Minh', N'Khang', N'Việt Nam', 1985, N'Dịch giả chuyên ngành kinh tế và quản trị kinh doanh');
 GO
 
--- =====================================================================
--- 4. TÀI LIỆU (TL001 - TL035, dải quy định TL001 - TL040)
--- * TL001 - TL005: Bộ mẫu biên phủ đủ 4 loại tài liệu & trạng thái ngừng phục vụ
--- * TL006 - TL013: Nhánh Công nghệ thông tin & Kỹ thuật Lập trình (TLO01 - TLO03)
--- * TL014 - TL020: Nhánh Khoa học Cơ bản & Toán cao cấp (TLO04 - TLO06)
--- * TL021 - TL028: Nhánh Văn học Việt Nam & Tiểu thuyết (TLO07 - TLO09)
--- * TL029 - TL035: Nhánh Kinh tế, Quản trị & Marketing (TLO10 - TLO12)
--- * Quy ước đồng nhất:
---   - loai_tai_lieu chỉ dùng: 'sách in', 'giáo trình', 'luận văn', 'e-book'
---   - luận văn (TL003, TL012, TL019, TL034): isbn = NULL, gia_bia = NULL, ma_nxb = NULL
---   - e-book (TL004, TL013, TL020, TL028): bắt buộc có duong_dan_dien_tu, không có bản sao vật lý
--- =====================================================================
+-- TAI_LIEU
+--    TL001-TL035 (dải quy định TL001-TL040)
+--    TL001 - TL005: Bộ mẫu biên phủ đủ 4 loại tài liệu & trạng thái ngừng phục vụ
+--    TL006 - TL013: Nhánh Công nghệ thông tin & Kỹ thuật Lập trình (TLO01 - TLO03)
+--    TL014 - TL020: Nhánh Khoa học Cơ bản & Toán cao cấp (TLO04 - TLO06)
+--    TL021 - TL028: Nhánh Văn học Việt Nam & Tiểu thuyết (TLO07 - TLO09)
+--    TL029 - TL035: Nhánh Kinh tế, Quản trị & Marketing (TLO10 - TLO12)
 INSERT INTO TAI_LIEU (ma_tai_lieu, isbn, tieu_de, nam_xuat_ban, lan_tai_ban, so_trang, ngon_ngu, loai_tai_lieu, trang_thai_phuc_vu, gia_bia, tom_tat, duong_dan_dien_tu, ma_nxb) VALUES
 -- Nhóm nền tảng (TL001 - TL005)
 ('TL001', NULL, N'Molecules and life', 1972, 1, 579, N'Tiếng Anh', 'sách in', 'đang phục vụ', 800000, N'Tuyển tập tiểu luận về lịch sử ngành hóa sinh', NULL, 'NXB02'),
@@ -114,7 +87,6 @@ INSERT INTO TAI_LIEU (ma_tai_lieu, isbn, tieu_de, nam_xuat_ban, lan_tai_ban, so_
 ('TL003', NULL, N'Giảm vị đắng của dịch thủy phân protein thịt hến (Corbiculidae sp.)', 2025, 1, 123, N'Tiếng Việt', 'luận văn', 'đang phục vụ', NULL, N'Nghiên cứu khoa học công nghệ thực phẩm', NULL, NULL),
 ('TL004', '9780495841333', N'Calculus, 6E', 2008, 6, 1386, N'Tiếng Anh', 'e-book', 'đang phục vụ', 0, N'Bản biên soạn riêng cho Đại học Vanderbilt', 'https://archive.org/details/isbn_9780495841333', 'NXB03'),
 ('TL005', '9789999999999', N'Sách cũ ngừng lưu hành', 2000, 1, 100, N'Tiếng Việt', 'sách in', 'ngừng phục vụ', 50000, N'Tài liệu đã lỗi thời', NULL, 'NXB01'),
-
 -- Nhánh Công nghệ thông tin & Lập trình (TL006 - TL013)
 ('TL006', '9780133970777', N'Fundamentals of Database Systems (7th Edition)', 2015, 7, 1272, N'Tiếng Anh', 'giáo trình', 'đang phục vụ', 950000, N'Giáo trình kinh điển về hệ quản trị cơ sở dữ liệu quan hệ', NULL, 'NXB03'),
 ('TL007', '9780132350884', N'Clean Code: A Handbook of Agile Software Craftsmanship', 2008, 1, 464, N'Tiếng Anh', 'sách in', 'đang phục vụ', 620000, N'Nguyên tắc viết mã nguồn sạch và tái cấu trúc phần mềm', NULL, 'NXB03'),
@@ -124,7 +96,6 @@ INSERT INTO TAI_LIEU (ma_tai_lieu, isbn, tieu_de, nam_xuat_ban, lan_tai_ban, so_
 ('TL011', '9786046721055', N'Cơ sở dữ liệu quan hệ và SQL Server', 2023, 1, 410, N'Tiếng Việt', 'giáo trình', 'đang phục vụ', 135000, N'Thiết kế lược đồ CSDL, chuẩn hóa và lập trình T-SQL', NULL, 'NXB02'),
 ('TL012', NULL, N'Xây dựng hệ thống phát hiện buồn ngủ tài xế theo thời gian thực bằng mạng nơ-ron tích chập 2D', 2026, 1, 98, N'Tiếng Việt', 'luận văn', 'đang phục vụ', NULL, N'Luận văn tốt nghiệp ngành Khoa học Máy tính', NULL, NULL),
 ('TL013', '9786046798811', N'Giáo trình Mạng máy tính nâng cao (Bản điện tử)', 2024, 1, 350, N'Tiếng Việt', 'e-book', 'đang phục vụ', 0, N'Tài liệu điện tử về định tuyến, chuyển mạch và bảo mật mạng', 'https://libms.hcmut.edu.vn/ebooks/mang-may-tinh-nang-cao.pdf', 'NXB02'),
-
 -- Nhánh Khoa học Cơ bản & Toán cao cấp (TL014 - TL020)
 ('TL014', '9786040215406', N'Toán học cao cấp - Tập 1: Đại số và Hình học giải tích', 2021, 12, 400, N'Tiếng Việt', 'giáo trình', 'đang phục vụ', 95000, N'Giáo trình đại cương dành cho sinh viên các trường đại học kỹ thuật', NULL, 'NXB06'),
 ('TL015', '9786040215413', N'Toán học cao cấp - Tập 2: Phép tính giải tích một biến số', 2021, 12, 416, N'Tiếng Việt', 'giáo trình', 'đang phục vụ', 98000, N'Giới hạn, đạo hàm, vi phân và tích phân hàm một biến', NULL, 'NXB06'),
@@ -133,7 +104,6 @@ INSERT INTO TAI_LIEU (ma_tai_lieu, isbn, tieu_de, nam_xuat_ban, lan_tai_ban, so_
 ('TL018', '9780321982384', N'Linear Algebra and Its Applications (5th Edition)', 2016, 5, 576, N'Tiếng Anh', 'sách in', 'đang phục vụ', 780000, N'Giáo trình đại số tuyến tính và ứng dụng trong khoa học dữ liệu', NULL, 'NXB03'),
 ('TL019', NULL, N'Ứng dụng phương pháp phần tử hữu hạn giải bài toán truyền nhiệt phi tuyến', 2025, 1, 112, N'Tiếng Việt', 'luận văn', 'đang phục vụ', NULL, N'Luận văn thạc sĩ chuyên ngành Toán ứng dụng', NULL, NULL),
 ('TL020', '9786046755012', N'Sổ tay công thức Toán cao cấp (Bản điện tử)', 2023, 2, 180, N'Tiếng Việt', 'e-book', 'đang phục vụ', 0, N'Tổng hợp công thức đạo hàm, tích phân và chuỗi số', 'https://libms.hcmut.edu.vn/ebooks/so-tay-toan-cao-cap.pdf', 'NXB02'),
-
 -- Nhánh Văn học Việt Nam & Tiểu thuyết (TL021 - TL028)
 ('TL021', '9786041142015', N'Mắt biếc', 2019, 45, 300, N'Tiếng Việt', 'sách in', 'đang phục vụ', 110000, N'Truyện dài nổi tiếng của nhà văn Nguyễn Nhật Ánh', NULL, 'NXB04'),
 ('TL022', '9786041158924', N'Cho tôi xin một vé đi tuổi thơ', 2020, 60, 208, N'Tiếng Việt', 'sách in', 'đang phục vụ', 85000, N'Tác phẩm đoạt giải thưởng Văn học ASEAN', NULL, 'NXB04'),
@@ -143,7 +113,6 @@ INSERT INTO TAI_LIEU (ma_tai_lieu, isbn, tieu_de, nam_xuat_ban, lan_tai_ban, so_
 ('TL026', '9786041187658', N'Rừng Na Uy (Norwegian Wood)', 2021, 18, 520, N'Tiếng Việt', 'sách in', 'đang phục vụ', 165000, N'Tiểu thuyết nổi tiếng của nhà văn Nhật Bản Haruki Murakami', NULL, 'NXB04'),
 ('TL027', '9786041201149', N'Kafka bên bờ biển', 2022, 10, 610, N'Tiếng Việt', 'sách in', 'đang phục vụ', 185000, N'Tiểu thuyết hiện thực huyền ảo của Haruki Murakami', NULL, 'NXB04'),
 ('TL028', '9786042299015', N'Tuyển tập truyện ngắn Việt Nam 1930-1945 (Bản điện tử)', 2023, 1, 320, N'Tiếng Việt', 'e-book', 'đang phục vụ', 0, N'Bản điện tử phục vụ tra cứu văn học Việt Nam hiện đại', 'https://libms.hcmut.edu.vn/ebooks/truyen-ngan-1930-1945.pdf', 'NXB05'),
-
 -- Nhánh Kinh tế, Quản trị & Marketing (TL029 - TL035)
 ('TL029', '9780134492513', N'Principles of Marketing (17th Edition)', 2018, 17, 736, N'Tiếng Anh', 'giáo trình', 'đang phục vụ', 890000, N'Giáo trình nguyên lý Marketing hiện đại của Philip Kotler và Gary Armstrong', NULL, 'NXB03'),
 ('TL030', '9786041167896', N'Nguyên lý tiếp thị (Bản dịch tiếng Việt)', 2021, 5, 680, N'Tiếng Việt', 'sách in', 'đang phục vụ', 290000, N'Bản dịch tiếng Việt từ giáo trình Principles of Marketing', NULL, 'NXB04'),
@@ -154,13 +123,8 @@ INSERT INTO TAI_LIEU (ma_tai_lieu, isbn, tieu_de, nam_xuat_ban, lan_tai_ban, so_
 ('TL035', '9786041055110', N'Cẩm nang Quản trị kinh doanh cũ (Ngừng lưu hành)', 2005, 1, 210, N'Tiếng Việt', 'sách in', 'ngừng phục vụ', 65000, N'Ấn bản cũ đã ngừng phục vụ tại thư viện', NULL, 'NXB04');
 GO
 
--- =====================================================================
--- 5. CÁC BẢNG LIÊN KẾT TÀI LIỆU (VIET, THUOC, TAI_LIEU_TU_KHOA)
--- * VIET: Phủ đủ 4 vai trò (tác giả chính, đồng tác giả, chủ biên, dịch giả)
---         và đảm bảo duy nhất cặp (ma_tai_lieu, thu_tu_tac_gia)
--- * THUOC: Mỗi tài liệu gắn từ 1-2 thể loại, phủ đủ TLO01 - TLO12
--- * TAI_LIEU_TU_KHOA: Từ khóa tìm kiếm tiếng Việt và tiếng Anh phục vụ FR06
--- =====================================================================
+-- VIET
+--    Các bảng liên kết tài liệu: VIET, THUOC, TAI_LIEU_TU_KHOA
 INSERT INTO VIET (ma_tac_gia, ma_tai_lieu, vai_tro, thu_tu_tac_gia) VALUES
 -- Nhóm nền tảng (TL001 - TL005)
 ('TG004', 'TL001', 'tác giả chính', 1),
@@ -214,6 +178,7 @@ INSERT INTO VIET (ma_tac_gia, ma_tai_lieu, vai_tro, thu_tu_tac_gia) VALUES
 ('TG025', 'TL034', 'tác giả chính', 1),
 ('TG023', 'TL035', 'tác giả chính', 1);
 
+-- THUOC
 INSERT INTO THUOC (ma_tai_lieu, ma_the_loai) VALUES
 -- Nhóm nền tảng
 ('TL001', 'TLO04'),
@@ -260,6 +225,7 @@ INSERT INTO THUOC (ma_tai_lieu, ma_the_loai) VALUES
 ('TL034', 'TLO12'),
 ('TL035', 'TLO11');
 
+-- TAI_LIEU_TU_KHOA
 INSERT INTO TAI_LIEU_TU_KHOA (ma_tai_lieu, tu_khoa) VALUES
 ('TL001', N'Hóa sinh'),
 ('TL001', N'Sinh học phân tử'),
@@ -304,13 +270,11 @@ INSERT INTO TAI_LIEU_TU_KHOA (ma_tai_lieu, tu_khoa) VALUES
 ('TL034', N'Thương mại điện tử');
 GO
 
-
--- =====================================================================
--- 6. KHU VỰC (KV01 - KV06)
--- * Phủ đủ 4 loại khu vực: 'mượn về', 'đọc tại chỗ', 'tham khảo', 'luận văn'
--- * KV01 - KV04: Khu vực nền tảng cho các chuyên ngành khoa học - kỹ thuật
--- * KV05 - KV06: Mở rộng không gian lưu trữ cho mảng Văn học, Kinh tế & Ngoại văn
--- =====================================================================
+-- KHU_VUC
+--    KV01-KV06
+--    Phủ đủ 4 loại khu vực: 'mượn về', 'đọc tại chỗ', 'tham khảo', 'luận văn'
+--    KV01 - KV04: Khu vực nền tảng cho các chuyên ngành khoa học - kỹ thuật
+--    KV05 - KV06: Mở rộng không gian lưu trữ cho mảng Văn học, Kinh tế & Ngoại văn
 INSERT INTO KHU_VUC (ma_khu_vuc, ten_khu_vuc, tang, suc_chua, loai_khu_vuc) VALUES
 ('KV01', N'Kho mượn về Khoa học & Kỹ thuật', 1, 5000, 'mượn về'),
 ('KV02', N'Phòng đọc tự học tầng 2', 2, 200, 'đọc tại chỗ'),
@@ -320,15 +284,8 @@ INSERT INTO KHU_VUC (ma_khu_vuc, ten_khu_vuc, tang, suc_chua, loai_khu_vuc) VALU
 ('KV06', N'Phòng tham khảo Giáo trình Ngoại văn', 3, 300, 'tham khảo');
 GO
 
--- =====================================================================
--- 7. NHÀ CUNG CẤP & PHIẾU NHẬP (NCC01 - NCC05, PN001 - PN008)
--- * NHA_CUNG_CAP: Phủ 2 trạng thái ('đang hợp tác', 'ngừng hợp tác')
--- * PHIEU_NHAP  : Phủ 3 hình thức nhập:
---                 - 'mua' (bắt buộc có ma_ncc: PN001, PN004, PN005, PN006, PN007)
---                 - 'nộp lưu chiểu' (ma_ncc = NULL: PN002, PN008)
---                 - 'biếu tặng' (ma_ncc = NULL: PN003)
--- * Lưu ý: Không nhập e-book (TL004, TL013, TL020, TL028) vào CHI_TIET_PHIEU_NHAP (BR26).
--- =====================================================================
+-- NHA_CUNG_CAP
+--    Phủ 2 trạng thái ('đang hợp tác', 'ngừng hợp tác')
 INSERT INTO NHA_CUNG_CAP (ma_ncc, ten_ncc, ma_so_thue, nguoi_lien_he, email, so_nha, duong, phuong_xa, tinh_thanh, trang_thai_hop_tac) VALUES
 ('NCC01', N'Nhà sách Fahasa', '0304201111', N'Nguyễn Văn An', 'contact@fahasa.com', '387', N'Hai Bà Trưng', N'Phường 8, Quận 3', N'Thành phố Hồ Chí Minh', 'đang hợp tác'),
 ('NCC02', N'Công ty Sách Phương Nam', '0304202222', N'Lê Thị Bình', 'info@pnc.com.vn', '12', N'Lê Duẩn', N'Bến Nghé, Quận 1', N'Thành phố Hồ Chí Minh', 'ngừng hợp tác'),
@@ -336,6 +293,7 @@ INSERT INTO NHA_CUNG_CAP (ma_ncc, ten_ncc, ma_so_thue, nguoi_lien_he, email, so_
 ('NCC04', N'Trung tâm Sách Giáo dục & Đại học Miền Nam', '0305129999', N'Phạm Minh Dũng', 'kinhdoanh@sachgiaoduc.vn', '240', N'Trần Bình Trọng', N'Phường 4, Quận 5', N'Thành phố Hồ Chí Minh', 'đang hợp tác'),
 ('NCC05', N'Công ty Văn hóa Trí Việt (First News)', '0301447777', N'Võ Thanh Hằng', 'support@firstnews.com.vn', '11H', N'Nguyễn Thị Minh Khai', N'Bến Nghé, Quận 1', N'Thành phố Hồ Chí Minh', 'ngừng hợp tác');
 
+-- NCC_SDT
 INSERT INTO NCC_SDT (ma_ncc, so_dien_thoai) VALUES
 ('NCC01', '1900636467'),
 ('NCC02', '1900123456'),
@@ -343,6 +301,11 @@ INSERT INTO NCC_SDT (ma_ncc, so_dien_thoai) VALUES
 ('NCC04', '02838353120'),
 ('NCC05', '02838227979');
 
+-- PHIEU_NHAP
+--    Phủ 3 hình thức nhập:
+--    - 'mua' (bắt buộc có ma_ncc: PN001, PN004, PN005, PN006, PN007)
+--    - 'nộp lưu chiểu' (ma_ncc = NULL: PN002, PN008)
+--    - 'biếu tặng' (ma_ncc = NULL: PN003)
 INSERT INTO PHIEU_NHAP (ma_phieu_nhap, ngay_nhap, hinh_thuc_nhap, ghi_chu, ma_ncc, ma_nv_lap) VALUES
 ('PN001', '2026-01-05', 'mua', N'Nhập đợt 1 - Tài liệu nền tảng', 'NCC01', 'ND001'),
 ('PN002', '2026-10-15', 'nộp lưu chiểu', N'Sinh viên nộp luận văn đợt 1', NULL, 'ND001'),
@@ -353,6 +316,7 @@ INSERT INTO PHIEU_NHAP (ma_phieu_nhap, ngay_nhap, hinh_thuc_nhap, ghi_chu, ma_nc
 ('PN007', '2026-11-05', 'mua', N'Nhập bổ sung tài liệu Kinh tế, Quản trị & Marketing', 'NCC03', 'ND001'),
 ('PN008', '2026-11-08', 'nộp lưu chiểu', N'Nộp lưu chiểu luận văn tốt nghiệp & thạc sĩ năm 2025-2026', NULL, 'ND001');
 
+-- CHI_TIET_PHIEU_NHAP
 INSERT INTO CHI_TIET_PHIEU_NHAP (ma_phieu_nhap, stt, so_luong, don_gia, ma_tai_lieu) VALUES
 -- PN001: Nhập nền tảng
 ('PN001', 1, 5, 800000, 'TL001'),
@@ -394,176 +358,175 @@ INSERT INTO CHI_TIET_PHIEU_NHAP (ma_phieu_nhap, stt, so_luong, don_gia, ma_tai_l
 ('PN008', 3, 2, 0, 'TL034');
 GO
 
--- =====================================================================
--- 8. BẢN SAO (BAN_SAO)
--- * Phủ đủ 6 trạng thái: 'sẵn sàng', 'đang mượn', 'đang giữ chỗ',
---                       'hư hỏng', 'mất', 'thanh lý'
--- * Tuân thủ chặt chẽ các quy tắc nghiệp vụ:
---   - BR23: Tổng số bản sao tạo ra khớp đúng so_luong trên CHI_TIET_PHIEU_NHAP
---   - BR26: Tuyệt đối KHÔNG tạo bản sao vật lý cho e-book (TL004, TL013, TL020, TL028)
---   - BR32: Bản sao luận văn (TL003, TL012, TL019, TL034) chỉ xếp ở khu 'luận văn' (KV04)
--- =====================================================================
-
--- 8a. Nhóm nền tảng (TL001 - TL003, TL005)
+-- BAN_SAO
+--    Phủ đủ 6 trạng thái: 'sẵn sàng', 'đang mượn', 'đang giữ chỗ', 'hư hỏng', 'mất', 'thanh lý'
+--    Các quy tắc nghiệp vụ:
+--    - BR23: Tổng số bản sao tạo ra khớp đúng so_luong trên CHI_TIET_PHIEU_NHAP
+--    - BR26: Tuyệt đối KHÔNG tạo bản sao vật lý cho e-book (TL004, TL013, TL020, TL028)
+--    - BR32: Bản sao luận văn (TL003, TL012, TL019, TL034) chỉ xếp ở khu 'luận văn'
+--    Nhóm nền tảng (TL001 - TL003, TL005)
 INSERT INTO BAN_SAO (ma_tai_lieu, so_thu_tu_ban_sao, tinh_trang, ngay_nhap, gia_mua, vi_tri_ke, ma_khu_vuc, ma_phieu_nhap_nguon, stt_nhap_nguon) VALUES
--- TL001 (5 bản từ PN001-1): Phủ đủ 5 trạng thái lưu thông
-('TL001', 1, 'sẵn sàng',     '2026-01-05', 800000, N'Kệ A1',   'KV01', 'PN001', 1),
-('TL001', 2, 'đang mượn',    '2026-01-05', 800000, N'Kệ A1',   'KV01', 'PN001', 1),
-('TL001', 3, 'đang giữ chỗ', '2026-01-05', 800000, N'Kệ A1',   'KV01', 'PN001', 1),
-('TL001', 4, 'hư hỏng',      '2026-01-05', 800000, N'Kệ A1',   'KV01', 'PN001', 1),
-('TL001', 5, 'mất',          '2026-01-05', 800000, N'Kệ A1',   'KV01', 'PN001', 1),
--- TL002 (2 bản từ PN001-2): 1 bản thanh lý, 1 bản đang mượn (PM001 của mảng C)
-('TL002', 1, 'thanh lý',     '2026-01-05', 155000, N'Kệ B2',   'KV03', 'PN001', 2),
-('TL002', 2, 'đang mượn',     '2026-01-05', 155000, N'Kệ B1',   'KV01', 'PN001', 2),
--- TL003 (1 bản luận văn từ PN002-1): Bắt buộc xếp ở KV04 (loai_khu_vuc = 'luận văn')
-('TL003', 1, 'sẵn sàng',     '2026-10-15',      0, N'Kệ LV01', 'KV04', 'PN002', 1);
+-- TL001 5 trạng thái lưu thông
+('TL001', 1, 'sẵn sàng', '2026-01-05', 800000, N'Kệ A1', 'KV01', 'PN001', 1),
+('TL001', 2, 'đang mượn', '2026-01-05', 800000, N'Kệ A1', 'KV01', 'PN001', 1),
+('TL001', 3, 'đang giữ chỗ', '2026-01-05', 800000, N'Kệ A1', 'KV01', 'PN001', 1),
+('TL001', 4, 'hư hỏng', '2026-01-05', 800000, N'Kệ A1', 'KV01', 'PN001', 1),
+('TL001', 5, 'mất', '2026-01-05', 800000, N'Kệ A1', 'KV01', 'PN001', 1),
+-- TL002: 1 bản thanh lý, 1 bản đang mượn (PM001 của mảng C)
+('TL002', 1, 'thanh lý', '2026-01-05', 155000, N'Kệ B2', 'KV03', 'PN001', 2),
+('TL002', 2, 'đang mượn', '2026-01-05', 155000, N'Kệ B1', 'KV01', 'PN001', 2),
+-- TL003: Bắt buộc xếp ở KV04 (loai_khu_vuc = 'luận văn')
+('TL003', 1, 'sẵn sàng', '2026-10-15', 0, N'Kệ LV01', 'KV04', 'PN002', 1);
 
--- 8b. Nhánh Công nghệ thông tin & Lập trình (TL006 - TL012)
+-- BAN_SAO
+--    Nhánh Công nghệ thông tin & Lập trình (TL006 - TL012)
 INSERT INTO BAN_SAO (ma_tai_lieu, so_thu_tu_ban_sao, tinh_trang, ngay_nhap, gia_mua, vi_tri_ke, ma_khu_vuc, ma_phieu_nhap_nguon, stt_nhap_nguon) VALUES
 -- TL006 (5 bản từ PN004-1)
-('TL006', 1, 'sẵn sàng',  '2026-10-25',  950000, N'Kệ CN01', 'KV01', 'PN004', 1),
-('TL006', 2, 'sẵn sàng',  '2026-10-25',  950000, N'Kệ CN01', 'KV01', 'PN004', 1),
-('TL006', 3, 'sẵn sàng',  '2026-10-25',  950000, N'Kệ CN01', 'KV01', 'PN004', 1),
-('TL006', 4, 'sẵn sàng',  '2026-10-25',  950000, N'Kệ CN01', 'KV01', 'PN004', 1),
-('TL006', 5, 'sẵn sàng',  '2026-10-25',  950000, N'Kệ NV01', 'KV06', 'PN004', 1),
+('TL006', 1, 'sẵn sàng', '2026-10-25', 950000, N'Kệ CN01', 'KV01', 'PN004', 1),
+('TL006', 2, 'sẵn sàng', '2026-10-25', 950000, N'Kệ CN01', 'KV01', 'PN004', 1),
+('TL006', 3, 'sẵn sàng', '2026-10-25', 950000, N'Kệ CN01', 'KV01', 'PN004', 1),
+('TL006', 4, 'sẵn sàng', '2026-10-25', 950000, N'Kệ CN01', 'KV01', 'PN004', 1),
+('TL006', 5, 'sẵn sàng', '2026-10-25', 950000, N'Kệ NV01', 'KV06', 'PN004', 1),
 -- TL007 (4 bản biếu tặng từ PN003-1)
-('TL007', 1, 'sẵn sàng',  '2026-10-20',       0, N'Kệ CN02', 'KV01', 'PN003', 1),
-('TL007', 2, 'sẵn sàng',  '2026-10-20',       0, N'Kệ CN02', 'KV01', 'PN003', 1),
-('TL007', 3, 'sẵn sàng',  '2026-10-20',       0, N'Kệ CN02', 'KV01', 'PN003', 1),
-('TL007', 4, 'sẵn sàng',  '2026-10-20',       0, N'Kệ NV01', 'KV06', 'PN003', 1),
+('TL007', 1, 'đang mượn', '2026-10-20', 0, N'Kệ CN02', 'KV01', 'PN003', 1),
+('TL007', 2, 'sẵn sàng', '2026-10-20', 0, N'Kệ CN02', 'KV01', 'PN003', 1),
+('TL007', 3, 'sẵn sàng', '2026-10-20', 0, N'Kệ CN02', 'KV01', 'PN003', 1),
+('TL007', 4, 'sẵn sàng', '2026-10-20', 0, N'Kệ NV01', 'KV06', 'PN003', 1),
 -- TL008 (4 bản từ PN004-2)
-('TL008', 1, 'sẵn sàng',  '2026-10-25', 1100000, N'Kệ CN03', 'KV01', 'PN004', 2),
-('TL008', 2, 'sẵn sàng',  '2026-10-25', 1100000, N'Kệ CN03', 'KV01', 'PN004', 2),
-('TL008', 3, 'sẵn sàng',  '2026-10-25', 1100000, N'Kệ CN03', 'KV01', 'PN004', 2),
-('TL008', 4, 'sẵn sàng',  '2026-10-25', 1100000, N'Kệ NV02', 'KV06', 'PN004', 2),
+('TL008', 1, 'sẵn sàng', '2026-10-25', 1100000, N'Kệ CN03', 'KV01', 'PN004', 2),
+('TL008', 2, 'sẵn sàng', '2026-10-25', 1100000, N'Kệ CN03', 'KV01', 'PN004', 2),
+('TL008', 3, 'sẵn sàng', '2026-10-25', 1100000, N'Kệ CN03', 'KV01', 'PN004', 2),
+('TL008', 4, 'sẵn sàng', '2026-10-25', 1100000, N'Kệ NV02', 'KV06', 'PN004', 2),
 -- TL009 (5 bản từ PN004-3)
-('TL009', 1, 'sẵn sàng',  '2026-10-25',  145000, N'Kệ CN04', 'KV01', 'PN004', 3),
-('TL009', 2, 'sẵn sàng',  '2026-10-25',  145000, N'Kệ CN04', 'KV01', 'PN004', 3),
-('TL009', 3, 'sẵn sàng',  '2026-10-25',  145000, N'Kệ CN04', 'KV01', 'PN004', 3),
-('TL009', 4, 'sẵn sàng',  '2026-10-25',  145000, N'Kệ CN04', 'KV01', 'PN004', 3),
-('TL009', 5, 'hư hỏng',   '2026-10-25',  145000, N'Kệ CN04', 'KV01', 'PN004', 3),
+('TL009', 1, 'hư hỏng', '2026-10-25', 145000, N'Kệ CN04', 'KV01', 'PN004', 3),
+('TL009', 2, 'sẵn sàng', '2026-10-25', 145000, N'Kệ CN04', 'KV01', 'PN004', 3),
+('TL009', 3, 'sẵn sàng', '2026-10-25', 145000, N'Kệ CN04', 'KV01', 'PN004', 3),
+('TL009', 4, 'sẵn sàng', '2026-10-25', 145000, N'Kệ CN04', 'KV01', 'PN004', 3),
+('TL009', 5, 'hư hỏng', '2026-10-25', 145000, N'Kệ CN04', 'KV01', 'PN004', 3),
 -- TL010 (6 bản từ PN004-4)
-('TL010', 1, 'sẵn sàng',  '2026-10-25',  120000, N'Kệ CN05', 'KV01', 'PN004', 4),
-('TL010', 2, 'sẵn sàng',  '2026-10-25',  120000, N'Kệ CN05', 'KV01', 'PN004', 4),
-('TL010', 3, 'sẵn sàng',  '2026-10-25',  120000, N'Kệ CN05', 'KV01', 'PN004', 4),
-('TL010', 4, 'sẵn sàng',  '2026-10-25',  120000, N'Kệ CN05', 'KV01', 'PN004', 4),
-('TL010', 5, 'sẵn sàng',  '2026-10-25',  120000, N'Kệ CN05', 'KV01', 'PN004', 4),
-('TL010', 6, 'sẵn sàng',  '2026-10-25',  120000, N'Kệ ĐT01', 'KV02', 'PN004', 4),
+('TL010', 1, 'sẵn sàng', '2026-10-25', 120000, N'Kệ CN05', 'KV01', 'PN004', 4),
+('TL010', 2, 'sẵn sàng', '2026-10-25', 120000, N'Kệ CN05', 'KV01', 'PN004', 4),
+('TL010', 3, 'đang mượn', '2026-10-25', 120000, N'Kệ CN05', 'KV01', 'PN004', 4),
+('TL010', 4, 'sẵn sàng', '2026-10-25', 120000, N'Kệ CN05', 'KV01', 'PN004', 4),
+('TL010', 5, 'sẵn sàng', '2026-10-25', 120000, N'Kệ CN05', 'KV01', 'PN004', 4),
+('TL010', 6, 'sẵn sàng', '2026-10-25', 120000, N'Kệ ĐT01', 'KV02', 'PN004', 4),
 -- TL011 (5 bản từ PN004-5)
-('TL011', 1, 'sẵn sàng',  '2026-10-25',  135000, N'Kệ CN06', 'KV01', 'PN004', 5),
-('TL011', 2, 'sẵn sàng',  '2026-10-25',  135000, N'Kệ CN06', 'KV01', 'PN004', 5),
-('TL011', 3, 'sẵn sàng',  '2026-10-25',  135000, N'Kệ CN06', 'KV01', 'PN004', 5),
-('TL011', 4, 'sẵn sàng',  '2026-10-25',  135000, N'Kệ CN06', 'KV01', 'PN004', 5),
-('TL011', 5, 'sẵn sàng',  '2026-10-25',  135000, N'Kệ TK01', 'KV03', 'PN004', 5),
+('TL011', 1, 'sẵn sàng', '2026-10-25', 135000, N'Kệ CN06', 'KV01', 'PN004', 5),
+('TL011', 2, 'sẵn sàng', '2026-10-25', 135000, N'Kệ CN06', 'KV01', 'PN004', 5),
+('TL011', 3, 'sẵn sàng', '2026-10-25', 135000, N'Kệ CN06', 'KV01', 'PN004', 5),
+('TL011', 4, 'sẵn sàng', '2026-10-25', 135000, N'Kệ CN06', 'KV01', 'PN004', 5),
+('TL011', 5, 'sẵn sàng', '2026-10-25', 135000, N'Kệ TK01', 'KV03', 'PN004', 5),
 -- TL012 (2 bản luận văn từ PN008-1 -> KV04)
-('TL012', 1, 'sẵn sàng',  '2026-11-08',       0, N'Kệ LV02', 'KV04', 'PN008', 1),
-('TL012', 2, 'sẵn sàng',  '2026-11-08',       0, N'Kệ LV02', 'KV04', 'PN008', 1);
+('TL012', 1, 'sẵn sàng', '2026-11-08', 0, N'Kệ LV02', 'KV04', 'PN008', 1),
+('TL012', 2, 'sẵn sàng', '2026-11-08', 0, N'Kệ LV02', 'KV04', 'PN008', 1);
 
--- 8c. Nhánh Khoa học Cơ bản & Toán cao cấp (TL014 - TL019)
+-- BAN_SAO
+--    Nhánh Khoa học Cơ bản & Toán cao cấp (TL014 - TL019)
 INSERT INTO BAN_SAO (ma_tai_lieu, so_thu_tu_ban_sao, tinh_trang, ngay_nhap, gia_mua, vi_tri_ke, ma_khu_vuc, ma_phieu_nhap_nguon, stt_nhap_nguon) VALUES
 -- TL014 (5 bản từ PN005-1)
 ('TL014', 1, 'sẵn sàng', '2026-10-28', 95000, N'Kệ TH01', 'KV01', 'PN005', 1),
 ('TL014', 2, 'sẵn sàng', '2026-10-28', 95000, N'Kệ TH01', 'KV01', 'PN005', 1),
-('TL014', 3, 'sẵn sàng', '2026-10-28', 95000, N'Kệ TH01', 'KV01', 'PN005', 1),
+('TL014', 3, 'đang mượn', '2026-10-28', 95000, N'Kệ TH01', 'KV01', 'PN005', 1),
 ('TL014', 4, 'sẵn sàng', '2026-10-28', 95000, N'Kệ TH01', 'KV01', 'PN005', 1),
 ('TL014', 5, 'sẵn sàng', '2026-10-28', 95000, N'Kệ TH01', 'KV01', 'PN005', 1),
 -- TL015 (5 bản từ PN005-2)
-('TL015', 1, 'sẵn sàng',  '2026-10-28',   98000, N'Kệ TH02', 'KV01', 'PN005', 2),
-('TL015', 2, 'sẵn sàng',  '2026-10-28',   98000, N'Kệ TH02', 'KV01', 'PN005', 2),
-('TL015', 3, 'sẵn sàng',  '2026-10-28',   98000, N'Kệ TH02', 'KV01', 'PN005', 2),
-('TL015', 4, 'sẵn sàng',  '2026-10-28',   98000, N'Kệ TH02', 'KV01', 'PN005', 2),
-('TL015', 5, 'sẵn sàng',  '2026-10-28',   98000, N'Kệ TH02', 'KV01', 'PN005', 2),
+('TL015', 1, 'sẵn sàng', '2026-10-28', 98000, N'Kệ TH02', 'KV01', 'PN005', 2),
+('TL015', 2, 'đang mượn', '2026-10-28', 98000, N'Kệ TH02', 'KV01', 'PN005', 2),
+('TL015', 3, 'sẵn sàng', '2026-10-28', 98000, N'Kệ TH02', 'KV01', 'PN005', 2),
+('TL015', 4, 'sẵn sàng', '2026-10-28', 98000, N'Kệ TH02', 'KV01', 'PN005', 2),
+('TL015', 5, 'sẵn sàng', '2026-10-28', 98000, N'Kệ TH02', 'KV01', 'PN005', 2),
 -- TL016 (5 bản từ PN005-3)
-('TL016', 1, 'sẵn sàng',  '2026-10-28',  115000, N'Kệ TH03', 'KV01', 'PN005', 3),
-('TL016', 2, 'sẵn sàng',  '2026-10-28',  115000, N'Kệ TH03', 'KV01', 'PN005', 3),
-('TL016', 3, 'sẵn sàng',  '2026-10-28',  115000, N'Kệ TH03', 'KV01', 'PN005', 3),
-('TL016', 4, 'sẵn sàng',  '2026-10-28',  115000, N'Kệ TH03', 'KV01', 'PN005', 3),
-('TL016', 5, 'sẵn sàng',  '2026-10-28',  115000, N'Kệ TH03', 'KV01', 'PN005', 3),
+('TL016', 1, 'sẵn sàng', '2026-10-28', 115000, N'Kệ TH03', 'KV01', 'PN005', 3),
+('TL016', 2, 'đang mượn', '2026-10-28', 115000, N'Kệ TH03', 'KV01', 'PN005', 3),
+('TL016', 3, 'sẵn sàng', '2026-10-28', 115000, N'Kệ TH03', 'KV01', 'PN005', 3),
+('TL016', 4, 'sẵn sàng', '2026-10-28', 115000, N'Kệ TH03', 'KV01', 'PN005', 3),
+('TL016', 5, 'sẵn sàng', '2026-10-28', 115000, N'Kệ TH03', 'KV01', 'PN005', 3),
 -- TL017 (5 bản từ PN005-4)
-('TL017', 1, 'sẵn sàng',  '2026-10-28',  110000, N'Kệ TH04', 'KV01', 'PN005', 4),
-('TL017', 2, 'sẵn sàng',  '2026-10-28',  110000, N'Kệ TH04', 'KV01', 'PN005', 4),
-('TL017', 3, 'sẵn sàng',  '2026-10-28',  110000, N'Kệ TH04', 'KV01', 'PN005', 4),
-('TL017', 4, 'sẵn sàng',  '2026-10-28',  110000, N'Kệ TH04', 'KV01', 'PN005', 4),
-('TL017', 5, 'sẵn sàng',  '2026-10-28',  110000, N'Kệ TH04', 'KV01', 'PN005', 4),
+('TL017', 1, 'sẵn sàng', '2026-10-28', 110000, N'Kệ TH04', 'KV01', 'PN005', 4),
+('TL017', 2, 'đang mượn', '2026-10-28', 110000, N'Kệ TH04', 'KV01', 'PN005', 4),
+('TL017', 3, 'sẵn sàng', '2026-10-28', 110000, N'Kệ TH04', 'KV01', 'PN005', 4),
+('TL017', 4, 'sẵn sàng', '2026-10-28', 110000, N'Kệ TH04', 'KV01', 'PN005', 4),
+('TL017', 5, 'sẵn sàng', '2026-10-28', 110000, N'Kệ TH04', 'KV01', 'PN005', 4),
 -- TL018 (3 bản từ PN005-5)
-('TL018', 1, 'sẵn sàng',  '2026-10-28',  780000, N'Kệ TH05', 'KV01', 'PN005', 5),
-('TL018', 2, 'sẵn sàng',  '2026-10-28',  780000, N'Kệ TH05', 'KV01', 'PN005', 5),
-('TL018', 3, 'sẵn sàng',  '2026-10-28',  780000, N'Kệ NV03', 'KV06', 'PN005', 5),
+('TL018', 1, 'đang mượn', '2026-10-28', 780000, N'Kệ TH05', 'KV01', 'PN005', 5),
+('TL018', 2, 'đang mượn', '2026-10-28', 780000, N'Kệ TH05', 'KV01', 'PN005', 5),
+('TL018', 3, 'sẵn sàng', '2026-10-28', 780000, N'Kệ NV03', 'KV06', 'PN005', 5),
 -- TL019 (2 bản luận văn từ PN008-2 -> KV04)
-('TL019', 1, 'sẵn sàng',  '2026-11-08',       0, N'Kệ LV03', 'KV04', 'PN008', 2),
-('TL019', 2, 'sẵn sàng',  '2026-11-08',       0, N'Kệ LV03', 'KV04', 'PN008', 2);
+('TL019', 1, 'sẵn sàng', '2026-11-08', 0, N'Kệ LV03', 'KV04', 'PN008', 2),
+('TL019', 2, 'sẵn sàng', '2026-11-08', 0, N'Kệ LV03', 'KV04', 'PN008', 2);
 
--- 8d. Nhánh Văn học Việt Nam & Tiểu thuyết (TL021 - TL027 -> KV05)
+-- BAN_SAO
+--    Nhánh Văn học Việt Nam & Tiểu thuyết (TL021 - TL027 -> KV05)
 INSERT INTO BAN_SAO (ma_tai_lieu, so_thu_tu_ban_sao, tinh_trang, ngay_nhap, gia_mua, vi_tri_ke, ma_khu_vuc, ma_phieu_nhap_nguon, stt_nhap_nguon) VALUES
 -- TL021 (5 bản từ PN006-1)
-('TL021', 1, 'sẵn sàng',  '2026-11-02',  110000, N'Kệ VH01', 'KV05', 'PN006', 1),
-('TL021', 2, 'sẵn sàng',  '2026-11-02',  110000, N'Kệ VH01', 'KV05', 'PN006', 1),
-('TL021', 3, 'sẵn sàng',  '2026-11-02',  110000, N'Kệ VH01', 'KV05', 'PN006', 1),
-('TL021', 4, 'sẵn sàng',  '2026-11-02',  110000, N'Kệ VH01', 'KV05', 'PN006', 1),
-('TL021', 5, 'sẵn sàng',  '2026-11-02',  110000, N'Kệ VH01', 'KV05', 'PN006', 1),
+('TL021', 1, 'sẵn sàng', '2026-11-02', 110000, N'Kệ VH01', 'KV05', 'PN006', 1),
+('TL021', 2, 'đang mượn', '2026-11-02', 110000, N'Kệ VH01', 'KV05', 'PN006', 1),
+('TL021', 3, 'sẵn sàng', '2026-11-02', 110000, N'Kệ VH01', 'KV05', 'PN006', 1),
+('TL021', 4, 'sẵn sàng', '2026-11-02', 110000, N'Kệ VH01', 'KV05', 'PN006', 1),
+('TL021', 5, 'sẵn sàng', '2026-11-02', 110000, N'Kệ VH01', 'KV05', 'PN006', 1),
 -- TL022 (4 bản từ PN006-2)
-('TL022', 1, 'sẵn sàng',  '2026-11-02',   85000, N'Kệ VH02', 'KV05', 'PN006', 2),
-('TL022', 2, 'sẵn sàng',  '2026-11-02',   85000, N'Kệ VH02', 'KV05', 'PN006', 2),
-('TL022', 3, 'sẵn sàng',  '2026-11-02',   85000, N'Kệ VH02', 'KV05', 'PN006', 2),
-('TL022', 4, 'sẵn sàng',  '2026-11-02',   85000, N'Kệ VH02', 'KV05', 'PN006', 2),
+('TL022', 1, 'sẵn sàng', '2026-11-02', 85000, N'Kệ VH02', 'KV05', 'PN006', 2),
+('TL022', 2, 'đang mượn', '2026-11-02', 85000, N'Kệ VH02', 'KV05', 'PN006', 2),
+('TL022', 3, 'sẵn sàng', '2026-11-02', 85000, N'Kệ VH02', 'KV05', 'PN006', 2),
+('TL022', 4, 'sẵn sàng', '2026-11-02', 85000, N'Kệ VH02', 'KV05', 'PN006', 2),
 -- TL023 (4 bản từ PN006-3)
-('TL023', 1, 'sẵn sàng',  '2026-11-02',   75000, N'Kệ VH03', 'KV05', 'PN006', 3),
-('TL023', 2, 'sẵn sàng',  '2026-11-02',   75000, N'Kệ VH03', 'KV05', 'PN006', 3),
-('TL023', 3, 'sẵn sàng',  '2026-11-02',   75000, N'Kệ VH03', 'KV05', 'PN006', 3),
-('TL023', 4, 'sẵn sàng',  '2026-11-02',   75000, N'Kệ VH03', 'KV05', 'PN006', 3),
+('TL023', 1, 'sẵn sàng', '2026-11-02', 75000, N'Kệ VH03', 'KV05', 'PN006', 3),
+('TL023', 2, 'đang mượn', '2026-11-02', 75000, N'Kệ VH03', 'KV05', 'PN006', 3),
+('TL023', 3, 'sẵn sàng', '2026-11-02', 75000, N'Kệ VH03', 'KV05', 'PN006', 3),
+('TL023', 4, 'sẵn sàng', '2026-11-02', 75000, N'Kệ VH03', 'KV05', 'PN006', 3),
 -- TL024 (3 bản từ PN006-4)
-('TL024', 1, 'sẵn sàng',  '2026-11-02',   90000, N'Kệ VH04', 'KV05', 'PN006', 4),
-('TL024', 2, 'sẵn sàng',  '2026-11-02',   90000, N'Kệ VH04', 'KV05', 'PN006', 4),
-('TL024', 3, 'sẵn sàng',  '2026-11-02',   90000, N'Kệ VH04', 'KV05', 'PN006', 4),
+('TL024', 1, 'đang mượn', '2026-11-02', 90000, N'Kệ VH04', 'KV05', 'PN006', 4),
+('TL024', 2, 'đang mượn', '2026-11-02', 90000, N'Kệ VH04', 'KV05', 'PN006', 4),
+('TL024', 3, 'đang giữ chỗ', '2026-11-02', 90000, N'Kệ VH04', 'KV05', 'PN006', 4),
 -- TL025 (3 bản từ PN006-5)
-('TL025', 1, 'sẵn sàng',  '2026-11-02',   88000, N'Kệ VH05', 'KV05', 'PN006', 5),
-('TL025', 2, 'sẵn sàng',  '2026-11-02',   88000, N'Kệ VH05', 'KV05', 'PN006', 5),
-('TL025', 3, 'sẵn sàng',  '2026-11-02',   88000, N'Kệ VH05', 'KV05', 'PN006', 5),
+('TL025', 1, 'đang mượn', '2026-11-02', 88000, N'Kệ VH05', 'KV05', 'PN006', 5),
+('TL025', 2, 'đang mượn', '2026-11-02', 88000, N'Kệ VH05', 'KV05', 'PN006', 5),
+('TL025', 3, 'đang mượn', '2026-11-02', 88000, N'Kệ VH05', 'KV05', 'PN006', 5),
 -- TL026 (4 bản từ PN006-6)
-('TL026', 1, 'sẵn sàng',  '2026-11-02',  165000, N'Kệ VH06', 'KV05', 'PN006', 6),
-('TL026', 2, 'sẵn sàng',  '2026-11-02',  165000, N'Kệ VH06', 'KV05', 'PN006', 6),
-('TL026', 3, 'sẵn sàng',  '2026-11-02',  165000, N'Kệ VH06', 'KV05', 'PN006', 6),
-('TL026', 4, 'sẵn sàng',  '2026-11-02',  165000, N'Kệ VH06', 'KV05', 'PN006', 6),
+('TL026', 1, 'sẵn sàng', '2026-11-02', 165000, N'Kệ VH06', 'KV05', 'PN006', 6),
+('TL026', 2, 'đang mượn', '2026-11-02', 165000, N'Kệ VH06', 'KV05', 'PN006', 6),
+('TL026', 3, 'sẵn sàng', '2026-11-02', 165000, N'Kệ VH06', 'KV05', 'PN006', 6),
+('TL026', 4, 'sẵn sàng', '2026-11-02', 165000, N'Kệ VH06', 'KV05', 'PN006', 6),
 -- TL027 (4 bản từ PN006-7)
-('TL027', 1, 'sẵn sàng',  '2026-11-02',  185000, N'Kệ VH07', 'KV05', 'PN006', 7),
-('TL027', 2, 'sẵn sàng',  '2026-11-02',  185000, N'Kệ VH07', 'KV05', 'PN006', 7),
-('TL027', 3, 'sẵn sàng',  '2026-11-02',  185000, N'Kệ VH07', 'KV05', 'PN006', 7),
-('TL027', 4, 'sẵn sàng',  '2026-11-02',  185000, N'Kệ VH07', 'KV05', 'PN006', 7);
+('TL027', 1, 'sẵn sàng', '2026-11-02', 185000, N'Kệ VH07', 'KV05', 'PN006', 7),
+('TL027', 2, 'sẵn sàng', '2026-11-02', 185000, N'Kệ VH07', 'KV05', 'PN006', 7),
+('TL027', 3, 'sẵn sàng', '2026-11-02', 185000, N'Kệ VH07', 'KV05', 'PN006', 7),
+('TL027', 4, 'sẵn sàng', '2026-11-02', 185000, N'Kệ VH07', 'KV05', 'PN006', 7);
 
--- 8e. Nhánh Kinh tế, Quản trị & Marketing (TL029 - TL035)
+-- BAN_SAO
+--    Nhánh Kinh tế, Quản trị & Marketing (TL029 - TL035)
 INSERT INTO BAN_SAO (ma_tai_lieu, so_thu_tu_ban_sao, tinh_trang, ngay_nhap, gia_mua, vi_tri_ke, ma_khu_vuc, ma_phieu_nhap_nguon, stt_nhap_nguon) VALUES
 -- TL029 (4 bản từ PN007-1)
-('TL029', 1, 'sẵn sàng',  '2026-11-05',  890000, N'Kệ KT01', 'KV05', 'PN007', 1),
-('TL029', 2, 'sẵn sàng',  '2026-11-05',  890000, N'Kệ KT01', 'KV05', 'PN007', 1),
-('TL029', 3, 'sẵn sàng',  '2026-11-05',  890000, N'Kệ KT01', 'KV05', 'PN007', 1),
-('TL029', 4, 'sẵn sàng',  '2026-11-05',  890000, N'Kệ NV04', 'KV06', 'PN007', 1),
+('TL029', 1, 'sẵn sàng', '2026-11-05', 890000, N'Kệ KT01', 'KV05', 'PN007', 1),
+('TL029', 2, 'đang mượn', '2026-11-05', 890000, N'Kệ KT01', 'KV05', 'PN007', 1),
+('TL029', 3, 'sẵn sàng', '2026-11-05', 890000, N'Kệ KT01', 'KV05', 'PN007', 1),
+('TL029', 4, 'sẵn sàng', '2026-11-05', 890000, N'Kệ NV04', 'KV06', 'PN007', 1),
 -- TL030 (5 bản từ PN007-2)
-('TL030', 1, 'sẵn sàng',  '2026-11-05',  290000, N'Kệ KT02', 'KV05', 'PN007', 2),
-('TL030', 2, 'sẵn sàng',  '2026-11-05',  290000, N'Kệ KT02', 'KV05', 'PN007', 2),
-('TL030', 3, 'sẵn sàng',  '2026-11-05',  290000, N'Kệ KT02', 'KV05', 'PN007', 2),
-('TL030', 4, 'sẵn sàng',  '2026-11-05',  290000, N'Kệ KT02', 'KV05', 'PN007', 2),
-('TL030', 5, 'sẵn sàng',  '2026-11-05',  290000, N'Kệ KT02', 'KV05', 'PN007', 2),
+('TL030', 1, 'sẵn sàng', '2026-11-05', 290000, N'Kệ KT02', 'KV05', 'PN007', 2),
+('TL030', 2, 'đang mượn', '2026-11-05', 290000, N'Kệ KT02', 'KV05', 'PN007', 2),
+('TL030', 3, 'sẵn sàng', '2026-11-05', 290000, N'Kệ KT02', 'KV05', 'PN007', 2),
+('TL030', 4, 'sẵn sàng', '2026-11-05', 290000, N'Kệ KT02', 'KV05', 'PN007', 2),
+('TL030', 5, 'sẵn sàng', '2026-11-05', 290000, N'Kệ KT02', 'KV05', 'PN007', 2),
 -- TL031 (4 bản từ PN007-3)
-('TL031', 1, 'sẵn sàng',  '2026-11-05',  175000, N'Kệ KT03', 'KV05', 'PN007', 3),
-('TL031', 2, 'sẵn sàng',  '2026-11-05',  175000, N'Kệ KT03', 'KV05', 'PN007', 3),
-('TL031', 3, 'sẵn sàng',  '2026-11-05',  175000, N'Kệ KT03', 'KV05', 'PN007', 3),
-('TL031', 4, 'sẵn sàng',  '2026-11-05',  175000, N'Kệ KT03', 'KV05', 'PN007', 3),
+('TL031', 1, 'sẵn sàng', '2026-11-05', 175000, N'Kệ KT03', 'KV05', 'PN007', 3),
+('TL031', 2, 'đang mượn', '2026-11-05', 175000, N'Kệ KT03', 'KV05', 'PN007', 3),
+('TL031', 3, 'sẵn sàng', '2026-11-05', 175000, N'Kệ KT03', 'KV05', 'PN007', 3),
+('TL031', 4, 'sẵn sàng', '2026-11-05', 175000, N'Kệ KT03', 'KV05', 'PN007', 3),
 -- TL032 (5 bản từ PN007-4)
-('TL032', 1, 'sẵn sàng',  '2026-11-05',  115000, N'Kệ KT04', 'KV05', 'PN007', 4),
-('TL032', 2, 'sẵn sàng',  '2026-11-05',  115000, N'Kệ KT04', 'KV05', 'PN007', 4),
-('TL032', 3, 'sẵn sàng',  '2026-11-05',  115000, N'Kệ KT04', 'KV05', 'PN007', 4),
-('TL032', 4, 'sẵn sàng',  '2026-11-05',  115000, N'Kệ KT04', 'KV05', 'PN007', 4),
-('TL032', 5, 'sẵn sàng',  '2026-11-05',  115000, N'Kệ KT04', 'KV05', 'PN007', 4),
+('TL032', 1, 'sẵn sàng', '2026-11-05', 115000, N'Kệ KT04', 'KV05', 'PN007', 4),
+('TL032', 2, 'sẵn sàng', '2026-11-05', 115000, N'Kệ KT04', 'KV05', 'PN007', 4),
+('TL032', 3, 'sẵn sàng', '2026-11-05', 115000, N'Kệ KT04', 'KV05', 'PN007', 4),
+('TL032', 4, 'sẵn sàng', '2026-11-05', 115000, N'Kệ KT04', 'KV05', 'PN007', 4),
+('TL032', 5, 'sẵn sàng', '2026-11-05', 115000, N'Kệ KT04', 'KV05', 'PN007', 4),
 -- TL033 (5 bản từ PN007-5)
-('TL033', 1, 'sẵn sàng',  '2026-11-05',  125000, N'Kệ KT05', 'KV05', 'PN007', 5),
-('TL033', 2, 'sẵn sàng',  '2026-11-05',  125000, N'Kệ KT05', 'KV05', 'PN007', 5),
-('TL033', 3, 'sẵn sàng',  '2026-11-05',  125000, N'Kệ KT05', 'KV05', 'PN007', 5),
-('TL033', 4, 'sẵn sàng',  '2026-11-05',  125000, N'Kệ KT05', 'KV05', 'PN007', 5),
-('TL033', 5, 'sẵn sàng',  '2026-11-05',  125000, N'Kệ KT05', 'KV05', 'PN007', 5),
+('TL033', 1, 'sẵn sàng', '2026-11-05', 125000, N'Kệ KT05', 'KV05', 'PN007', 5),
+('TL033', 2, 'sẵn sàng', '2026-11-05', 125000, N'Kệ KT05', 'KV05', 'PN007', 5),
+('TL033', 3, 'sẵn sàng', '2026-11-05', 125000, N'Kệ KT05', 'KV05', 'PN007', 5),
+('TL033', 4, 'sẵn sàng', '2026-11-05', 125000, N'Kệ KT05', 'KV05', 'PN007', 5),
+('TL033', 5, 'sẵn sàng', '2026-11-05', 125000, N'Kệ KT05', 'KV05', 'PN007', 5),
 -- TL034 (2 bản luận văn từ PN008-3 -> KV04)
-('TL034', 1, 'sẵn sàng',  '2026-11-08',       0, N'Kệ LV04', 'KV04', 'PN008', 3),
-('TL034', 2, 'sẵn sàng',  '2026-11-08',       0, N'Kệ LV04', 'KV04', 'PN008', 3),
+('TL034', 1, 'sẵn sàng', '2026-11-08', 0, N'Kệ LV04', 'KV04', 'PN008', 3),
+('TL034', 2, 'sẵn sàng', '2026-11-08', 0, N'Kệ LV04', 'KV04', 'PN008', 3),
 -- TL035 (1 bản sách ngừng phục vụ từ PN007-6 -> trạng thái 'thanh lý')
-('TL035', 1, 'thanh lý',  '2026-11-05',   65000, N'Kệ TK02', 'KV03', 'PN007', 6);
+('TL035', 1, 'thanh lý', '2026-11-05', 65000, N'Kệ TK02', 'KV03', 'PN007', 6);
 GO
-
