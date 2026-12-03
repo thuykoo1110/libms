@@ -1,4 +1,4 @@
-﻿USE libms;
+USE libms;
 GO
 -- 01   2.1.a Thêm
 BEGIN TRY
@@ -192,6 +192,20 @@ BEGIN CATCH
  SELECT 'PASS 15' AS ket_qua,ERROR_MESSAGE() AS loi_du_kien;
 END CATCH;
 GO
+-- Kiểm tra trực tiếp trigger khi mở lại phiếu đã hủy, không đi qua thủ tục.
+BEGIN TRY
+ BEGIN TRAN;
+ UPDATE dbo.PHIEU_PHAT SET trang_thai='chua_thu', ly_do_huy=NULL WHERE ma_phieu_phat='PP002';
+ ROLLBACK;
+ THROW 51999,N'Trigger chưa chặn mở lại phiếu đã hủy.',1;
+END TRY
+BEGIN CATCH
+ IF XACT_STATE()<>0 ROLLBACK;
+ IF ERROR_NUMBER()<>50035 THROW;
+ PRINT N'ĐẠT: trigger đã chặn mở lại phiếu.';
+END CATCH;
+GO
+
 -- 16   Đánh giá đúng
 BEGIN TRY
  BEGIN TRAN;

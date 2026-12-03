@@ -1,0 +1,13 @@
+<%- include('partials/dau') %>
+<h1>Cấu hình quy định</h1>
+<form method="post"><label>Mã tham số <input name="ma" required maxlength="30"></label>
+<label>Phạm vi <select name="pv"><% for(const [k,v] of Object.entries(phamVi)){ %><option value="<%= k %>"><%= v %></option><% } %></select></label>
+<label>Giá trị <input name="gt" maxlength="20" required></label>
+<label>Đơn vị <input name="dv" maxlength="30"></label><label>Mô tả <input name="mo_ta" maxlength="255"></label><button name="action" value="them">Thêm</button></form>
+<table><thead><tr><th>Phạm vi</th><th>Mã tham số</th><th>Đơn vị</th><th>Giá trị và mô tả</th></tr></thead>
+<tbody><% for(const r of rows){ %><tr><td><%= phamVi[r.pham_vi_ap_dung] %></td><td><%= r.ma_tham_so %></td><td><%= r.don_vi %></td><td>
+<form method="post"><input type="hidden" name="ma" value="<%= r.ma_tham_so %>"><input type="hidden" name="pv" value="<%= r.pham_vi_ap_dung %>">
+<input aria-label="Giá trị" name="gt" maxlength="20" required value="<%= r.gia_tri %>"><input aria-label="Mô tả" name="mo_ta" maxlength="255" value="<%= r.mo_ta %>">
+<button name="action" value="sua">Lưu</button><button name="action" value="xoa" formnovalidate onclick="return confirm('Xóa tham số này?')">Xóa</button>
+</form></td></tr><% } %></tbody></table>
+<%- include('partials/cuoi') %>

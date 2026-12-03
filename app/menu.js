@@ -17,8 +17,8 @@ const MAN_HINH = [
   { ma: 'M08', ten: 'Phiếu phạt',           url: '/phieu-phat',       quyen: ['can_bo'],            mang: 'D (Kỳ)',    fr: 'FR18, FR19',        uuTien: 'nen_co' },
   { ma: 'M09', ten: 'Xếp lịch trực',        url: '/xep-lich-truc',    quyen: ['quan_tri'],          mang: 'E (Linh)',  fr: 'FR29',              uuTien: 'neu_kip' },
   { ma: 'M10', ten: 'Báo cáo thống kê',     url: '/bao-cao',          quyen: ['quan_tri'],          mang: 'E (Linh)',  fr: 'FR31-FR36',         uuTien: 'bat_buoc' },
-  { ma: 'M11', ten: 'Cấu hình quy định',    url: '/cau-hinh',         quyen: ['quan_tri'],          mang: 'A (Thùy)',  fr: 'FR37',              uuTien: 'nen_co' },
-  { ma: 'M12', ten: 'Đăng ký độc giả',      url: '/dang-ky-doc-gia',  quyen: ['can_bo'],            mang: 'A (Thùy)',  fr: 'FR02',              uuTien: 'nen_co' },
+  { ma: 'M11', ten: 'Cấu hình quy định',    url: '/cau-hinh',         quyen: ['quan_tri'],          mang: 'Kỳ',  fr: 'FR37',              uuTien: 'nen_co' },
+  { ma: 'M12', ten: 'Đăng ký độc giả',      url: '/dang-ky-doc-gia',  quyen: ['can_bo'],            mang: 'Kỳ',  fr: 'FR02',              uuTien: 'nen_co' },
 ];
 
 // Người có ít nhất một vai trò trong quyen thì được vào.

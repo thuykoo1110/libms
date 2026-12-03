@@ -1,4 +1,4 @@
-﻿USE libms;
+USE libms;
 GO
 CREATE OR ALTER PROCEDURE dbo.sp_d_kiem_tra_nhan_vien
  @nv varchar(10)
@@ -254,7 +254,7 @@ BEGIN
  BEGIN TRY
   IF @own=1 BEGIN TRAN;
 -- 2.1.a, FR37/M11. Khóa ghép gồm mã và phạm vi.
-  IF NOT EXISTS(SELECT 1 FROM NHAN_VIEN WHERE ma_nguoi_dung=@nv AND chuc_vu='quản trị viên' AND trang_thai_lam_viec='đang làm')
+  IF NOT EXISTS(SELECT 1 FROM NHAN_VIEN n JOIN NGUOI_DUNG u ON u.ma_nguoi_dung=n.ma_nguoi_dung WHERE u.trang_thai_tai_khoan='hoat_dong' AND n.ma_nguoi_dung=@nv AND chuc_vu='quan_tri_vien' AND trang_thai_lam_viec='dang_lam')
    THROW 50021,N'BR21: Chỉ quản trị viên đang làm được thêm tham số.',1;
   IF NULLIF(TRIM(@ma),'') IS NULL OR NULLIF(TRIM(@gt),'') IS NULL OR @pv IS NULL OR @pv NOT IN ('tất cả','sinh viên','giảng viên','nhân viên khác','ca sáng','ca chiều','ca tối')
    THROW 50028,N'BR28: Kiểm tra mã, giá trị và phạm vi.',1;

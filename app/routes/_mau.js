@@ -17,7 +17,7 @@ const router = express.Router();
 router.get('/quay-muon-tra', canDangNhap, canQuyen('can_bo'), async (req, res, next) => {
   try {
     const dongDangMuon = await truyVan(
-      'SELECT TOP 20 * FROM PHIEU_MUON WHERE ma_doc_gia = ? ORDER BY ma_phieu_muon DESC',
+      'SELECT TOP (20) * FROM PHIEU_MUON WHERE ma_doc_gia = ? ORDER BY ma_phieu_muon DESC',
       [String(req.query.ma_doc_gia || '')]
     );
     res.render('ten-view-cua-ban', { tieuDe: 'Quầy mượn trả', dongDangMuon });   // tạo views/ten-view-cua-ban.ejs

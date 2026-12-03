@@ -1,0 +1,8 @@
+<%- include('partials/dau') %>
+<h1>Đăng ký độc giả</h1>
+<form method="post">
+<label>Loại độc giả <select name="loai"><option value="sinh_vien">Sinh viên</option><option value="giang_vien">Giảng viên</option><option value="nhan_vien_khac">Nhân viên khác</option></select></label>
+<% for(const [key,label,max,required,type] of fields){ %>
+<p><label><%= label %> <input name="<%= key %>" type="<%= type||'text' %>" maxlength="<%= max %>" <%= required?'required':'' %> <%= key==='mk'?'minlength=8':'' %>></label></p>
+<% } %><button>Đăng ký và cấp thẻ</button></form>
+<%- include('partials/cuoi') %>

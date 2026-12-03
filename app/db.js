@@ -1,160 +1,264 @@
 // =====================================================================
-// LibMS app | db.js  (mảng A: Thùy)  -- SQL Server (thư viện `mssql`)
-// Connection pool dùng chung. Mọi truy vấn đi qua truyVan() / goiThuTuc() /
-// goiHam() và truyền tham số bằng dấu ? (chống SQL injection), KHÔNG nối chuỗi.
-//
-// Vì sao vẫn giữ dấu ?: các mảng B-E đã viết route theo kiểu `truyVan(sql, [a, b])`.
-// Hàm doiDauHoi() đổi ? thành @p1, @p2... trước khi gửi cho SQL Server, nên
-// route của mọi người không phải sửa. Dấu ? nằm trong chuỗi '...' được bỏ qua.
+// LibMS app | db.js  (mảng A: Thùy; phiên bản SQL Server)
+// LibMS | Kết nối SQL Server dùng chung cho ứng dụng.
+// Connection pool dùng chung. Các route gọi truyVan() / goiThuTuc() / goiHam().
+// Giá trị đầu vào được truyền qua tham số (chống SQL injection), KHÔNG nối chuỗi.
+// Giữ giao diện gọi hàm bằng dấu ? của bản MySQL cũ, chuyển sang @p1, @p2...
 // =====================================================================
+
+// Đọc cấu hình từ .env; mssql là thư viện kết nối Microsoft SQL Server.
 require('dotenv').config();
 const sql = require('mssql');
 
-const cauHinh = {
+// ---------------------------------------------------------------------
+// 1. Cấu hình kết nối và connection pool dùng chung
+// ---------------------------------------------------------------------
+// Nếu có DB_INSTANCE thì kết nối theo tên instance (ví dụ SQLEXPRESS).
+// Nếu không có thì kết nối qua cổng TCP DB_PORT (mặc định 1433).
+const instanceName = process.env.DB_INSTANCE || undefined;
+const pool = new sql.ConnectionPool({
+  // Tên máy chủ và tên CSDL; tài khoản/mật khẩu lấy từ .env.
   server: process.env.DB_HOST || 'localhost',
   database: process.env.DB_NAME || 'libms',
-  user: process.env.DB_USER || 'sa',
-  password: process.env.DB_PASSWORD || '',
-  // Có DB_INSTANCE (ví dụ SQLEXPRESS) thì KHÔNG đặt port: SQL Server Browser tự tìm cổng.
-  ...(process.env.DB_INSTANCE ? {} : { port: Number(process.env.DB_PORT || 1433) }),
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  ...(instanceName ? {} : { port: Number(process.env.DB_PORT || 1433) }),
+  // Mã hóa kết nối mặc định; chỉ tắt khi DB_ENCRYPT=false.
   options: {
-    instanceName: process.env.DB_INSTANCE || undefined,
-    encrypt: process.env.DB_ENCRYPT === 'true',          // máy cá nhân: tắt cho đơn giản
-    trustServerCertificate: true,                         // chứng chỉ tự ký của SQL Server cài sẵn
-    enableArithAbort: true,
+    instanceName,
+    encrypt: process.env.DB_ENCRYPT !== 'false',
+    // true cho phép dùng chứng chỉ tự ký (chỉ nên dùng môi trường demo nội bộ).
+    trustServerCertificate: process.env.DB_TRUST_CERT === 'true',
+    // Đọc ngày giờ theo UTC để chuẩn hóa kết quả trả về nhất quán.
+    useUTC: true,
   },
+  // Tối đa 10 kết nối; không giữ kết nối rảnh quá 30 giây.
   pool: { max: 10, min: 0, idleTimeoutMillis: 30000 },
+  // Thời gian chờ mở kết nối: 15 giây; thực thi truy vấn: 30 giây.
+  connectionTimeout: 15000,
   requestTimeout: 30000,
-};
+});
 
-// Tạo pool lười (lần gọi đầu mới kết nối) để server vẫn khởi động được khi SQL Server chưa bật;
-// nếu kết nối hỏng thì bỏ pool cũ để lần sau thử lại.
-let poolPromise = null;
+// Ghi lỗi phát sinh từ pool ra terminal để hỗ trợ kiểm tra kết nối.
+pool.on('error', (err) => console.error('Lỗi pool SQL Server:', err));
+
+// Lấy pool đã kết nối; mssql quản lý việc tái sử dụng kết nối.
 function layPool() {
-  if (!poolPromise) {
-    poolPromise = new sql.ConnectionPool(cauHinh).connect().catch((err) => {
-      poolPromise = null;
-      throw err;
-    });
-  }
-  return poolPromise;
+  return pool.connect();
 }
 
-// Đổi ? thành @p1, @p2... (bỏ qua ? nằm trong chuỗi '...'). Trả về { cau, soThamSo }.
+// ---------------------------------------------------------------------
+// 2. Chuyển tham số từ cú pháp MySQL sang SQL Server
+// ---------------------------------------------------------------------
+// Ví dụ: WHERE ma_doc_gia = ? AND stt = ? -> WHERE ma_doc_gia = @p1 AND stt = @p2.
+// Trả về câu SQL đã chuyển và số lượng tham số tìm thấy.
+// Giữ dấu ? ở chuỗi, tên được bao bằng nháy hoặc ngoặc vuông, và chú thích SQL.
 function doiDauHoi(cau) {
+  // Nhận diện chuỗi, định danh, chú thích và dấu ? thay vì replace toàn bộ.
+  const token = /'(?:''|[^'])*'|"(?:""|[^"])*"|\[(?:\]\]|[^\]])*\]|--[^\r\n]*|\/\*|\?/g;
   let ra = '';
-  let dem = 0;
-  let trongChuoi = false;
-  for (let i = 0; i < cau.length; i++) {
-    const c = cau[i];
-    if (c === "'") {
-      // '' bên trong chuỗi là dấu nháy thoát, cứ đảo cờ hai lần là về đúng trạng thái
-      trongChuoi = !trongChuoi;
-      ra += c;
-    } else if (c === '?' && !trongChuoi) {
-      dem += 1;
-      ra += '@p' + dem;
+  let viTri = 0;
+  let soThamSo = 0;
+  let khop;
+  while ((khop = token.exec(cau))) {
+    ra += cau.slice(viTri, khop.index);
+    // Bỏ qua toàn bộ chú thích khối, kể cả chú thích /* ... */ lồng nhau.
+    if (khop[0] === '/*') {
+      let doSau = 1;
+      const dauChuThich = /\/\*|\*\//g;
+      dauChuThich.lastIndex = token.lastIndex;
+      let dau;
+      while (doSau && (dau = dauChuThich.exec(cau))) {
+        doSau += dau[0] === '/*' ? 1 : -1;
+      }
+      token.lastIndex = doSau ? cau.length : dauChuThich.lastIndex;
+      ra += cau.slice(khop.index, token.lastIndex);
+    // Chỉ đánh số những dấu ? thực sự dùng làm tham số.
+    } else if (khop[0] === '?') {
+      ra += '@p' + ++soThamSo;
     } else {
-      ra += c;
+      ra += khop[0];
     }
+    viTri = token.lastIndex;
   }
-  return { cau: ra, soThamSo: dem };
+  return { cau: ra + cau.slice(viTri), soThamSo };
 }
 
-// Gắn tham số @p1.. vào request. Kiểu dữ liệu để mssql tự suy ra từ giá trị JS
-// (chuỗi -> NVARCHAR nên tiếng Việt có dấu không bị mất).
-function ganThamSo(request, params) {
-  params.forEach((giaTri, i) => request.input('p' + (i + 1), giaTri === undefined ? null : giaTri));
+// Tạo request riêng cho từng lần truy vấn và gắn giá trị bằng request.input().
+// undefined/null được truyền thành NULL; kiểu dữ liệu do mssql suy luận.
+async function taoYeuCau(params) {
+  const ketNoi = await layPool();
+  const request = ketNoi.request();
+  params.forEach((giaTri, i) => request.input('p' + (i + 1), giaTri ?? null));
   return request;
 }
 
-// DATE/DATETIME trả về Date của JS; đổi sang chuỗi để view hiện đúng ngày, không lệch múi giờ.
-//   DATE -> 'YYYY-MM-DD'      DATETIME/DATETIME2 -> 'YYYY-MM-DD HH:MM:SS'
+// ---------------------------------------------------------------------
+// 3. Chuẩn hóa ngày giờ cho giao diện EJS (tương tự dateStrings của MySQL)
+// ---------------------------------------------------------------------
+// DATE -> 'YYYY-MM-DD'; DATETIME/DATETIME2/SMALLDATETIME -> 'YYYY-MM-DD HH:mm:ss'.
+// Chỉ chuyển những giá trị Date thuộc các kiểu trên, giữ nguyên các cột khác.
+const KIEU_NGAY_GIO = new Set([sql.DateTime, sql.DateTime2, sql.SmallDateTime]);
+
 function chuanHoaNgay(recordset) {
-  const cot = recordset.columns || {};
-  const tenCotNgay = Object.keys(cot).filter((k) => cot[k].type === sql.Date);
-  const tenCotGio = Object.keys(cot).filter((k) => cot[k].type === sql.DateTime || cot[k].type === sql.DateTime2 || cot[k].type === sql.SmallDateTime);
-  const dong = Array.from(recordset);
-  for (const r of dong) {
-    for (const k of tenCotNgay) if (r[k] instanceof Date) r[k] = r[k].toISOString().slice(0, 10);
-    for (const k of tenCotGio) if (r[k] instanceof Date) r[k] = r[k].toISOString().slice(0, 19).replace('T', ' ');
-  }
-  return dong;
+  // Metadata columns giúp phân biệt DATE và DATETIME do driver trả về.
+  const cot = Object.entries(recordset.columns || {});
+  return Array.from(recordset, (dong) => {
+    const ketQua = { ...dong };
+    for (const [ten, { type }] of cot) {
+      if (!(dong[ten] instanceof Date)) continue;
+      if (type === sql.Date) {
+        ketQua[ten] = dong[ten].toISOString().slice(0, 10);
+      } else if (KIEU_NGAY_GIO.has(type)) {
+        ketQua[ten] = dong[ten].toISOString().slice(0, 19).replace('T', ' ');
+      }
+    }
+    return ketQua;
+  });
 }
 
-// SELECT/INSERT/UPDATE/DELETE thường. Trả về mảng dòng (SELECT); với lệnh ghi, mảng rỗng
-// nhưng có thuộc tính .rowsAffected (mảng số dòng bị ảnh hưởng).
+// ---------------------------------------------------------------------
+// 4. SELECT/INSERT/UPDATE/DELETE thường
+// ---------------------------------------------------------------------
+// Ví dụ: truyVan('SELECT * FROM DOC_GIA WHERE ma_doc_gia = ?', ['ND015']).
+// SELECT trả về mảng dòng của result set đầu tiên, đã chuẩn hóa ngày giờ.
+// Với DML không có result set, trả mảng rỗng kèm affectedRows (số dòng của
+// kết quả đếm đầu tiên); rowsAffected chứa toàn bộ các số đếm từ driver.
 async function truyVan(cau, params = []) {
-  const { cau: cauSql } = doiDauHoi(cau);
-  const pool = await layPool();
-  const kq = await ganThamSo(pool.request(), params).query(cauSql);
-  const dong = kq.recordset ? chuanHoaNgay(kq.recordset) : [];
-  dong.rowsAffected = kq.rowsAffected;
+  const { cau: cauSql, soThamSo } = doiDauHoi(cau);
+  // Kiểm tra số lượng tham số trước khi gửi truy vấn đến CSDL.
+  if (soThamSo !== params.length) {
+    throw new Error(`Câu SQL cần ${soThamSo} tham số, nhưng nhận ${params.length}.`);
+  }
+  const request = await taoYeuCau(params);
+  const ketQua = await request.query(cauSql);
+  const dong = ketQua.recordset ? chuanHoaNgay(ketQua.recordset) : [];
+  dong.rowsAffected = ketQua.rowsAffected || [];
+  if (!ketQua.recordset) dong.affectedRows = dong.rowsAffected[0] ?? 0;
   return dong;
 }
 
-const TEN_HOP_LE = /^[A-Za-z_][A-Za-z0-9_]*$/;
+// ---------------------------------------------------------------------
+// 5. Gọi thủ tục và hàm SQL Server
+// ---------------------------------------------------------------------
+// Tên thủ tục/hàm không thể truyền dưới dạng tham số giá trị.
+// Chỉ chấp nhận tên hợp lệ và cố định schema dbo để tránh chèn cú pháp SQL.
+function tenDoiTuong(ten) {
+  if (typeof ten !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(ten)) {
+    throw new Error('Tên đối tượng SQL không hợp lệ.');
+  }
+  return `dbo.[${ten}]`;
+}
 
-// Gọi thủ tục: goiThuTuc('sp_lap_phieu_muon', ['ND015', 'TH005', ...]).
-// Tham số truyền THEO VỊ TRÍ (đúng thứ tự khai báo của thủ tục): EXEC dbo.sp @p1, @p2...
-// Trả về mảng các result set (mỗi SELECT trong thủ tục là một phần tử); thủ tục không SELECT thì mảng rỗng.
-// Tên thủ tục được kiểm tra chặt vì không thể truyền tên bằng tham số.
+// Sinh danh sách biến @p1, @p2,...; không ghép giá trị đầu vào vào câu SQL.
+function danhSachThamSo(params) {
+  return params.map((_, i) => '@p' + (i + 1)).join(', ');
+}
+
+// Gọi thủ tục: goiThuTuc('sp_lap_phieu_muon', [...]).
+// Trả về mảng các result set (mỗi result set là một mảng dòng).
+// Nếu thủ tục không trả SELECT thì kết quả là mảng rỗng; không trả ResultSetHeader.
+// EXEC nhận tham số theo đúng thứ tự khai báo trong thủ tục.
 async function goiThuTuc(ten, params = []) {
-  if (!TEN_HOP_LE.test(ten)) throw new Error('Ten thu tuc khong hop le: ' + ten);
-  const cho = params.map((_, i) => '@p' + (i + 1)).join(', ');
-  const pool = await layPool();
-  const kq = await ganThamSo(pool.request(), params).query(`EXEC dbo.${ten} ${cho}`);
-  return (kq.recordsets || []).map(chuanHoaNgay);
+  const doiTuong = tenDoiTuong(ten);
+  const request = await taoYeuCau(params);
+  const ketQua = await request.query(`EXEC ${doiTuong} ${danhSachThamSo(params)}`);
+  return (ketQua.recordsets || []).map(chuanHoaNgay);
 }
 
-// Gọi hàm vô hướng: goiHam('fn_lay_tham_so', ['SO_NGAY_MUON', 'sinh_vien']) -> '14'
+// Gọi hàm vô hướng bằng SELECT dbo.[ten_ham](...) AS kq.
+// Trả về trực tiếp giá trị kq, không phải mảng dòng.
 async function goiHam(ten, params = []) {
-  if (!TEN_HOP_LE.test(ten)) throw new Error('Ten ham khong hop le: ' + ten);
-  const cho = params.map((_, i) => '@p' + (i + 1)).join(', ');
-  const pool = await layPool();
-  const kq = await ganThamSo(pool.request(), params).query(`SELECT dbo.${ten}(${cho}) AS kq`);
-  return kq.recordset[0].kq;
+  const doiTuong = tenDoiTuong(ten);
+  const request = await taoYeuCau(params);
+  const ketQua = await request.query(`SELECT ${doiTuong}(${danhSachThamSo(params)}) AS kq`);
+  return chuanHoaNgay(ketQua.recordset)[0].kq;
 }
 
-// Đổi lỗi SQL Server thành câu hiển thị cho người dùng.
-// Lỗi nghiệp vụ do THROW 500xx (số 50000 trở lên) mang nguyên văn 'BRxx: ...' nên hiện nguyên văn
-// để cô thấy trigger/thủ tục chặn đúng. Các lỗi hệ thống còn lại dịch theo err.number.
-function thongBaoLoi(err) {
-  if (!err) return 'Loi khong xac dinh';
-  const so = err.number || (err.originalError && err.originalError.info && err.originalError.info.number);
-  const nd = err.message || '';
+// ---------------------------------------------------------------------
+// 6. Đổi lỗi SQL Server thành thông báo hiển thị cho người dùng
+// ---------------------------------------------------------------------
+// Lấy mã lỗi SQL Server từ lỗi chính hoặc lỗi gốc của driver.
+function soLoi(err) {
+  return err.number ?? err.originalError?.info?.number;
+}
 
-  if (so >= 50000) return nd;                          // THROW của thủ tục/trigger (BR, FR)
-  switch (so) {
+function thongBaoLoi(err) {
+  if (!err) return 'Đã xảy ra lỗi không xác định.';
+  // Lỗi nghiệp vụ do thủ tục/trigger ném ra (THROW với mã >= 50000).
+  // Giữ nguyên thông báo, kể cả mã BR (ví dụ BR10: ...), để demo đúng ràng buộc.
+  // Kiểm tra cả precedingErrors vì lỗi nghiệp vụ có thể nằm trước lỗi cuối.
+  const cacLoi = [err, ...(err.precedingErrors || [])];
+  const loiNghiepVu = cacLoi.find((loi) => soLoi(loi) >= 50000 && loi.message);
+  if (loiNghiepVu) return loiNghiepVu.message;
+
+  const noiDung = err.message || '';
+  // Phân loại các lỗi dữ liệu, quyền truy cập và cấu trúc CSDL thường gặp.
+  switch (soLoi(err)) {
+    // Trùng khóa chính, UNIQUE constraint hoặc unique index.
     case 2627:
     case 2601:
-      return 'Du lieu bi trung (UNIQUE/khoa chinh): ' + nd;
+      return 'Dữ liệu bị trùng. Kiểm tra lại mã hoặc thông tin yêu cầu duy nhất.';
+    // Mã 547 dùng chung cho CHECK và khóa ngoại; phân biệt theo nội dung lỗi.
     case 547:
-      if (/CHECK constraint/i.test(nd)) return 'Vi pham rang buoc CHECK: ' + nd;      // tên chk_<bang>_<y_nghia>
-      if (/REFERENCE constraint/i.test(nd)) return 'Khong xoa duoc vi dang duoc tham chieu (BR19): ' + nd;
-      return 'Tham chieu khong ton tai (khoa ngoai): ' + nd;
+      if (/CHECK constraint/i.test(noiDung)) return 'Dữ liệu không thỏa điều kiện kiểm tra.';
+      if (/\b(?:DELETE|UPDATE)\b.*\bREFERENCE constraint\b/i.test(noiDung)) {
+        return 'Không thể thay đổi dữ liệu vì có bản ghi khác đang tham chiếu.';
+      }
+      if (/FOREIGN KEY constraint|REFERENCE constraint/i.test(noiDung)) {
+        return 'Dữ liệu tham chiếu không hợp lệ. Kiểm tra lại bản ghi liên quan.';
+      }
+      return 'Dữ liệu vi phạm ràng buộc của CSDL.';
+    // Cột NOT NULL chưa có giá trị.
     case 515:
-      return 'Thieu du lieu bat buoc: ' + nd;
+      return 'Thiếu dữ liệu bắt buộc.';
+    // Giá trị chuỗi/binary vượt độ dài cột.
     case 8152:
     case 2628:
-      return 'Du lieu qua dai so voi cot: ' + nd;
+      return 'Dữ liệu dài hơn độ dài cho phép.';
+    // CSDL không tồn tại hoặc tài khoản không mở được CSDL.
+    case 911:
     case 4060:
-      return 'Chua co database libms. Chay run_all cho SQL Server truoc.';
+      return 'Không mở được CSDL. Kiểm tra DB_NAME và quyền truy cập của tài khoản SQL Server.';
+    // SQL Server từ chối đăng nhập.
     case 18456:
-      return 'Sai tai khoan/mat khau SQL Server trong file .env (can bat che do SQL Server and Windows Authentication).';
+      return 'SQL Server từ chối đăng nhập. Kiểm tra tài khoản và chế độ xác thực.';
+    // Thiếu quyền thực thi câu lệnh hoặc truy cập đối tượng.
+    case 229:
+      return 'Tài khoản SQL Server chưa được cấp quyền cho thao tác này.';
+    // Không tìm thấy bảng/đối tượng hoặc stored procedure.
+    case 208:
+    case 2812:
+      return 'Không tìm thấy bảng hoặc thủ tục cần thiết. Kiểm tra DB_NAME và các file SQL đã nạp.';
     default:
+      break;
   }
+
+  // Phân loại lỗi kết nối và timeout theo mã lỗi của thư viện mssql.
   switch (err.code) {
     case 'ELOGIN':
-      return 'Dang nhap SQL Server that bai. Kiem tra DB_USER, DB_PASSWORD, DB_NAME trong file .env: ' + nd;
-    case 'ESOCKET':
+      return 'Đăng nhập SQL Server thất bại. Kiểm tra DB_USER, DB_PASSWORD và DB_NAME.';
+    // Phân biệt timeout khi thực thi câu lệnh và khi mở kết nối.
     case 'ETIMEOUT':
+      return err.name === 'RequestError'
+        ? 'Truy vấn SQL Server vượt quá thời gian chờ.'
+        : 'Kết nối SQL Server vượt quá thời gian chờ. Kiểm tra dịch vụ và cổng TCP.';
+    // Lỗi socket, tìm instance hoặc kết nối chưa mở.
+    case 'ESOCKET':
+    case 'EINSTLOOKUP':
     case 'ECONNREFUSED':
-      return 'Khong ket noi duoc SQL Server. Kiem tra dich vu SQL Server dang chay, DB_HOST/DB_PORT/DB_INSTANCE (bat TCP/IP) trong file .env.';
+    case 'ENOTOPEN':
+      return 'Không kết nối được SQL Server. Kiểm tra TCP/IP, DB_HOST và DB_PORT hoặc DB_INSTANCE.';
     default:
+      // Lỗi khác: ghi chi tiết ở terminal, không hiện thông tin nội bộ lên web.
       console.error(err);
-      return 'Loi he thong: ' + nd;
+      return 'Không thể hoàn tất thao tác. Xem lỗi chi tiết trong terminal chạy ứng dụng.';
   }
 }
 
-module.exports = { layPool, truyVan, goiThuTuc, goiHam, thongBaoLoi, doiDauHoi };
+// ---------------------------------------------------------------------
+// 7. Các hàm dùng chung cho route và script kiểm tra CSDL
+// ---------------------------------------------------------------------
+// Xuất pool để script kiểm tra có thể gọi pool.close() khi chạy xong.
+// Các route web tái sử dụng pool, không đóng pool sau từng truy vấn.
+module.exports = { pool, layPool, truyVan, goiThuTuc, goiHam, thongBaoLoi, doiDauHoi };
