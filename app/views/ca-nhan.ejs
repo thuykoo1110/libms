@@ -1,0 +1,158 @@
+<%- include('partials/dau') %>
+<h1>Trang cá nhân (M04)</h1>
+
+<% if (thongTin) { %>
+<div class="luoi">
+  <div class="the">
+    <strong><%= thongTin.ho_ten %></strong>
+    <small>Mã độc giả: <%= thongTin.ma_nguoi_dung %> · <%= thongTin.loai_doc_gia || 'Độc giả' %></small>
+    <small>Email: <%= thongTin.email || '—' %></small>
+  </div>
+  <div class="the">
+    <strong>Thẻ thư viện: <%= thongTin.so_the || 'Chưa cấp' %></strong>
+    <small>Trạng thái: <span class="nhan"><%= thongTin.trang_thai_the || '—' %></span></small>
+    <small>Hạn thẻ: <%= thongTin.ngay_het_han || '—' %></small>
+  </div>
+  <div class="the">
+    <strong>Đang mượn: <%= thongTin.so_sach_dang_muon ?? 0 %> cuốn</strong>
+    <small>Nợ phạt chưa thu: <%= Number(thongTin.tong_no_phat || 0).toLocaleString('vi-VN') %> đ</small>
+  </div>
+  <div class="the">
+    <strong>Phạt tạm tính: <%= Number(phatTamTinh.giaTri || 0).toLocaleString('vi-VN') %> đ</strong>
+    <small>
+      <% if (phatTamTinh.nguon === 'fn_phat_tam_tinh') { %>
+        Tính bằng hàm <code>dbo.fn_phat_tam_tinh</code> (BR29)
+      <% } else { %>
+        Ước tính quá hạn chưa trả (BR29)
+      <% } %>
+    </small>
+  </div>
+</div>
+<% } else { %>
+<p class="chua-lam">Không tìm thấy hồ sơ độc giả cho tài khoản này.</p>
+<% } %>
+
+<h2>Lịch sử mượn &amp; tài liệu đang mượn (FR09, FR12)</h2>
+<% if (lichSuMuon.length === 0) { %>
+  <p class="chua-lam">Bạn chưa có lượt mượn nào.</p>
+<% } else { %>
+<table>
+  <thead>
+    <tr>
+      <th>Phiếu</th>
+      <th>STT</th>
+      <th>Tài liệu</th>
+      <th>Bản sao</th>
+      <th>Ngày mượn</th>
+      <th>Hạn trả</th>
+      <th>Ngày trả</th>
+      <th>Gia hạn</th>
+      <th>Quá hạn</th>
+      <th>Trạng thái</th>
+      <th>Thao tác</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% for (const r of lichSuMuon) { %>
+    <tr>
+      <td><%= r.ma_phieu_muon %></td>
+      <td><%= r.stt %></td>
+      <td><strong><%= r.tieu_de %></strong><br><small><%= r.ma_tai_lieu %></small></td>
+      <td>#<%= r.so_thu_tu_ban_sao %></td>
+      <td><%= r.ngay_muon %></td>
+      <td><%= r.han_tra %></td>
+      <td><%= r.ngay_tra_thuc_te || '—' %></td>
+      <td><%= r.so_lan_gia_han %></td>
+      <td><%= r.so_ngay_qua_han > 0 ? r.so_ngay_qua_han + ' ngày' : '0' %></td>
+      <td><span class="nhan"><%= r.trang_thai_dong %></span></td>
+      <td>
+        <% if (!r.ngay_tra_thuc_te) { %>
+        <form method="post" action="/ca-nhan/gia-han" style="margin:0">
+          <input type="hidden" name="ma_phieu_muon" value="<%= r.ma_phieu_muon %>">
+          <input type="hidden" name="stt" value="<%= r.stt %>">
+          <button type="submit" style="margin-top:0;padding:.3rem .6rem;font-size:.85rem">Gia hạn</button>
+        </form>
+        <% } else { %>
+          <%= r.tinh_trang_khi_tra || '—' %>
+        <% } %>
+      </td>
+    </tr>
+    <% } %>
+  </tbody>
+</table>
+<% } %>
+
+<h2>Yêu cầu đặt trước (FR16)</h2>
+<% if (datTruoc.length === 0) { %>
+  <p class="chua-lam">Bạn chưa có yêu cầu đặt trước nào.</p>
+<% } else { %>
+<table>
+  <thead>
+    <tr>
+      <th>Mã đặt trước</th>
+      <th>Tài liệu</th>
+      <th>Ngày đặt</th>
+      <th>Trạng thái</th>
+      <th>Hạn nhận</th>
+      <th>Thứ tự hàng đợi</th>
+      <th>Thao tác</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% for (const d of datTruoc) { %>
+    <tr>
+      <td><%= d.ma_dat_truoc %></td>
+      <td><strong><%= d.tieu_de %></strong><br><small><%= d.ma_tai_lieu %></small></td>
+      <td><%= d.ngay_dat %></td>
+      <td><span class="nhan"><%= d.trang_thai %></span></td>
+      <td><%= d.han_nhan || '—' %></td>
+      <td><%= d.thu_tu_hang_doi || '—' %></td>
+      <td>
+        <% if (d.trang_thai === 'đang chờ' || d.trang_thai === 'sẵn sàng nhận') { %>
+        <form method="post" action="/ca-nhan/huy-dat-truoc" style="margin:0" onsubmit="return confirm('Hủy yêu cầu đặt trước này?')">
+          <input type="hidden" name="ma_dat_truoc" value="<%= d.ma_dat_truoc %>">
+          <button type="submit" style="margin-top:0;padding:.3rem .6rem;font-size:.85rem">Hủy đặt</button>
+        </form>
+        <% } else { %>—<% } %>
+      </td>
+    </tr>
+    <% } %>
+  </tbody>
+</table>
+<% } %>
+
+<h2>Phiếu phạt (FR20)</h2>
+<% if (phieuPhat.length === 0) { %>
+  <p class="chua-lam">Bạn không có phiếu phạt nào.</p>
+<% } else { %>
+<table>
+  <thead>
+    <tr>
+      <th>Mã phiếu phạt</th>
+      <th>Phiếu mượn</th>
+      <th>Tài liệu</th>
+      <th>Loại phạt</th>
+      <th>Số tiền</th>
+      <th>Ngày lập</th>
+      <th>Trạng thái</th>
+      <th>Ngày thu</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% for (const p of phieuPhat) { %>
+    <tr>
+      <td><%= p.ma_phieu_phat %></td>
+      <td><%= p.ma_phieu_muon %> (#<%= p.stt_chi_tiet %>)</td>
+      <td><%= p.tieu_de %></td>
+      <td><%= p.loai_phat %></td>
+      <td><%= Number(p.so_tien || 0).toLocaleString('vi-VN') %> đ</td>
+      <td><%= p.ngay_lap %></td>
+      <td><span class="nhan"><%= p.trang_thai %></span></td>
+      <td><%= p.ngay_thu || '—' %></td>
+    </tr>
+    <% } %>
+  </tbody>
+</table>
+<% } %>
+
+<%- include('partials/cuoi') %>

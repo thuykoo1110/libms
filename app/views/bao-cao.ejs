@@ -1,0 +1,166 @@
+<%- include('partials/dau') %>
+<h1>Báo cáo thống kê (M10)</h1>
+
+<div style="display:flex;flex-wrap:wrap;gap:1rem;margin-bottom:1rem">
+  <form method="get" action="/bao-cao" class="the" style="flex:2;min-width:300px;display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end">
+    <label style="margin:0">
+      Từ ngày
+      <input type="date" name="tu_ngay" value="<%= tuNgay %>" required style="display:block;margin-top:.25rem">
+    </label>
+    <label style="margin:0">
+      Đến ngày
+      <input type="date" name="den_ngay" value="<%= denNgay %>" required style="display:block;margin-top:.25rem">
+    </label>
+    <button type="submit" style="margin-top:0">Lọc báo cáo</button>
+  </form>
+
+  <form method="post" action="/bao-cao/het-han-giu-cho" class="the" style="flex:1;min-width:260px;display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end">
+    <label style="margin:0;flex:1">
+      Xử lý hết hạn giữ chỗ (<code>sp_het_han_giu_cho</code>)
+      <input type="date" name="ngay_xet" value="<%= denNgay %>" style="display:block;width:100%;margin-top:.25rem">
+    </label>
+    <button type="submit" style="margin-top:0" onclick="return confirm('Chạy thủ tục xử lý hết hạn giữ chỗ?')">Chạy thủ tục</button>
+  </form>
+</div>
+
+<h2>1. Top tài liệu mượn nhiều nhất theo thể loại (FR31)</h2>
+<% if (topMuonTheoTheLoai.length === 0) { %>
+  <p class="chua-lam">Không có dữ liệu mượn trong khoảng thời gian này.</p>
+<% } else { %>
+<table>
+  <thead>
+    <tr>
+      <th>Thể loại</th>
+      <th>Mã tài liệu</th>
+      <th>Tiêu đề</th>
+      <th>Số lượt mượn</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% for (const r of topMuonTheoTheLoai) { %>
+    <tr>
+      <td><%= r.ten_the_loai %> (<%= r.ma_the_loai %>)</td>
+      <td><%= r.ma_tai_lieu %></td>
+      <td><strong><%= r.tieu_de %></strong></td>
+      <td><strong><%= r.so_luot_muon %></strong></td>
+    </tr>
+    <% } %>
+  </tbody>
+</table>
+<% } %>
+
+<h2>2. Độc giả đang có sách quá hạn (FR32)</h2>
+<% if (docGiaQuaHan.length === 0) { %>
+  <p class="chua-lam">Hiện không có độc giả nào đang quá hạn trả sách.</p>
+<% } else { %>
+<table>
+  <thead>
+    <tr>
+      <th>Mã độc giả</th>
+      <th>Họ tên</th>
+      <th>Số cuốn quá hạn</th>
+      <th>Trễ nhiều nhất (ngày)</th>
+      <th>Phạt tạm tính</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% for (const r of docGiaQuaHan) { %>
+    <tr>
+      <td><%= r.ma_doc_gia %></td>
+      <td><%= r.ho_ten %></td>
+      <td><%= r.so_cuon_qua_han %></td>
+      <td><%= r.so_ngay_tre_nhieu_nhat %></td>
+      <td><strong><%= Number(r.phat_tam_tinh || 0).toLocaleString('vi-VN') %> đ</strong></td>
+    </tr>
+    <% } %>
+  </tbody>
+</table>
+<% } %>
+
+<h2>3. Tiền phạt theo tháng và loại phạt (FR33)</h2>
+<% if (tienPhatTheoThang.length === 0) { %>
+  <p class="chua-lam">Không có phiếu phạt nào trong khoảng thời gian này.</p>
+<% } else { %>
+<table>
+  <thead>
+    <tr>
+      <th>Tháng</th>
+      <th>Loại phạt</th>
+      <th>Số phiếu</th>
+      <th>Tổng phạt</th>
+      <th>Đã thu</th>
+      <th>Chưa thu</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% for (const r of tienPhatTheoThang) { %>
+    <tr>
+      <td><%= String(r.thang).slice(0, 7) %></td>
+      <td><%= r.loai_phat %></td>
+      <td><%= r.so_phieu %></td>
+      <td><%= Number(r.tong_phat || 0).toLocaleString('vi-VN') %> đ</td>
+      <td><%= Number(r.da_thu || 0).toLocaleString('vi-VN') %> đ</td>
+      <td><%= Number(r.chua_thu || 0).toLocaleString('vi-VN') %> đ</td>
+    </tr>
+    <% } %>
+  </tbody>
+</table>
+<% } %>
+
+<h2>4. Tổng tiền nhập theo nhà cung cấp và tháng (FR34)</h2>
+<% if (tienNhapTheoNcc.length === 0) { %>
+  <p class="chua-lam">Không có phiếu nhập nào trong khoảng thời gian này.</p>
+<% } else { %>
+<table>
+  <thead>
+    <tr>
+      <th>Tháng</th>
+      <th>Nhà cung cấp</th>
+      <th>Số phiếu nhập</th>
+      <th>Tổng số lượng</th>
+      <th>Tổng tiền nhập</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% for (const r of tienNhapTheoNcc) { %>
+    <tr>
+      <td><%= String(r.thang).slice(0, 7) %></td>
+      <td><%= r.ten_ncc %> (<%= r.ma_ncc %>)</td>
+      <td><%= r.so_phieu_nhap %></td>
+      <td><%= r.tong_so_luong %></td>
+      <td><strong><%= Number(r.tong_tien_nhap || 0).toLocaleString('vi-VN') %> đ</strong></td>
+    </tr>
+    <% } %>
+  </tbody>
+</table>
+<% } %>
+
+<h2>5. Lượt mượn theo đối tượng độc giả và đơn vị (FR36)</h2>
+<% if (luotMuonTheoDoiTuong.length === 0) { %>
+  <p class="chua-lam">Không có dữ liệu mượn trong khoảng thời gian này.</p>
+<% } else { %>
+<table>
+  <thead>
+    <tr>
+      <th>Đối tượng</th>
+      <th>Khoa / Bộ môn / Đơn vị</th>
+      <th>Số lượt mượn</th>
+      <th>Số phiếu mượn</th>
+      <th>Số độc giả</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% for (const r of luotMuonTheoDoiTuong) { %>
+    <tr>
+      <td><%= r.loai_doc_gia %></td>
+      <td><%= r.don_vi %></td>
+      <td><strong><%= r.so_luot_muon %></strong></td>
+      <td><%= r.so_phieu_muon %></td>
+      <td><%= r.so_doc_gia_muon %></td>
+    </tr>
+    <% } %>
+  </tbody>
+</table>
+<% } %>
+
+<%- include('partials/cuoi') %>

@@ -1,0 +1,85 @@
+<%- include('partials/dau') %>
+<h1>Tra cứu tài liệu (M02)</h1>
+
+<form method="get" action="/tra-cuu" class="the" style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;margin-bottom:1rem">
+  <label style="flex:1;min-width:220px;margin:0">
+    Từ khóa (tiêu đề, tác giả, từ khóa, ISBN)
+    <input type="text" name="q" value="<%= tuKhoa %>" placeholder="Nhập từ khóa tìm kiếm..." style="width:100%;margin-top:.25rem">
+  </label>
+  <label style="min-width:220px;margin:0">
+    Thể loại (bao gồm thể loại con)
+    <select name="the_loai" style="width:100%;margin-top:.25rem">
+      <option value="">— Tất cả thể loại —</option>
+      <% for (const tl of danhSachTheLoai) { %>
+        <option value="<%= tl.ma_the_loai %>" <%= maTheLoai === tl.ma_the_loai ? 'selected' : '' %>>
+          <%= tl.ten_the_loai %> (<%= tl.ma_the_loai %>)
+        </option>
+      <% } %>
+    </select>
+  </label>
+  <button type="submit" style="margin-top:0">Tìm kiếm</button>
+  <% if (tuKhoa || maTheLoai) { %>
+    <a href="/tra-cuu" style="padding:.55rem .4rem">Đặt lại</a>
+  <% } %>
+</form>
+
+<% if (theLoaiDangChon && thongKeTheLoai) { %>
+<div class="thong-bao ok">
+  Thể loại <strong><%= theLoaiDangChon.ten_the_loai %></strong> (gồm cả các thể loại con) hiện có
+  <strong><%= thongKeTheLoai.soLuong %></strong> bản sao khả dụng để mượn về
+  <% if (thongKeTheLoai.nguon !== 'fallback') { %>
+    (tính bằng hàm <code>dbo.<%= thongKeTheLoai.nguon %></code>).
+  <% } else { %>
+    (tính theo cây thể loại FR07).
+  <% } %>
+</div>
+<% } %>
+
+<p>Tìm thấy <strong><%= taiLieu.length %></strong> tài liệu.</p>
+
+<% if (taiLieu.length === 0) { %>
+  <p class="chua-lam">Không có tài liệu nào khớp điều kiện tra cứu.</p>
+<% } else { %>
+<table>
+  <thead>
+    <tr>
+      <th>Mã</th>
+      <th>Tiêu đề &amp; ISBN</th>
+      <th>Tác giả</th>
+      <th>NXB / Năm</th>
+      <th>Loại</th>
+      <th>Bản sao khả dụng</th>
+      <th>Đánh giá</th>
+      <th>Trạng thái</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% for (const item of taiLieu) { %>
+    <tr>
+      <td><%= item.ma_tai_lieu %></td>
+      <td>
+        <strong><%= item.tieu_de %></strong>
+        <% if (item.isbn) { %><br><small>ISBN: <%= item.isbn %></small><% } %>
+        <% if (item.duong_dan_dien_tu) { %>
+          <br><small><a href="<%= item.duong_dan_dien_tu %>" target="_blank" rel="noopener">Đọc bản điện tử</a></small>
+        <% } %>
+      </td>
+      <td><%= item.tac_gia || '—' %></td>
+      <td><%= item.ten_nxb || '—' %><br><small><%= item.nam_xuat_ban || '—' %></small></td>
+      <td><%= item.loai_tai_lieu %></td>
+      <td>
+        <% if (item.loai_tai_lieu === 'e-book') { %>
+          Không giới hạn
+        <% } else { %>
+          <strong><%= item.so_ban_sao_kha_dung %></strong>
+        <% } %>
+      </td>
+      <td><%= item.diem_tb != null ? Number(item.diem_tb).toFixed(1) + ' ★' : '—' %></td>
+      <td><span class="nhan"><%= item.trang_thai_phuc_vu %></span></td>
+    </tr>
+    <% } %>
+  </tbody>
+</table>
+<% } %>
+
+<%- include('partials/cuoi') %>
