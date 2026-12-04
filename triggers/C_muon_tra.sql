@@ -66,6 +66,9 @@ GO
 --         - Khi tìm lại bản sao báo mất (tinh_trang_khi_tra từ 'mất' -> 'bình thường'):
 --           cập nhật BAN_SAO.tinh_trang = 'sẵn sàng'.
 -- ---------------------------------------------------------------------
+USE libms;
+GO
+
 CREATE OR ALTER TRIGGER dbo.trg_c_ctpm_aiu
 ON CHI_TIET_PHIEU_MUON
 AFTER INSERT, UPDATE
@@ -142,12 +145,11 @@ BEGIN
         THROW 50009, 'BR09: Doc gia khong duoc muon cung luc nhieu ban sao cua cung tai lieu.', 1;
     END;
 
-    -- d1) Khi chèn dòng mượn mới (chưa trả): kiểm tra trạng thái bản sao & giữ chỗ,
-    --     sau đó đồng bộ BAN_SAO -> 'đang mượn' và DAT_TRUOC -> 'đã nhận'.
+    -- d) Khi chèn dòng mượn mới (chưa trả): chỉ kiểm tra điều kiện BR08, BR09, BR24
+    --    (Phần cập nhật BAN_SAO và DAT_TRUOC do trg_chi_tiet_phieu_muon_br08_br27 đảm nhận)
     IF NOT EXISTS (SELECT 1 FROM deleted)
        AND EXISTS (SELECT 1 FROM inserted WHERE ngay_tra_thuc_te IS NULL)
     BEGIN
-        -- Bản sao phải ở khu 'mượn về', tài liệu 'đang phục vụ' và không phải 'e-book' (BR08, BR24)
         IF EXISTS (
             SELECT 1
             FROM inserted i
@@ -165,7 +167,6 @@ BEGIN
             THROW 50008, 'BR08: Ban sao khong thuoc khu vuc muon ve hoac tai lieu ngung phuc vu.', 1;
         END;
 
-        -- Bản sao phải đang 'sẵn sàng', hoặc 'đang giữ chỗ' cho đúng độc giả của phiếu mượn
         IF EXISTS (
             SELECT 1
             FROM inserted i
@@ -190,71 +191,15 @@ BEGIN
             IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
             THROW 50009, 'BR09: Ban sao khong san sang hoac dang giu cho doc gia khac.', 1;
         END;
-
-        -- Hoàn tất yêu cầu đặt trước nếu độc giả đến nhận bản sao đang giữ chỗ
-        UPDATE dt
-        SET dt.trang_thai = 'đã nhận'
-        FROM DAT_TRUOC dt
-        JOIN inserted i ON i.ma_tai_lieu = dt.ma_tai_lieu_giu_cho
-                       AND i.so_thu_tu_ban_sao = dt.so_thu_tu_giu_cho
-        JOIN PHIEU_MUON pm ON pm.ma_phieu_muon = i.ma_phieu_muon
-        WHERE i.ngay_tra_thuc_te IS NULL
-          AND dt.ma_doc_gia = pm.ma_doc_gia
-          AND dt.trang_thai = 'sẵn sàng nhận';
-
-        -- Chuyển trạng thái bản sao sang 'đang mượn'
-        UPDATE bs
-        SET bs.tinh_trang = 'đang mượn'
-        FROM BAN_SAO bs
-        JOIN inserted i ON i.ma_tai_lieu = bs.ma_tai_lieu
-                       AND i.so_thu_tu_ban_sao = bs.so_thu_tu_ban_sao
-        WHERE i.ngay_tra_thuc_te IS NULL;
-    END;
-
-    -- d2) Khi ghi nhận trả / hư hỏng / báo mất (chuyển từ chưa trả -> đã trả):
-    --     cập nhật trạng thái BAN_SAO tương ứng.
-    IF EXISTS (
-        SELECT 1
-        FROM inserted i
-        JOIN deleted d ON d.ma_phieu_muon = i.ma_phieu_muon AND d.stt = i.stt
-        WHERE d.ngay_tra_thuc_te IS NULL
-          AND i.ngay_tra_thuc_te IS NOT NULL
-    )
-    BEGIN
-        UPDATE bs
-        SET bs.tinh_trang = CASE i.tinh_trang_khi_tra
-                                WHEN 'bình thường' THEN 'sẵn sàng'
-                                WHEN 'hư hỏng'     THEN 'hư hỏng'
-                                WHEN 'mất'         THEN 'mất'
-                            END
-        FROM BAN_SAO bs
-        JOIN inserted i ON i.ma_tai_lieu = bs.ma_tai_lieu
-                       AND i.so_thu_tu_ban_sao = bs.so_thu_tu_ban_sao
-        JOIN deleted d ON d.ma_phieu_muon = i.ma_phieu_muon AND d.stt = i.stt
-        WHERE d.ngay_tra_thuc_te IS NULL
-          AND i.ngay_tra_thuc_te IS NOT NULL;
-    END;
-
-    -- d3) Khi tìm lại bản sao đã báo mất (tinh_trang_khi_tra: 'mất' -> 'bình thường'):
-    --     đưa bản sao về 'sẵn sàng' để thủ tục sp_tim_lai_ban_sao phân bổ tiếp (BR12, BR35).
-    IF EXISTS (
-        SELECT 1
-        FROM inserted i
-        JOIN deleted d ON d.ma_phieu_muon = i.ma_phieu_muon AND d.stt = i.stt
-        WHERE d.tinh_trang_khi_tra = 'mất'
-          AND i.tinh_trang_khi_tra = 'bình thường'
-    )
-    BEGIN
-        UPDATE bs
-        SET bs.tinh_trang = 'sẵn sàng'
-        FROM BAN_SAO bs
-        JOIN inserted i ON i.ma_tai_lieu = bs.ma_tai_lieu
-                       AND i.so_thu_tu_ban_sao = bs.so_thu_tu_ban_sao
-        JOIN deleted d ON d.ma_phieu_muon = i.ma_phieu_muon AND d.stt = i.stt
-        WHERE d.tinh_trang_khi_tra = 'mất'
-          AND i.tinh_trang_khi_tra = 'bình thường';
     END;
 END;
+GO
+
+-- Đảm bảo trigger kiểm tra điều kiện luôn chạy trước trigger đồng bộ trạng thái
+EXEC sp_settriggerorder
+    @triggername = 'dbo.trg_c_ctpm_aiu',
+    @order       = 'First',
+    @stmttype    = 'INSERT';
 GO
 
 -- ---------------------------------------------------------------------
