@@ -1,0 +1,42 @@
+<%- include('partials/dau') %>
+<h1>M08 – Phiếu phạt <small>(FR18, FR19, FR20)</small></h1>
+<p>Màn hình theo dõi phiếu phạt chính thức (không bao gồm phạt tạm tính của tài liệu đang còn mượn quá hạn). Thao tác thu/hủy cập nhật trạng thái bằng thủ tục; Trigger 1 bảo vệ phiếu đã thu và phiếu đã hủy (BR17, BR19, BR35).</p>
+<section class="khoi">
+  <h2>Tổng hợp</h2>
+  <p>Nợ phạt chính thức chưa thu: <strong><%= Number(tong.no_phat).toLocaleString('vi-VN') %> đ</strong> · Đã thu: <strong><%= Number(tong.da_thu).toLocaleString('vi-VN') %> đ</strong></p>
+  <form method="get" action="/phieu-phat" class="form-inline">
+    <label for="trang_thai">Lọc trạng thái</label><select id="trang_thai" name="trang_thai"><option value="">Tất cả</option><% trangThai.forEach(t=>{ %><option value="<%= t %>" <%= tt===t?'selected':'' %>><%= t %></option><% }) %></select><button type="submit">Lọc</button>
+  </form>
+</section>
+<section class="khoi">
+  <h2>Danh sách phiếu phạt</h2>
+  <div class="bang-cuon"><table>
+    <thead><tr><th>Mã phiếu</th><th>Độc giả</th><th>Phiếu mượn / dòng</th><th>Bản sao liên quan</th><th>Tài liệu</th><th>Loại</th><th>Số tiền</th><th>Ngày lập</th><th>Trạng thái</th><th>Thông tin xử lý</th><th>Thao tác</th></tr></thead>
+    <tbody><% phieu.forEach(p=>{ %>
+      <tr><td><%= p.ma_phieu_phat %></td><td><%= p.ho_ten %> (<%= p.ma_doc_gia %>)</td><td><%= p.ma_phieu_muon %>/<%= p.stt_chi_tiet %></td><td><code><%= p.ma_vach_hien_thi %></code></td><td><%= p.tieu_de %></td><td><%= p.loai_phat %></td><td><%= Number(p.so_tien).toLocaleString('vi-VN') %> đ</td><td><%= p.ngay_lap %></td><td><strong><%= p.trang_thai %></strong></td>
+        <td><%= p.trang_thai==='đã thu' ? (p.ngay_thu+' · '+p.phuong_thuc_thu+' · '+p.ma_nv_thu) : (p.trang_thai==='đã hủy' ? p.ly_do_huy : 'Chưa xử lý') %></td>
+        <td>
+          <% if(p.trang_thai==='chưa thu'){ %>
+            <form method="post" action="/phieu-phat/thu" class="form-inline"><input type="hidden" name="ma_phieu_phat" value="<%= p.ma_phieu_phat %>"><input type="hidden" name="trang_thai" value="<%= tt %>"><select name="phuong_thuc"><option value="tiền mặt">Tiền mặt</option><option value="chuyển khoản">Chuyển khoản</option></select><button>Đã thu</button></form>
+            <form method="post" action="/phieu-phat/huy" class="form-inline"><input type="hidden" name="ma_phieu_phat" value="<%= p.ma_phieu_phat %>"><input type="hidden" name="trang_thai" value="<%= tt %>"><input name="ly_do" maxlength="255" placeholder="Lý do hủy" required><button class="nut-phu">Hủy phiếu</button></form>
+          <% } else { %><small>Phiếu đã xử lý; không còn nút thu/hủy.</small><% } %>
+          <form method="post" action="/phieu-phat/xoa" class="form-inline" onsubmit="return confirm('Thử xóa phiếu này? Trigger BR19 sẽ chặn nếu phiếu đã thu.');"><input type="hidden" name="ma_phieu_phat" value="<%= p.ma_phieu_phat %>"><input type="hidden" name="trang_thai" value="<%= tt %>"><button class="nut-nguy-hiem">Xóa thử</button></form>
+        </td>
+      </tr>
+    <% }) %></tbody>
+  </table></div>
+  <% if(!phieu.length){ %><p>Không có phiếu phạt phù hợp bộ lọc.</p><% } %>
+  <small>Xóa phiếu chưa thu chỉ thực hiện khi không bị ràng buộc tham chiếu; xóa phiếu đã thu phải bị Trigger 1 từ chối theo BR19.</small>
+</section>
+<section class="khoi">
+  <h2>Lập phiếu phạt (FR18 – chỉ sau khi đã ghi nhận trả/báo mất theo BR29)</h2>
+  <p>Thủ tục SQL tính/kiểm tra số tiền theo loại phạt, dữ liệu mượn và các quy định liên quan; không nhập số tiền thủ công.</p>
+  <form method="post" action="/phieu-phat/lap" class="bieu-mau">
+    <label>Mã phiếu mượn</label><input name="ma_phieu_muon" required>
+    <label>Dòng chi tiết (STT)</label><input name="stt_chi_tiet" type="number" min="1" value="1" required>
+    <label>Loại phạt</label><select name="loai_phat"><option value="quá hạn">Quá hạn</option><option value="hư hỏng">Hư hỏng</option><option value="mất">Mất</option></select>
+    <label>Mức phạt hư hỏng (chỉ nhập khi chọn hư hỏng)</label><input name="muc_hu_hong" type="number" min="0">
+    <button type="submit">Lập phiếu phạt</button>
+  </form>
+</section>
+<%- include('partials/cuoi') %>
