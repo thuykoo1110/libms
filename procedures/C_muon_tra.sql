@@ -264,7 +264,9 @@ BEGIN
     BEGIN CATCH
         IF @own_tran = 1 AND @@TRANCOUNT > 0
             ROLLBACK TRANSACTION;
-        ELSE IF @own_tran = 0 AND @@TRANCOUNT > 0
+        -- Giao dịch ngoài: chỉ quay về savepoint khi còn commit được (XACT_STATE() = 1).
+        -- Nếu XACT_STATE() = -1 thì để bên gọi ROLLBACK, tránh lỗi 3931 che mất lỗi BR gốc.
+        ELSE IF @own_tran = 0 AND XACT_STATE() = 1
             ROLLBACK TRANSACTION sp_lap_pm_save;
         THROW;
     END CATCH;
