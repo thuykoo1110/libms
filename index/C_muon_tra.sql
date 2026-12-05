@@ -36,6 +36,6 @@ GO
 --    để quét nhanh các dòng quá hạn (han_tra < GETDATE()).
 CREATE INDEX idx_ctpm_chua_tra_han_tra
     ON CHI_TIET_PHIEU_MUON (han_tra)
-    INCLUDE (ma_phieu_muon, ma_tai_lieu, so_thu_tu_ban_sao)
+    INCLUDE (ma_phieu_muon, ma_tai_lieu, so_thu_tu_ban_sao, ngay_tra_thuc_te)
     WHERE ngay_tra_thuc_te IS NULL;
 GO
