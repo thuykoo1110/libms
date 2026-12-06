@@ -38,9 +38,25 @@ async function init() {
         for (const [i, batch] of batches.entries()) {
           if (!batch.trim()) continue;
           try {
-            await transaction.request().batch(batch);
+            let sql = batch;
+            if (folder === 'procedures') {
+              // Bỏ qua phần chú thích đầu batch khi nhận diện khai báo.
+              const declaration = /^((?:\s+|--[^\r\n]*(?:\r?\n|$)|\/\*[\s\S]*?\*\/)*)CREATE\s+OR\s+ALTER\s+PROC(?:EDURE)?\s+(dbo\.\w+)\b/i;
+              const match = declaration.exec(batch);
+              if (match) {
+                const result = await transaction.request()
+                  .input('procedureName', match[2])
+                  .query("SELECT OBJECT_ID(@procedureName, 'P') AS id");
+                const verb = result.recordset[0].id == null ? 'CREATE' : 'ALTER';
+                sql = batch.replace(declaration, (_, prefix, name) =>
+                  prefix + verb + ' PROCEDURE ' + name);
+              }
+            }
+            await transaction.request().batch(sql);
           } catch (error) {
-            throw new Error(file + ' (batch ' + (i + 1) + '): ' + error.message);
+            const details = [...(error.precedingErrors || []), error].map(e =>
+              'Mã ' + (e.number ?? '?') + ' | dòng ' + (e.lineNumber ?? '?') + ' | ' + e.message);
+            throw new Error(file + ' (batch ' + (i + 1) + ')\n' + details.join('\n'));
           }
         }
         console.log('Đã nạp ' + file);
