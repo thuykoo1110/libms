@@ -631,3 +631,30 @@ END TRY BEGIN CATCH
  IF ERROR_NUMBER()<>50013 THROW;
 END CATCH;
 GO
+-- 49   Hàm fn_phat_tam_tinh - ca lỗi đầu vào (NULL, rỗng, không tồn tại)
+BEGIN TRY
+ DECLARE @p_null DECIMAL(18,0) = dbo.fn_phat_tam_tinh(NULL);
+ DECLARE @p_rong DECIMAL(18,0) = dbo.fn_phat_tam_tinh('   ');
+ DECLARE @p_khong_ton_tai DECIMAL(18,0) = dbo.fn_phat_tam_tinh('ND999');
+ SELECT @p_null AS ket_qua_null, @p_rong AS ket_qua_rong, @p_khong_ton_tai AS ket_qua_khong_ton_tai;
+ IF NOT (@p_null = -1 AND @p_rong = -1 AND @p_khong_ton_tai = -1)
+  THROW 51998, N'Sai kết quả mong đợi cho ca lỗi fn_phat_tam_tinh.', 1;
+ PRINT N'PASS 49: fn_phat_tam_tinh ca lỗi trả về -1';
+END TRY
+BEGIN CATCH
+ THROW;
+END CATCH;
+GO
+-- 50   Hàm fn_phat_tam_tinh - ca đúng (độc giả quá hạn ND012 và không quá hạn ND004)
+BEGIN TRY
+ DECLARE @p_qua_han DECIMAL(18,0) = dbo.fn_phat_tam_tinh('ND012');
+ DECLARE @p_khong_qua_han DECIMAL(18,0) = dbo.fn_phat_tam_tinh('ND004');
+ SELECT @p_qua_han AS phat_nd012, @p_khong_qua_han AS phat_nd004;
+ IF NOT (@p_qua_han > 0 AND @p_khong_qua_han = 0)
+  THROW 51998, N'Sai kết quả mong đợi cho ca đúng fn_phat_tam_tinh.', 1;
+ PRINT N'PASS 50: fn_phat_tam_tinh ca đúng hợp lệ';
+END TRY
+BEGIN CATCH
+ THROW;
+END CATCH;
+GO
