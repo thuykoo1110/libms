@@ -1,0 +1,69 @@
+<%- include('partials/dau') %>
+<h1>M06 – Quản lý tài liệu và bản sao <small>(FR23, FR24)</small></h1>
+<p>Quản lý danh mục tài liệu, tác giả, thể loại và bản sao vật lý. Các quy tắc BR26, BR32, BR36 được kiểm tra ở SQL Server; trạng thái “đang mượn/đang giữ chỗ” được cập nhật bởi quy trình mượn trả, không sửa tùy tiện tại màn hình này.</p>
+
+<section class="khoi">
+  <h2>Tra cứu danh mục tài liệu</h2>
+  <form method="get" action="/quan-ly-tai-lieu" class="form-inline">
+    <label for="q">Mã hoặc tiêu đề</label><input id="q" name="q" value="<%= q %>" placeholder="Nhập mã hoặc từ khóa">
+    <button type="submit">Tìm kiếm</button>
+  </form>
+  <div class="bang-cuon"><table>
+    <thead><tr><th>Mã</th><th>Tiêu đề</th><th>Loại</th><th>Tác giả</th><th>Nhà xuất bản</th><th>Năm XB</th><th>Số trang</th><th>Chủ đề</th><th>Trạng thái phục vụ</th><th>Số bản sao</th><th></th></tr></thead>
+    <tbody><% taiLieu.forEach(t=>{ %>
+      <tr><td><%= t.ma_tai_lieu %></td><td><%= t.tieu_de %></td><td><%= t.loai_tai_lieu %></td><td><%= t.danh_sach_tac_gia || '-' %></td><td><%= t.ten_nxb || '-' %></td><td><%= t.nam_xuat_ban || '-' %></td><td><%= t.so_trang || '-' %></td><td><%= t.danh_sach_the_loai || '-' %></td><td><%= t.trang_thai_phuc_vu %></td><td><%= t.so_ban_sao %></td><td><a href="/quan-ly-tai-lieu?tl=<%= encodeURIComponent(t.ma_tai_lieu) %>&q=<%= encodeURIComponent(q) %>">Xem bản sao</a></td></tr>
+    <% }) %></tbody>
+  </table></div>
+  <% if(!taiLieu.length){ %><p>Không tìm thấy tài liệu.</p><% } %>
+</section>
+
+<section class="khoi">
+  <h2>Thêm tài liệu (FR23)</h2>
+  <form method="post" action="/quan-ly-tai-lieu/them" class="bieu-mau">
+    <label>Tiêu đề</label><input name="tieu_de" maxlength="255" required>
+    <label>Loại tài liệu</label><select name="loai_tai_lieu"><% loaiTaiLieu.forEach(x=>{ %><option value="<%= x %>"><%= x %></option><% }) %></select>
+    <label>ISBN</label><input name="isbn" maxlength="13">
+    <label>Năm xuất bản</label><input name="nam_xuat_ban" type="number" min="1000">
+    <label>Số trang</label><input name="so_trang" type="number" min="1">
+    <label>Ngôn ngữ</label><input name="ngon_ngu" value="Tiếng Việt" maxlength="30">
+    <label>Giá bìa (đồng)</label><input name="gia_bia" type="number" min="0">
+    <label>Nhà xuất bản (không áp dụng luận văn)</label><select name="ma_nxb"><option value="">-- Chọn --</option><% nxb.forEach(x=>{ %><option value="<%= x.ma_nxb %>"><%= x.ten_nxb %></option><% }) %></select>
+    <label>Tác giả (chọn nhiều; người đầu tiên là tác giả chính)</label><select name="ma_tac_gia" multiple required size="4"><% tacGia.forEach(x=>{ %><option value="<%= x.ma_tac_gia %>"><%= x.ten %></option><% }) %></select>
+    <label>Thể loại (có thể chọn nhiều)</label><select name="ma_the_loai" multiple required size="4"><% theLoai.forEach(x=>{ %><option value="<%= x.ma_the_loai %>"><%= x.ten_the_loai %></option><% }) %></select>
+    <label>Đường dẫn điện tử (bắt buộc với e-book)</label><input name="duong_dan_dien_tu" maxlength="500">
+    <label>Từ khóa (phân cách bằng dấu phẩy)</label><input name="tu_khoa">
+    <label>Tóm tắt</label><textarea name="tom_tat" rows="2"></textarea>
+    <button type="submit">Thêm tài liệu</button>
+  </form>
+  <small>Tài liệu được thêm cùng danh sách tác giả có vai trò/thứ tự và ít nhất một thể loại trong cùng thủ tục (BR37). Mã vạch hiển thị được ghép từ mã tài liệu và số thứ tự bản sao theo khóa định danh trong CSDL; không nhập thủ công.</small>
+</section>
+
+<% if(chon){ %>
+<section class="khoi">
+  <h2>Bản sao của tài liệu <%= chon %></h2>
+  <form method="post" action="/quan-ly-tai-lieu/them-ban-sao" class="form-inline">
+    <input type="hidden" name="ma_tai_lieu" value="<%= chon %>">
+    <label>Khu vực</label><select name="ma_khu_vuc" required><option value="">-- Chọn --</option><% khuVuc.forEach(k=>{ %><option value="<%= k.ma_khu_vuc %>"><%= k.ten_khu_vuc %> (<%= k.loai_khu_vuc %>)</option><% }) %></select>
+    <label>Vị trí kệ</label><input name="vi_tri_ke" maxlength="30" placeholder="A1-01">
+    <button type="submit">Thêm bản sao</button>
+  </form>
+  <div class="bang-cuon"><table>
+    <thead><tr><th>Barcode hiển thị</th><th>STT</th><th>Tình trạng</th><th>Khu vực</th><th>Vị trí kệ</th><th>Ngày nhập</th><th>Cập nhật</th><th>Xóa</th></tr></thead>
+    <tbody><% banSao.forEach(b=>{ %>
+      <tr><td><code><%= b.ma_vach_hien_thi %></code></td><td><%= b.so_thu_tu_ban_sao %></td><td><strong><%= b.tinh_trang %></strong></td><td><%= b.ten_khu_vuc %> (<%= b.loai_khu_vuc %>)</td><td><%= b.vi_tri_ke || '-' %></td><td><%= b.ngay_nhap || '-' %></td>
+        <td><form method="post" action="/quan-ly-tai-lieu/ban-sao" class="form-inline">
+          <input type="hidden" name="ma_tai_lieu" value="<%= chon %>"><input type="hidden" name="so_thu_tu_ban_sao" value="<%= b.so_thu_tu_ban_sao %>">
+          <select name="tinh_trang_moi"><option value="">Giữ tình trạng</option><% tinhTrang.forEach(t=>{ %><option value="<%= t %>"><%= t %></option><% }) %></select>
+          <select name="ma_khu_vuc_moi"><option value="">Giữ khu vực</option><% khuVuc.forEach(k=>{ %><option value="<%= k.ma_khu_vuc %>"><%= k.ten_khu_vuc %></option><% }) %></select>
+          <input name="vi_tri_ke_moi" maxlength="30" placeholder="Vị trí mới"><button class="nut-phu">Lưu thay đổi</button>
+        </form></td>
+        <td><form method="post" action="/quan-ly-tai-lieu/xoa-ban-sao" onsubmit="return confirm('Chỉ xóa được bản sao chưa có lịch sử tham chiếu. Tiếp tục?');">
+          <input type="hidden" name="ma_tai_lieu" value="<%= chon %>"><input type="hidden" name="so_thu_tu_ban_sao" value="<%= b.so_thu_tu_ban_sao %>"><button class="nut-nguy-hiem">Xóa</button>
+        </form></td>
+      </tr>
+    <% }) %></tbody>
+  </table></div>
+  <% if(!banSao.length){ %><p>Tài liệu này chưa có bản sao vật lý.</p><% } %>
+</section>
+<% } else { %><p>Chọn “Xem bản sao” ở một tài liệu để quản lý các bản sao.</p><% } %>
+<%- include('partials/cuoi') %>
