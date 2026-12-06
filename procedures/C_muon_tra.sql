@@ -28,7 +28,7 @@ END;
 GO
 
 -- ---------------------------------------------------------------------
--- 2. Thủ tục hỗ trợ: kiểm tra độc giả đủ điều kiện lưu thông (BR04, BR05, BR10, BR28)
+-- 2. Thủ tục hỗ trợ: kiểm tra độc giả đủ điều kiện lưu thông 
 -- ---------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE dbo.sp_c_kiem_tra_doc_gia
     @ma_doc_gia     VARCHAR(10),
@@ -41,7 +41,7 @@ BEGIN
     IF @ma_doc_gia IS NULL OR LTRIM(RTRIM(@ma_doc_gia)) = ''
         THROW 50005, 'BR05: Ma doc gia khong duoc rong.', 1;
 
-    -- BR05: tài khoản hoạt động, thẻ hoạt động và còn hạn tại @ngay_xet
+    -- tài khoản hoạt động, thẻ hoạt động và còn hạn tại @ngay_xet
     IF NOT EXISTS (
         SELECT 1
         FROM DOC_GIA dg
@@ -55,12 +55,12 @@ BEGIN
     )
         THROW 50005, 'BR05: Tai khoan hoac the thu vien cua doc gia khong hoat dong/da het han.', 1;
 
-    -- BR04: thuộc đúng 1 lớp con độc giả
+    -- thuộc đúng 1 lớp con độc giả
     SET @loai_doc_gia = dbo.fn_c_loai_doc_gia(@ma_doc_gia);
     IF @loai_doc_gia IS NULL
         THROW 50004, 'BR04: Doc gia khong thuoc dung mot nhom doi tuong hop le.', 1;
 
-    -- BR10: không có sách mượn quá hạn chưa trả
+    -- không có sách mượn quá hạn chưa trả
     IF EXISTS (
         SELECT 1
         FROM PHIEU_MUON pm
@@ -71,7 +71,7 @@ BEGIN
     )
         THROW 50010, 'BR10: Doc gia dang co tai lieu qua han chua tra.', 1;
 
-    -- BR10 & BR28: tổng nợ phạt chưa thu không vượt ngưỡng NGUONG_NO_PHAT
+    -- tổng nợ phạt chưa thu không vượt ngưỡng NGUONG_NO_PHAT
     DECLARE @nguong_no DECIMAL(12,2) = dbo.fn_c_tham_so_so('NGUONG_NO_PHAT', 'tất cả');
     IF @nguong_no IS NULL OR @nguong_no < 0
         THROW 50028, 'BR28: Tham so NGUONG_NO_PHAT chua duoc cau hinh hop le.', 1;
@@ -91,10 +91,6 @@ GO
 
 -- ---------------------------------------------------------------------
 -- 3. sp_lap_phieu_muon (Thủ tục 1 chấm điểm — FR10, M05)
---    BR: BR04–BR10, BR21, BR24, BR30, BR33, BR34.
---    Xử lý nhiều bảng và có câu lệnh điều kiện (IF) + vòng lặp (WHILE).
---    Đầu vào @danh_sach_ban_sao: danh sách cặp 'ma_tai_lieu:so_thu_tu_ban_sao'
---    phân cách bằng dấu phẩy, ví dụ: 'TL001:1,TL002:1'.
 -- ---------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE dbo.sp_lap_phieu_muon
     @ma_phieu_muon      VARCHAR(10),
@@ -102,172 +98,191 @@ CREATE OR ALTER PROCEDURE dbo.sp_lap_phieu_muon
     @ma_nv_xu_ly        VARCHAR(10),
     @danh_sach_ban_sao  VARCHAR(MAX),
     @ngay_muon          DATE = NULL,
-    @ghi_chu            VARCHAR(255) = NULL
+    @ghi_chu           VARCHAR(255) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
 
     DECLARE @own_tran BIT = 0;
-    DECLARE @hom_nay DATE = ISNULL(@ngay_muon, CAST(GETDATE() AS DATE));
+    DECLARE @hom_nay DATE = ISNULL(@ngay_muon, GETDATE());
     DECLARE @loai_doc_gia VARCHAR(20);
-    DECLARE @so_cuon_toi_da INT;
-    DECLARE @so_ngay_muon INT;
     DECLARE @han_tra DATE;
-    DECLARE @dang_muon INT;
 
-    IF @ma_phieu_muon IS NULL OR LTRIM(RTRIM(@ma_phieu_muon)) = ''
-        THROW 50001, 'BR01: Ma phieu muon khong duoc rong.', 1;
+    -- Kiểm tra dữ liệu đầu vào
+    IF NULLIF(LTRIM(RTRIM(@ma_phieu_muon)), '') IS NULL
+        THROW 50001, N'BR01: Mã phiếu mượn không được rỗng.', 1;
 
-    IF @danh_sach_ban_sao IS NULL OR LTRIM(RTRIM(@danh_sach_ban_sao)) = ''
-        THROW 50001, 'BR01: Phai chon it nhat mot ban sao de lap phieu muon.', 1;
+    IF NULLIF(LTRIM(RTRIM(@danh_sach_ban_sao)), '') IS NULL
+        THROW 50001, N'BR01: Phải chọn ít nhất một bản sao.', 1;
 
-    -- BR34: nhân viên không lập phiếu mượn cho chính mình
+    -- Nhân viên không lập phiếu cho chính mình
     IF @ma_nv_xu_ly = @ma_doc_gia
-        THROW 50034, 'BR34: Nhan vien khong duoc lap phieu muon cho chinh minh.', 1;
+        THROW 50034, N'BR34: Nhân viên không được lập phiếu cho chính mình.', 1;
 
     BEGIN TRY
         IF @@TRANCOUNT = 0
         BEGIN
             BEGIN TRANSACTION;
             SET @own_tran = 1;
-        END
-        ELSE
-            SAVE TRANSACTION sp_lap_pm_save;
+        END;
 
-        -- BR21: kiểm tra nhân viên đang làm việc
+        -- Kiểm tra nhân viên
         EXEC dbo.sp_c_kiem_tra_nhan_vien @ma_nv_xu_ly;
 
-        -- BR04, BR05, BR10, BR28: kiểm tra độc giả, thẻ, quá hạn, nợ phạt
-        EXEC dbo.sp_c_kiem_tra_doc_gia @ma_doc_gia, @hom_nay, @loai_doc_gia OUTPUT;
+        -- Kiểm tra độc giả
+        EXEC dbo.sp_c_kiem_tra_doc_gia
+            @ma_doc_gia, @hom_nay, @loai_doc_gia OUTPUT;
 
-        IF EXISTS (SELECT 1 FROM PHIEU_MUON WHERE ma_phieu_muon = @ma_phieu_muon)
-            THROW 50001, 'BR01: Ma phieu muon da ton tai.', 1;
+        IF EXISTS (
+            SELECT 1 FROM PHIEU_MUON
+            WHERE ma_phieu_muon = @ma_phieu_muon
+        )
+            THROW 50001, N'BR01: Mã phiếu mượn đã tồn tại.', 1;
 
-        -- BR06, BR07, BR33: đọc tham số hạn mức & số ngày mượn theo loại độc giả
-        DECLARE @ts_cuon DECIMAL(12,2) = dbo.fn_c_tham_so_so('SO_CUON_TOI_DA', @loai_doc_gia);
-        DECLARE @ts_ngay DECIMAL(12,2) = dbo.fn_c_tham_so_so('SO_NGAY_MUON', @loai_doc_gia);
+        -- Lấy tham số mượn sách
+        DECLARE @so_cuon DECIMAL(12,2) =
+            dbo.fn_c_tham_so_so('SO_CUON_TOI_DA', @loai_doc_gia);
 
-        IF @ts_cuon IS NULL OR @ts_cuon <= 0 OR @ts_cuon <> FLOOR(@ts_cuon)
-            THROW 50028, 'BR28: Tham so SO_CUON_TOI_DA khong hop le.', 1;
-        IF @ts_ngay IS NULL OR @ts_ngay <= 0 OR @ts_ngay <> FLOOR(@ts_ngay)
-            THROW 50028, 'BR28: Tham so SO_NGAY_MUON khong hop le.', 1;
+        DECLARE @so_ngay DECIMAL(12,2) =
+            dbo.fn_c_tham_so_so('SO_NGAY_MUON', @loai_doc_gia);
 
-        SET @so_cuon_toi_da = CAST(@ts_cuon AS INT);
-        SET @so_ngay_muon = CAST(@ts_ngay AS INT);
-        SET @han_tra = DATEADD(DAY, @so_ngay_muon, @hom_nay);
+        IF @so_cuon IS NULL OR @so_cuon <= 0
+           OR @so_cuon <> FLOOR(@so_cuon)
+           OR @so_ngay IS NULL OR @so_ngay <= 0
+           OR @so_ngay <> FLOOR(@so_ngay)
+            THROW 50028, N'BR28: Tham số mượn sách không hợp lệ.', 1;
 
-        INSERT INTO PHIEU_MUON (ma_phieu_muon, ngay_muon, ghi_chu, ma_doc_gia, ma_nv_xu_ly)
-        VALUES (@ma_phieu_muon, @hom_nay, @ghi_chu, @ma_doc_gia, @ma_nv_xu_ly);
+        SET @han_tra = DATEADD(DAY, CAST(@so_ngay AS INT), @hom_nay);
 
-        -- Vòng lặp duyệt từng cặp 'ma_tai_lieu:so_thu_tu_ban_sao' trong @danh_sach_ban_sao
-        DECLARE @chuoi VARCHAR(MAX) = LTRIM(RTRIM(@danh_sach_ban_sao)) + ',';
-        DECLARE @pos INT;
-        DECLARE @item VARCHAR(50);
-        DECLARE @colon INT;
+        -- Tạo phiếu mượn
+        INSERT INTO PHIEU_MUON (
+            ma_phieu_muon, ngay_muon, ghi_chu,
+            ma_doc_gia, ma_nv_xu_ly
+        )
+        VALUES (
+            @ma_phieu_muon, @hom_nay, @ghi_chu,
+            @ma_doc_gia, @ma_nv_xu_ly
+        );
+
+        -- Khai báo biến xử lý danh sách bản sao
+        DECLARE @chuoi VARCHAR(MAX) = @danh_sach_ban_sao + ',';
+        DECLARE @item VARCHAR(MAX);
+        DECLARE @pos INT, @colon INT;
         DECLARE @ma_tl VARCHAR(10);
         DECLARE @stt_bs SMALLINT;
-        DECLARE @stt_dong SMALLINT = 0;
+        DECLARE @stt SMALLINT = 0;
+
+        DECLARE @loai_tl VARCHAR(20);
+        DECLARE @tt_phuc_vu VARCHAR(20);
+        DECLARE @tinh_trang VARCHAR(20);
+        DECLARE @loai_kv VARCHAR(20);
 
         WHILE LEN(@chuoi) > 0
         BEGIN
+            -- Tách từng bản sao
             SET @pos = CHARINDEX(',', @chuoi);
-            IF @pos = 0 BREAK;
-
             SET @item = LTRIM(RTRIM(LEFT(@chuoi, @pos - 1)));
             SET @chuoi = SUBSTRING(@chuoi, @pos + 1, LEN(@chuoi));
 
             IF @item = '' CONTINUE;
 
+            -- Tách mã tài liệu và số thứ tự bản sao
             SET @colon = CHARINDEX(':', @item);
-            IF @colon <= 1 OR @colon >= LEN(@item)
-                THROW 50001, 'BR01: Dinh dang ban sao khong hop le (yeu cau ma_tai_lieu:stt).', 1;
+
+            IF @colon <= 1 OR @colon >= LEN(@item) -- thiếu số thứ tự bản sao 
+               OR LEN(@item) > 50
+                THROW 50001, N'BR01: Định dạng bản sao không hợp lệ.', 1;
+
+            IF LEN(LTRIM(RTRIM(LEFT(@item, @colon - 1)))) > 10
+                THROW 50001, N'BR01: Mã tài liệu không hợp lệ.', 1;
 
             SET @ma_tl = LTRIM(RTRIM(LEFT(@item, @colon - 1)));
-            SET @stt_bs = TRY_CAST(LTRIM(RTRIM(SUBSTRING(@item, @colon + 1, LEN(@item)))) AS SMALLINT);
+            SET @stt_bs = TRY_CAST(
+                LTRIM(RTRIM(SUBSTRING(@item, @colon + 1, LEN(@item))))
+                AS SMALLINT
+            );
 
             IF @ma_tl = '' OR @stt_bs IS NULL OR @stt_bs < 1
-                THROW 50001, 'BR01: Ma tai lieu hoac so thu tu ban sao khong hop le.', 1;
+                THROW 50001, N'BR01: Mã tài liệu hoặc STT không hợp lệ.', 1;
 
-            -- BR06: kiểm tra hạn mức số cuốn được mượn đồng thời
-            SET @dang_muon = dbo.fn_so_sach_dang_muon(@ma_doc_gia);
-            IF @dang_muon + 1 > @so_cuon_toi_da
-                THROW 50006, 'BR06: Doc gia vuot qua so cuon muon dong thoi toi da.', 1;
+            -- Kiểm tra hạn mức mượn
+            IF dbo.fn_so_sach_dang_muon(@ma_doc_gia) + 1 > @so_cuon
+                THROW 50006, N'BR06: Độc giả vượt quá số cuốn được mượn.', 1;
 
-            -- BR08, BR24: kiểm tra tài liệu và bản sao hợp lệ cho mượn về
-            DECLARE @loai_tl VARCHAR(20) = NULL;
-            DECLARE @tt_phuc_vu VARCHAR(20) = NULL;
-            DECLARE @tinh_trang_bs VARCHAR(20) = NULL;
-            DECLARE @loai_kv VARCHAR(20) = NULL;
+            -- Lấy thông tin bản sao
+            SET @tinh_trang = NULL;
 
             SELECT
-                @loai_tl     = tl.loai_tai_lieu,
-                @tt_phuc_vu  = tl.trang_thai_phuc_vu,
-                @tinh_trang_bs = bs.tinh_trang,
-                @loai_kv     = kv.loai_khu_vuc
+                @loai_tl = tl.loai_tai_lieu,
+                @tt_phuc_vu = tl.trang_thai_phuc_vu,
+                @tinh_trang = bs.tinh_trang,
+                @loai_kv = kv.loai_khu_vuc
             FROM BAN_SAO bs WITH (UPDLOCK, ROWLOCK)
             JOIN TAI_LIEU tl ON tl.ma_tai_lieu = bs.ma_tai_lieu
             JOIN KHU_VUC kv ON kv.ma_khu_vuc = bs.ma_khu_vuc
             WHERE bs.ma_tai_lieu = @ma_tl
               AND bs.so_thu_tu_ban_sao = @stt_bs;
 
-            IF @tinh_trang_bs IS NULL
-                THROW 50001, 'BR01: Ban sao khong ton tai.', 1;
+            IF @tinh_trang IS NULL
+                THROW 50001, N'BR01: Bản sao không tồn tại.', 1;
 
-            IF @loai_tl = 'e-book' OR @tt_phuc_vu <> 'đang phục vụ' OR @loai_kv <> 'mượn về'
-                THROW 50008, 'BR08: Tai lieu ngung phuc vu hoac ban sao khong nam o khu muon ve.', 1;
+            -- Kiểm tra điều kiện cho mượn về
+            IF @loai_tl = 'e-book'
+               OR @tt_phuc_vu <> 'đang phục vụ'
+               OR @loai_kv <> 'mượn về'
+                THROW 50008, N'BR08: Bản sao không được phép mượn về.', 1;
 
-            -- BR09: bản sao phải 'sẵn sàng' hoặc 'đang giữ chỗ' cho chính độc giả này
-            IF @tinh_trang_bs <> 'sẵn sàng'
+            -- Kiểm tra tình trạng và quyền giữ chỗ
+            IF @tinh_trang <> 'sẵn sàng'
                AND NOT (
-                   @tinh_trang_bs = 'đang giữ chỗ'
+                   @tinh_trang = 'đang giữ chỗ'
                    AND EXISTS (
-                       SELECT 1
-                       FROM DAT_TRUOC dt
-                       WHERE dt.ma_doc_gia = @ma_doc_gia
-                         AND dt.ma_tai_lieu_giu_cho = @ma_tl
-                         AND dt.so_thu_tu_giu_cho = @stt_bs
-                         AND dt.trang_thai = 'sẵn sàng nhận'
+                       SELECT 1 FROM DAT_TRUOC
+                       WHERE ma_doc_gia = @ma_doc_gia
+                         AND ma_tai_lieu_giu_cho = @ma_tl
+                         AND so_thu_tu_giu_cho = @stt_bs
+                         AND trang_thai = 'sẵn sàng nhận'
                    )
                )
-                THROW 50009, 'BR09: Ban sao khong san sang hoac dang giu cho doc gia khac.', 1;
+                THROW 50009, N'BR09: Bản sao không khả dụng cho độc giả.', 1;
 
-            -- BR09: độc giả không mượn cùng lúc 2 bản sao của cùng 1 tài liệu
+            -- Không mượn đồng thời hai bản sao cùng tài liệu
             IF EXISTS (
                 SELECT 1
                 FROM CHI_TIET_PHIEU_MUON ct
-                JOIN PHIEU_MUON pm ON pm.ma_phieu_muon = ct.ma_phieu_muon
+                JOIN PHIEU_MUON pm
+                    ON pm.ma_phieu_muon = ct.ma_phieu_muon
                 WHERE pm.ma_doc_gia = @ma_doc_gia
                   AND ct.ma_tai_lieu = @ma_tl
                   AND ct.ngay_tra_thuc_te IS NULL
             )
-                THROW 50009, 'BR09: Doc gia dang muon mot ban sao khac cua tai lieu nay.', 1;
+                THROW 50009, N'BR09: Độc giả đang mượn tài liệu này.', 1;
 
-            SET @stt_dong += 1;
+            SET @stt = @stt + 1;
 
+            -- Thêm chi tiết phiếu mượn
             INSERT INTO CHI_TIET_PHIEU_MUON (
                 ma_phieu_muon, stt, han_tra, ngay_tra_thuc_te,
-                so_lan_gia_han, tinh_trang_khi_tra, ma_tai_lieu, so_thu_tu_ban_sao, ma_nv_nhan_tra
+                so_lan_gia_han, tinh_trang_khi_tra,
+                ma_tai_lieu, so_thu_tu_ban_sao, ma_nv_nhan_tra
             )
             VALUES (
-                @ma_phieu_muon, @stt_dong, @han_tra, NULL,
+                @ma_phieu_muon, @stt, @han_tra, NULL,
                 0, NULL, @ma_tl, @stt_bs, NULL
             );
         END;
 
-        IF @stt_dong = 0
-            THROW 50001, 'BR01: Khong co ban sao hop le nao duoc them vao phieu muon.', 1;
+        IF @stt = 0
+            THROW 50001, N'BR01: Không có bản sao hợp lệ.', 1;
 
         IF @own_tran = 1
             COMMIT TRANSACTION;
     END TRY
     BEGIN CATCH
-        IF @own_tran = 1 AND @@TRANCOUNT > 0
+        IF @own_tran = 1 AND XACT_STATE() <> 0
             ROLLBACK TRANSACTION;
-        -- Giao dịch ngoài: chỉ quay về savepoint khi còn commit được (XACT_STATE() = 1).
-        -- Nếu XACT_STATE() = -1 thì để bên gọi ROLLBACK, tránh lỗi 3931 che mất lỗi BR gốc.
-        ELSE IF @own_tran = 0 AND XACT_STATE() = 1
-            ROLLBACK TRANSACTION sp_lap_pm_save;
+
         THROW;
     END CATCH;
 END;
@@ -275,7 +290,6 @@ GO
 
 -- ---------------------------------------------------------------------
 -- 4. sp_ghi_nhan_tra (FR11, M05)
---    BR: BR12, BR15, BR21, BR30, BR34.
 --    Cập nhật ngày trả -> trigger đưa BAN_SAO về 'sẵn sàng' -> nếu trễ hạn
 --    gọi sp_lap_phieu_phat ('quá hạn') -> gọi sp_phan_bo_ban_sao của D.
 -- ---------------------------------------------------------------------
@@ -379,12 +393,8 @@ GO
 
 -- ---------------------------------------------------------------------
 -- 5. sp_gia_han (FR12, M04/M05)
---    BR: BR05, BR10, BR11, BR21, BR33, BR34.
 --    - Chỉ chặn đặt trước khi tài liệu còn yêu cầu đặt trước 'đang chờ'.
---    - Nếu có nhân viên thao tác (@ma_nv_xu_ly IS NOT NULL): kiểm tra BR21
---      và BR34 (nhân viên không gia hạn dòng mượn của chính mình).
---    - Nếu độc giả tự gia hạn qua M04 (@ma_nv_xu_ly IS NULL): vẫn kiểm tra
---      BR05, BR10, BR11 đầy đủ.
+--    - Nếu có nhân viên thao tác: kiểm tra nhân viên không gia hạn dòng mượn của chính mình.
 -- ---------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE dbo.sp_gia_han
     @ma_phieu_muon  VARCHAR(10),
@@ -490,10 +500,9 @@ GO
 
 -- ---------------------------------------------------------------------
 -- 6. sp_bao_mat_hu_hong (FR13, M05)
---    BR: BR16, BR21, BR27, BR30, BR33, BR34.
 --    - Ghi nhận 'hư hỏng' hoặc 'mất', cập nhật trạng thái bản sao qua trigger.
---    - Nếu 'mất': lập phiếu phạt loại 'mất' (không kèm phạt quá hạn, BR27).
---    - Nếu 'hư hỏng': nếu trả trễ thì lập phiếu phạt 'quá hạn' trước rồi lập 'hư hỏng' (BR16/BR33).
+--    - Nếu 'mất': lập phiếu phạt loại 'mất' (không kèm phạt quá hạn).
+--    - Nếu 'hư hỏng': nếu trả trễ thì lập phiếu phạt 'quá hạn' trước rồi lập 'hư hỏng'.
 -- ---------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE dbo.sp_bao_mat_hu_hong
     @ma_phieu_muon          VARCHAR(10),
@@ -620,14 +629,13 @@ END;
 GO
 
 -- ---------------------------------------------------------------------
--- 7. sp_tim_lai_ban_sao (phát sinh theo đặc tả main 12)
---    BR: BR12, BR15, BR21, BR27, BR30, BR34, BR35.
+-- 7. sp_tim_lai_ban_sao 
 --    Khi sách đã báo mất được mang trả lại:
 --      1) Hủy phiếu phạt 'mất' nếu đang 'chưa thu' qua sp_huy_phieu_phat.
 --      2) Cập nhật chi tiết phiếu mượn sang ngay_mang_tra, 'bình thường'
 --         (trigger đưa bản sao từ 'mất' -> 'sẵn sàng').
 --      3) Nếu trả trễ so với han_tra -> lập phiếu phạt 'quá hạn' qua sp_lap_phieu_phat.
---      4) Phân bổ bản sao cho hàng đợi đặt trước qua sp_phan_bo_ban_sao (BR12).
+--      4) Phân bổ bản sao cho hàng đợi đặt trước qua sp_phan_bo_ban_sao.
 -- ---------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE dbo.sp_tim_lai_ban_sao
     @ma_phieu_muon          VARCHAR(10),

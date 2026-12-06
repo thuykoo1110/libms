@@ -7,12 +7,6 @@ GO
 --             @pham_vi ('sinh viên','giảng viên','nhân viên khác',
 --                       'ca sáng','ca chiều','ca tối','tất cả')
 --   Đầu ra  : gia_tri (VARCHAR); ('SO_NGAY_MUON','sinh viên') -> '14'
---   Quy tắc : tìm đúng phạm vi trước; không có thì dùng phạm vi 'tất cả'.
---             Không có cả hai thì trả NULL (thủ tục gọi hàm phải kiểm tra
---             NULL rồi THROW BR33, không tính tiếp với giá trị rỗng).
---   BR liên quan: BR33 (áp dụng cấu hình hiện hành tại thời điểm giao dịch;
---             nơi gọi hàm phải LƯU kết quả vào han_tra, so_tien...),
---             BR06, BR07, BR10, BR11, BR14, BR15, BR16, BR20, BR28.
 -- ---------------------------------------------------------------------
 CREATE OR ALTER FUNCTION dbo.fn_lay_tham_so
 (
@@ -39,10 +33,6 @@ GO
 
 -- ---------------------------------------------------------------------
 -- fn_lay_tham_so_so: bản trả số của fn_lay_tham_so.
---   Dùng cho tham số kiểu số (hạn mức, số ngày, mức phạt, ngưỡng nợ...).
---   Trả NULL nếu không có tham số HOẶC giá trị không phải số
---   (ví dụ GIO_BAT_DAU = '07:00' không đổi được sang số).
---   BR liên quan: như fn_lay_tham_so.
 -- ---------------------------------------------------------------------
 CREATE OR ALTER FUNCTION dbo.fn_lay_tham_so_so
 (
@@ -57,11 +47,7 @@ END
 GO
 
 -- ---------------------------------------------------------------------
--- fn_tuoi: tuổi của người dùng tính từ ngay_sinh đến hôm nay (BR25).
---   Thuộc tính dẫn xuất /tuoi, không lưu cột.
---   DATEDIFF(YEAR) trong SQL Server chỉ đếm số lần qua mốc 1/1, KHÔNG xét
---   sinh nhật, nên phải trừ 1 nếu năm nay chưa tới sinh nhật.
---   Trả NULL nếu không có ngay_sinh hoặc người dùng không tồn tại.
+-- fn_tuoi: tuổi của người dùng tính từ ngay_sinh đến hôm nay 
 -- ---------------------------------------------------------------------
 CREATE OR ALTER FUNCTION dbo.fn_tuoi (@ma_nguoi_dung VARCHAR(10))
 RETURNS INT
@@ -259,17 +245,37 @@ BEGIN
   RETURN DATEADD(MONTH, CAST(@so_thang AS INT), @moc);
 END
 GO
--- ---------------------------------------------------------------------
--- Chạy thử (kết quả mong đợi với seed/A_nguoi_dung.sql)
--- ---------------------------------------------------------------------
--- SELECT dbo.fn_lay_tham_so('SO_NGAY_MUON', 'sinh viên');      -- '14'
--- SELECT dbo.fn_lay_tham_so('SO_NGAY_MUON', 'giảng viên');     -- '30'
--- SELECT dbo.fn_lay_tham_so('MUC_PHAT_QUA_HAN', 'sinh viên');  -- '2000' (lùi về 'tất cả')
--- SELECT dbo.fn_lay_tham_so_so('NGUONG_NO_PHAT', 'tất cả') + 1;-- 50001.00
--- SELECT dbo.fn_lay_tham_so('GIO_BAT_DAU', 'ca chiều');        -- '12:30'
--- SELECT dbo.fn_lay_tham_so('KHONG_CO', 'tất cả');             -- NULL
--- SELECT dbo.fn_tuoi('ND011');                                 -- 22 (sinh 2004-08-09)
--- SELECT dbo.fn_tham_nien('ND001');                            -- 8 (vào làm 2018-08-15)
--- SELECT dbo.fn_tham_nien('ND011');                            -- NULL (không phải nhân viên)
--- SELECT dbo.fn_kiem_tra_tham_so('TY_LE_PHAT_MAT','tất cả','90'); -- câu lỗi BR16/BR28
--- SELECT dbo.fn_kiem_tra_tham_so('SO_NGAY_MUON','sinh viên','14');-- NULL (hợp lệ)
+
+CREATE OR ALTER FUNCTION dbo.fn_kiem_tra_quan_tri (@ma_nv VARCHAR(10))
+RETURNS NVARCHAR(200)
+AS
+BEGIN
+  DECLARE @chuc_vu    NVARCHAR(30);
+  DECLARE @trang_thai NVARCHAR(30);
+  DECLARE @tai_khoan  NVARCHAR(30);
+
+  SET @ma_nv = TRIM(@ma_nv);
+
+  IF @ma_nv IS NULL OR LEN(@ma_nv) = 0
+    RETURN N'Phải cho biết nhân viên thực hiện cấu hình.';
+
+  SELECT @chuc_vu = nv.chuc_vu, @trang_thai = nv.trang_thai_lam_viec, @tai_khoan = nd.trang_thai_tai_khoan
+  FROM dbo.NHAN_VIEN nv
+  JOIN dbo.NGUOI_DUNG nd ON nd.ma_nguoi_dung = nv.ma_nguoi_dung
+  WHERE nv.ma_nguoi_dung = @ma_nv;
+
+  IF @chuc_vu IS NULL
+    RETURN N'Không tìm thấy nhân viên thực hiện.';
+
+  IF @trang_thai <> N'đang làm'
+    RETURN N'Nhân viên đã nghỉ việc, không được cấu hình hệ thống.';
+
+  IF @tai_khoan <> N'hoạt động'
+    RETURN N'Tài khoản của nhân viên đã bị khóa, không được cấu hình hệ thống.';
+
+  IF @chuc_vu <> N'quản trị viên'
+    RETURN N'Chỉ quản trị viên mới được cấu hình tham số hệ thống (FR37).';
+
+  RETURN NULL;
+END
+GO

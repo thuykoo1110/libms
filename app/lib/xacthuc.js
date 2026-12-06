@@ -25,9 +25,9 @@ function khopMatKhau(matKhauNhap, daBam) {
 //   doc_gia  : có bản ghi DOC_GIA (nhân viên cũng có thể là độc giả, BR04/BR34)
 function tinhVaiTro(dong) {
   const vaiTro = [];
-  if (dong.chuc_vu && dong.trang_thai_lam_viec === 'đang làm') {
+  if (dong.chuc_vu && ['đang làm', 'dang_lam'].includes(dong.trang_thai_lam_viec)) {
     vaiTro.push('can_bo');
-    if (dong.chuc_vu === 'quan_tri_vien') vaiTro.push('quan_tri');
+    if (['quản trị viên', 'quan_tri_vien'].includes(dong.chuc_vu)) vaiTro.push('quan_tri');
   }
   if (Number(dong.la_doc_gia) === 1) vaiTro.push('doc_gia');
   return vaiTro;

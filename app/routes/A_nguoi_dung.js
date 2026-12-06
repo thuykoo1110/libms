@@ -47,7 +47,7 @@ router.post('/dang-nhap', async (req, res) => {
     const [dong] = await truyVan(SQL_DANG_NHAP, [tenDangNhap]);
     // Cùng một thông báo cho "không có tài khoản" và "sai mật khẩu" để không lộ tài khoản nào tồn tại.
     if (!dong || !khopMatKhau(matKhau, dong.mat_khau_ma_hoa)) return loi('Sai tên đăng nhập hoặc mật khẩu.');
-    if (dong.trang_thai_tai_khoan === 'khoa') return loi('Tài khoản đang bị khóa. Liên hệ thư viện (BR05, BR21).');
+    if (!['hoạt động', 'hoat_dong'].includes(dong.trang_thai_tai_khoan)) return loi('Tài khoản đang bị khóa. Liên hệ thư viện (BR05, BR21).');
 
     const vaiTro = tinhVaiTro(dong);
     if (vaiTro.length === 0) return loi('Tài khoản không còn quyền sử dụng hệ thống.');

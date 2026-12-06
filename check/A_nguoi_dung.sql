@@ -88,7 +88,7 @@ ALTER TABLE THAM_SO_HE_THONG
 
 ALTER TABLE THAM_SO_HE_THONG
     ADD CONSTRAINT chk_tham_so_ty_le_phat_mat
-    CHECK (   -- BR16, BR28
+    CHECK (  
         ma_tham_so <> 'TY_LE_PHAT_MAT'
         OR ISNULL(TRY_CAST(gia_tri AS DECIMAL(12, 2)), 0) >= 100
     );

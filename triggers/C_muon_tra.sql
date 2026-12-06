@@ -1,18 +1,8 @@
--- =====================================================================
--- LibMS | triggers/C_muon_tra.sql
--- Mảng C: Mượn, trả, gia hạn
--- Người phụ trách: Dương Phúc Tất Nhiên
--- Nội dung: Trigger kiểm tra bất biến liên bảng và đồng bộ BAN_SAO, DAT_TRUOC (SQL Server).
--- =====================================================================
-
 USE libms;
 GO
 
 -- ---------------------------------------------------------------------
--- 1. Trigger trên PHIEU_MUON (BR30, BR34)
---    - BR34: nhân viên xử lý không được là chính độc giả của phiếu.
---    - BR30: khi sửa ngay_muon, không được lớn hơn han_tra hoặc ngay_tra_thuc_te
---            của các dòng chi tiết thuộc phiếu đó.
+-- 1. Trigger trên PHIEU_MUON 
 -- ---------------------------------------------------------------------
 CREATE OR ALTER TRIGGER dbo.trg_c_phieu_muon_iu
 ON PHIEU_MUON
@@ -22,7 +12,7 @@ BEGIN
     SET NOCOUNT ON;
     IF NOT EXISTS (SELECT 1 FROM inserted) RETURN;
 
-    -- BR34: nhân viên lập phiếu không được là chính độc giả
+    -- nhân viên lập phiếu không được là chính độc giả
     IF EXISTS (
         SELECT 1
         FROM inserted
@@ -33,7 +23,7 @@ BEGIN
         THROW 50034, 'BR34: Nhan vien khong duoc lap phieu muon cho chinh minh.', 1;
     END;
 
-    -- BR30: ngay_muon <= han_tra và ngay_muon <= ngay_tra_thuc_te
+    -- ngay_muon <= han_tra và ngay_muon <= ngay_tra_thuc_te
     IF EXISTS (
         SELECT 1
         FROM inserted i
@@ -49,22 +39,7 @@ END;
 GO
 
 -- ---------------------------------------------------------------------
--- 2. Trigger 2 (trên CHI_TIET_PHIEU_MUON, ảnh hưởng BAN_SAO và DAT_TRUOC)
---    BR liên quan: BR09, BR30, BR34.
---    Chức năng:
---      a) Kiểm tra BR30 (han_tra, ngay_tra_thuc_te >= ngay_muon).
---      b) Kiểm tra BR34 (ma_nv_nhan_tra <> ma_doc_gia).
---      c) Kiểm tra BR09:
---         - Mỗi bản sao có tối đa 1 dòng chưa trả.
---         - Độc giả không mượn cùng lúc >= 2 bản sao của cùng 1 tài liệu.
---      d) Đồng bộ BAN_SAO & DAT_TRUOC:
---         - Khi chèn dòng mượn mới (ngay_tra_thuc_te IS NULL):
---           kiểm tra bản sao đang 'sẵn sàng' hoặc 'đang giữ chỗ' cho đúng độc giả;
---           chuyển BAN_SAO.tinh_trang = 'đang mượn' và DAT_TRUOC ('sẵn sàng nhận') -> 'đã nhận'.
---         - Khi trả / báo mất / hư hỏng (chuyển từ NULL sang NOT NULL):
---           cập nhật BAN_SAO.tinh_trang thành 'sẵn sàng' / 'hư hỏng' / 'mất'.
---         - Khi tìm lại bản sao báo mất (tinh_trang_khi_tra từ 'mất' -> 'bình thường'):
---           cập nhật BAN_SAO.tinh_trang = 'sẵn sàng'.
+-- Trigger 2 (trên CHI_TIET_PHIEU_MUON, ảnh hưởng BAN_SAO và DAT_TRUOC)
 -- ---------------------------------------------------------------------
 USE libms;
 GO
