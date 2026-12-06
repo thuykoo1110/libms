@@ -195,8 +195,9 @@ BEGIN
         SET bs.tinh_trang = 'đang mượn'
         FROM BAN_SAO bs
         JOIN inserted i
-            ON bs.ma_tai_lieu = i.ma_tai_lieu
-           AND bs.so_thu_tu_ban_sao = i.so_thu_tu_ban_sao;
+        ON bs.ma_tai_lieu = i.ma_tai_lieu
+        AND bs.so_thu_tu_ban_sao = i.so_thu_tu_ban_sao
+        WHERE i.ngay_tra_thuc_te IS NULL;
 
         UPDATE dt
         SET dt.trang_thai = 'đã nhận'
@@ -206,7 +207,7 @@ BEGIN
         JOIN inserted i
             ON i.ma_phieu_muon = pm.ma_phieu_muon
            AND dt.ma_tai_lieu = i.ma_tai_lieu
-        WHERE dt.trang_thai IN ('đang chờ', 'sẵn sàng nhận');
+        WHERE i.ngay_tra_thuc_te IS NULL AND dt.trang_thai IN ('đang chờ', 'sẵn sàng nhận');
     END
     -- Nhánh 2: Cập nhật dòng mượn (UPDATE) -> BR27
     ELSE

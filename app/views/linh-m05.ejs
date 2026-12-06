@@ -1,0 +1,205 @@
+<%- include('partials/dau') %>
+<div class="m05-dau-trang">
+  <div>
+    <h1>M05 – Quầy mượn trả</h1>
+  </div>
+  <a class="m05-nut-phu" href="/quay-muon-tra">Làm mới màn hình</a>
+</div>
+
+<section class="m05-thong-ke" aria-label="Tình hình lưu thông">
+  <article><span>Đang lưu thông</span><strong><%= thongKe[0].dang_luu_thong %></strong><small>Dòng mượn chưa trả</small></article>
+  <article><span>Đang quá hạn</span><strong class="m05-so-do"><%= thongKe[0].qua_han %></strong><small>Chưa ghi nhận trả</small></article>
+  <article><span>Đặt trước đang chờ</span><strong><%= thongKe[0].dat_truoc_cho %></strong><small>Chưa được phân bổ bản sao</small></article>
+  <article><span>Sẵn sàng nhận</span><strong class="m05-so-xanh"><%= thongKe[0].san_sang_nhan %></strong><small>Đã có bản sao giữ chỗ</small></article>
+</section>
+
+<section class="khoi m05-khoi">
+  <div class="m05-tieu-de-khoi"><div><h2>Tra cứu độc giả</h2><p>Tìm theo mã độc giả, số thẻ thư viện hoặc họ tên.</p></div></div>
+  <form method="get" action="/quay-muon-tra" class="m05-tim-kiem">
+    <input name="doc_gia" value="<%= tuKhoa %>" placeholder="Ví dụ: ND001, số thẻ hoặc Nguyễn Văn An" aria-label="Mã độc giả, số thẻ hoặc họ tên" required>
+    <button type="submit">Tra cứu độc giả</button>
+  </form>
+  <% if (tuKhoa && !dsDocGia.length) { %>
+    <p class="m05-khong-co">Không tìm thấy độc giả phù hợp với từ khóa “<%= tuKhoa %>”. Hãy kiểm tra lại mã độc giả, số thẻ hoặc họ tên.</p>
+  <% } %>
+  <% if (dsDocGia.length > 1 && !docGia) { %>
+    <div class="m05-ket-qua-tim"><strong>Tìm thấy <%= dsDocGia.length %> kết quả. Chọn đúng độc giả để mở hồ sơ tại quầy:</strong>
+      <div class="m05-danh-sach-doc-gia">
+        <% dsDocGia.forEach(d => { %>
+          <a href="/quay-muon-tra?doc_gia=<%= encodeURIComponent(tuKhoa) %>&ma_doc_gia=<%= encodeURIComponent(d.ma) %>">
+            <strong><%= d.ho_ten %></strong><span><%= d.ma %> · Thẻ: <%= d.so_the || 'Chưa cấp' %></span>
+          </a>
+        <% }) %>
+      </div>
+    </div>
+  <% } %>
+  <% if (docGia) { %>
+    <div class="m05-ho-so">
+      <div class="m05-ho-so-dau">
+        <div><span class="m05-nhan-nho">HỒ SƠ ĐỘC GIẢ</span><h3><%= docGia.ho_ten %></h3><p><strong><%= docGia.ma %></strong> · <%= docGia.loai_doc_gia || 'Chưa xác định nhóm độc giả' %></p></div>
+        <span class="m05-trang-thai <%= docGia.trang_thai_tai_khoan === 'hoạt động' && docGia.trang_thai_the === 'hoạt động' ? 'tot' : 'canh-bao' %>"><%= docGia.trang_thai_tai_khoan %> / Thẻ <%= docGia.trang_thai_the || 'chưa có' %></span>
+      </div>
+      <div class="m05-chi-tiet-doc-gia">
+        <div><span>Số thẻ thư viện</span><strong><%= docGia.so_the || 'Chưa cấp thẻ' %></strong></div>
+        <div><span>Ngày hết hạn thẻ</span><strong><%= docGia.ngay_het_han || '—' %></strong></div>
+        <div><span>Đang mượn</span><strong><%= docGia.dang_muon == null ? '—' : docGia.dang_muon %><% if(docGia.han_muc_muon != null){ %> / <%= Number(docGia.han_muc_muon) %><% } %></strong></div>
+        <div><span>Còn được mượn</span><strong><%= docGia.han_muc_muon == null ? 'Chưa xác định' : Math.max(0, Number(docGia.han_muc_muon) - Number(docGia.dang_muon || 0)) %> cuốn</strong></div>
+        <div><span>Nợ phạt chưa thu</span><strong class="<%= Number(docGia.no_phat) > 0 ? 'm05-so-do' : 'm05-so-xanh' %>"><%= Number(docGia.no_phat || 0).toLocaleString('vi-VN') %> đ</strong></div>
+        <div><span>Ngưỡng nợ phạt</span><strong><%= docGia.nguong_no_phat == null ? 'Chưa cấu hình' : Number(docGia.nguong_no_phat).toLocaleString('vi-VN') + ' đ' %></strong></div>
+      </div>
+      <% if (docGia.so_dong_qua_han > 0) { %><p class="m05-canh-bao">Độc giả đang có <strong><%= docGia.so_dong_qua_han %></strong> dòng mượn quá hạn. Thủ tục SQL sẽ kiểm tra điều kiện này khi xác nhận mượn/gia hạn.</p><% } %>
+      <% if (docGia.trang_thai_tai_khoan !== 'hoạt động' || docGia.trang_thai_the !== 'hoạt động') { %><p class="m05-canh-bao">Tài khoản hoặc thẻ không ở trạng thái hoạt động. Hệ thống có thể từ chối cho mượn theo BR05.</p><% } %>
+    </div>
+  <% } %>
+</section>
+
+<% if (docGia) { %>
+<section class="m05-hai-cot">
+  <section class="khoi m05-khoi">
+    <h2>Xác nhận cho mượn</h2>
+    <p>Quét hoặc nhập mã nhiều bản sao. Mỗi mã có dạng <code>ma_tai_lieu:so_thu_tu</code>; có thể phân cách bằng dấu phẩy hoặc xuống dòng.</p>
+    <form method="post" action="/quay-muon-tra/muon" class="m05-form">
+      <input type="hidden" name="doc_gia" value="<%= docGia.ma %>">
+      <input type="hidden" name="doc_gia_muon" value="<%= docGia.ma %>">
+      <label for="danh_sach_ban_sao">Mã vạch bản sao</label>
+      <textarea id="danh_sach_ban_sao" name="danh_sach_ban_sao" rows="3" placeholder="TL001:1&#10;TL002:1" required></textarea>
+      <label for="ghi_chu">Ghi chú phiếu mượn (không bắt buộc)</label>
+      <input id="ghi_chu" name="ghi_chu" maxlength="255" placeholder="Ghi chú nếu có">
+      <button type="submit" onclick="return confirm('Xác nhận lập phiếu mượn cho độc giả này?');">Xác nhận cho mượn</button>
+    </form>
+    <div class="m05-goi-y">
+      <strong>Một số bản sao đang sẵn sàng cho mượn về</strong>
+      <% if (sanSang.length) { %>
+        <div class="m05-ma-vach-list"><% sanSang.forEach(b => { %><button type="button" class="m05-ma-vach" data-ma-vach="<%= b.ma_vach %>" title="Thêm mã này vào danh sách mượn"><code><%= b.ma_vach %></code><span><%= b.tieu_de %></span></button><% }) %></div>
+      <% } else { %><small>Hiện không có bản sao sẵn sàng trong khu vực “mượn về”.</small><% } %>
+      <small>Chọn mã gợi ý để thêm vào danh sách, hoặc quét mã trực tiếp. Bản sao đang giữ chỗ chỉ được cho mượn đúng độc giả được phân bổ.</small>
+    </div>
+  </section>
+
+  <section class="khoi m05-khoi">
+    <h2>Thông tin lưu thông của độc giả</h2>
+    <p>Các dòng đang mượn và các dòng đã báo mất cần theo dõi tìm lại.</p>
+    <% if (dongMuon.length) { %>
+      <div class="m05-danh-sach-the">
+      <% dongMuon.forEach(d => { const mat = d.tinh_trang_khi_tra === 'mất'; %>
+        <article class="m05-dong-muon">
+          <div class="m05-dong-dau"><strong><%= d.tieu_de %></strong><span class="m05-trang-thai <%= mat ? 'canh-bao' : (d.so_ngay_qua_han > 0 ? 'qua-han' : 'tot') %>"><%= mat ? 'Đã báo mất' : (d.so_ngay_qua_han > 0 ? 'Quá hạn' : 'Đang mượn') %></span></div>
+          <div class="m05-thong-tin-dong">
+            <span>Phiếu/dòng: <strong><%= d.ma_phieu_muon %> / <%= d.stt %></strong></span>
+            <span>Mã bản sao: <code><%= d.ma_vach %></code></span>
+            <span>Ngày mượn: <strong><%= d.ngay_muon %></strong></span>
+            <span>Hạn trả: <strong><%= d.han_tra %></strong></span>
+            <span>Số lần gia hạn: <strong><%= d.so_lan_gia_han %></strong></span>
+            <% if (d.so_ngay_qua_han > 0) { %><span class="m05-so-do">Quá hạn <strong><%= d.so_ngay_qua_han %></strong> ngày</span><% } %>
+          </div>
+          <div class="m05-thao-tac-dong">
+            <% if (!mat && !d.ngay_tra_thuc_te) { %>
+              <form method="post" action="/quay-muon-tra/tra" onsubmit="return confirm('Xác nhận đã nhận lại bản sao này?');">
+                <input type="hidden" name="doc_gia" value="<%= docGia.ma %>"><input type="hidden" name="ma_phieu_muon" value="<%= d.ma_phieu_muon %>"><input type="hidden" name="stt" value="<%= d.stt %>">
+                <button type="submit">Ghi nhận trả</button>
+              </form>
+              <form method="post" action="/quay-muon-tra/gia-han" onsubmit="return confirm('Gửi yêu cầu gia hạn dòng mượn này?');">
+                <input type="hidden" name="doc_gia" value="<%= docGia.ma %>"><input type="hidden" name="ma_phieu_muon" value="<%= d.ma_phieu_muon %>"><input type="hidden" name="stt" value="<%= d.stt %>">
+                <button type="submit" class="m05-nut-phu">Gia hạn</button>
+              </form>
+              <form method="post" action="/quay-muon-tra/bao-mat-hu-hong" class="m05-form-bao-loi" onsubmit="return confirm('Xác nhận ghi nhận tình trạng bản sao?');">
+                <input type="hidden" name="doc_gia" value="<%= docGia.ma %>"><input type="hidden" name="ma_phieu_muon" value="<%= d.ma_phieu_muon %>"><input type="hidden" name="stt" value="<%= d.stt %>">
+                <select name="tinh_trang" aria-label="Tình trạng bản sao" onchange="const x=this.form.querySelector('[name=muc_hu_hong]');x.required=this.value==='hư hỏng';x.disabled=this.value!=='hư hỏng';">
+                  <option value="mất">Mất</option><option value="hư hỏng">Hư hỏng</option>
+                </select>
+                <input name="muc_hu_hong" type="number" min="0" step="1000" placeholder="Mức phạt hư hỏng" disabled>
+                <button type="submit" class="m05-nut-canh-bao">Báo mất / hư hỏng</button>
+              </form>
+            <% } else if (mat) { %>
+              <form method="post" action="/quay-muon-tra/tim-lai" onsubmit="return confirm('Xác nhận độc giả đã mang trả lại bản sao từng báo mất?');">
+                <input type="hidden" name="doc_gia" value="<%= docGia.ma %>"><input type="hidden" name="ma_phieu_muon" value="<%= d.ma_phieu_muon %>"><input type="hidden" name="stt" value="<%= d.stt %>">
+                <button type="submit">Ghi nhận tìm lại bản sao</button>
+              </form>
+            <% } else { %><small>Dòng mượn đã kết thúc.</small><% } %>
+          </div>
+        </article>
+      <% }) %>
+      </div>
+    <% } else { %><p class="m05-khong-co">Độc giả hiện không có dòng mượn đang mở hoặc dòng đã báo mất.</p><% } %>
+  </section>
+</section>
+<% } else if (tuKhoa && dsDocGia.length === 1) { %>
+  <p class="m05-khong-co">Không thể mở hồ sơ độc giả đã chọn. Hãy tra cứu lại.</p>
+<% } else { %>
+  <section class="khoi m05-khoi m05-huong-dan"><h2>Bắt đầu giao dịch tại quầy</h2><p>Tra cứu độc giả trước. Sau khi chọn đúng hồ sơ, màn hình sẽ hiển thị hạn mức, nợ phạt, các dòng mượn và biểu mẫu cho mượn/trả/gia hạn/báo mất hoặc hư hỏng.</p></section>
+<% } %>
+
+<section class="khoi m05-khoi">
+  <div class="m05-tieu-de-khoi"><div><h2>Hàng đợi đặt trước</h2><p>Ưu tiên các yêu cầu đã sẵn sàng nhận. Cán bộ có thể giao sách trực tiếp từ đây.</p></div></div>
+  <div class="m05-bang-cuon"><table>
+    <thead><tr><th>Mã đặt trước</th><th>Độc giả</th><th>Tài liệu</th><th>Ngày đặt</th><th>Hạn nhận</th><th>Bản sao giữ chỗ</th><th>Trạng thái / thao tác</th></tr></thead>
+    <tbody><% datTruoc.forEach(d => { %>
+      <tr>
+        <td><strong><%= d.ma_dat_truoc %></strong></td>
+        <td><%= d.ho_ten %><br><small><%= d.ma_doc_gia %> · Thẻ <%= d.so_the || '—' %></small></td>
+        <td><%= d.tieu_de %><br><small><%= d.ma_tai_lieu %></small></td>
+        <td><%= d.ngay_dat %></td><td><%= d.han_nhan || 'Chưa phân bổ' %></td>
+        <td><% if (d.ma_vach_giu_cho) { %><code><%= d.ma_vach_giu_cho %></code><% } else { %>—<% } %></td>
+        <td><span class="m05-trang-thai <%= d.trang_thai === 'sẵn sàng nhận' ? 'tot' : 'cho' %>"><%= d.trang_thai %></span>
+          <% if (d.trang_thai === 'sẵn sàng nhận' && d.ma_vach_giu_cho) { %>
+            <form method="post" action="/quay-muon-tra/muon" class="m05-giao-sach" onsubmit="return confirm('Lập phiếu mượn và giao bản sao giữ chỗ này cho đúng độc giả?');">
+              <input type="hidden" name="doc_gia" value="<%= d.ma_doc_gia %>"><input type="hidden" name="doc_gia_muon" value="<%= d.ma_doc_gia %>"><input type="hidden" name="danh_sach_ban_sao" value="<%= d.ma_vach_giu_cho %>">
+              <button type="submit">Giao sách / Cho mượn</button>
+            </form>
+          <% } else { %><a class="m05-mo-ho-so" href="/quay-muon-tra?doc_gia=<%= encodeURIComponent(d.ma_doc_gia) %>&ma_doc_gia=<%= encodeURIComponent(d.ma_doc_gia) %>">Mở hồ sơ</a><% } %>
+        </td>
+      </tr>
+    <% }) %></tbody>
+  </table></div>
+  <% if (!datTruoc.length) { %><p class="m05-khong-co">Không có yêu cầu đặt trước đang chờ hoặc sẵn sàng nhận.</p><% } %>
+</section>
+
+<section class="khoi m05-khoi">
+  <div class="m05-tieu-de-khoi"><div><h2>Danh sách quá hạn</h2><p>Các dòng mượn chưa trả và đã quá hạn, sắp xếp theo hạn trả cũ nhất.</p></div></div>
+  <form method="get" action="/quay-muon-tra" class="m05-tim-kiem m05-tim-kiem-phu">
+    <input type="hidden" name="doc_gia" value="<%= tuKhoa %>"><input type="hidden" name="ma_doc_gia" value="<%= docGia ? docGia.ma : maDocGiaChon %>">
+    <input name="qua_han" value="<%= tuKhoaQuaHan %>" placeholder="Lọc theo mã độc giả, số thẻ, họ tên, mã phiếu hoặc mã bản sao" aria-label="Lọc danh sách quá hạn">
+    <button type="submit">Lọc danh sách</button>
+    <% if (tuKhoaQuaHan) { %><a class="m05-xoa-loc" href="/quay-muon-tra<%= docGia ? '?doc_gia='+encodeURIComponent(docGia.ma)+'&ma_doc_gia='+encodeURIComponent(docGia.ma) : '' %>">Xóa lọc</a><% } %>
+  </form>
+  <div class="m05-bang-cuon"><table>
+    <thead><tr><th>Độc giả</th><th>Phiếu / dòng</th><th>Bản sao / tài liệu</th><th>Ngày mượn</th><th>Hạn trả</th><th>Số ngày quá hạn</th><th>Thao tác</th></tr></thead>
+    <tbody><% quaHan.forEach(d => { %>
+      <tr>
+        <td><strong><%= d.ho_ten %></strong><br><small><%= d.ma_doc_gia %> · Thẻ <%= d.so_the || '—' %></small></td>
+        <td><%= d.ma_phieu_muon %> / <%= d.stt %></td>
+        <td><code><%= d.ma_vach %></code><br><%= d.tieu_de %></td>
+        <td><%= d.ngay_muon %></td><td><%= d.han_tra %></td>
+        <td><strong class="m05-so-do"><%= d.so_ngay_qua_han %> ngày</strong></td>
+        <td><a class="m05-mo-ho-so" href="/quay-muon-tra?doc_gia=<%= encodeURIComponent(d.ma_doc_gia) %>&ma_doc_gia=<%= encodeURIComponent(d.ma_doc_gia) %>">Mở hồ sơ / Ghi nhận trả</a></td>
+      </tr>
+    <% }) %></tbody>
+  </table></div>
+  <% if (!quaHan.length) { %><p class="m05-khong-co">Không có dòng mượn quá hạn phù hợp bộ lọc.</p><% } %>
+  <small>Danh sách hiển thị tối đa 100 dòng gần nhất theo hạn trả. Muốn xử lý một dòng, mở hồ sơ độc giả tương ứng ở cột thao tác.</small>
+</section>
+
+<section class="khoi m05-khoi m05-xu-ly-het-han">
+  <div><h2>Xử lý giữ chỗ hết hạn</h2><p>Thao tác thủ công để kiểm thử/demo. Khi triển khai vận hành, nghiệp vụ xét hết hạn cần được cấu hình chạy tự động hằng ngày.</p></div>
+  <form method="post" action="/quay-muon-tra/xu-ly-het-han" class="m05-tim-kiem">
+    <label for="ngay_xet">Thời điểm xét hết hạn</label><input id="ngay_xet" type="datetime-local" name="ngay_xet" value="<%= new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,16) %>" required>
+    <button type="submit" onclick="return confirm('Chạy thủ tục xử lý các yêu cầu giữ chỗ đã quá hạn tại thời điểm đã chọn?');">Xử lý hết hạn giữ chỗ</button>
+  </form>
+</section>
+
+<script>
+(() => {
+  const textarea = document.getElementById('danh_sach_ban_sao');
+  if (!textarea) return;
+  document.querySelectorAll('[data-ma-vach]').forEach(button => {
+    button.addEventListener('click', () => {
+      const code = button.getAttribute('data-ma-vach');
+      const values = textarea.value.split(/[;,\n\r]+/).map(x => x.trim()).filter(Boolean);
+      if (!values.includes(code)) values.push(code);
+      textarea.value = values.join('\n');
+      textarea.focus();
+    });
+  });
+})();
+</script>
+<%- include('partials/cuoi') %>

@@ -259,9 +259,19 @@ router.get('/tra-cuu', ...quyenTraCuu, async (req, res, next) => {
     const tuKhoa = String(req.query.q || '').trim();
     const maTheLoai = String(req.query.the_loai || '').trim();
 
-    const danhSachTheLoai = await truyVan(
-      'SELECT ma_the_loai, ten_the_loai, ma_the_loai_cha FROM THE_LOAI ORDER BY ten_the_loai ASC'
+    const danhSachTheLoaiTho = await truyVan(
+      'SELECT ma_the_loai, ten_the_loai, ma_the_loai_cha FROM THE_LOAI ORDER BY ma_the_loai ASC'
     );
+    const danhSachTheLoai = [];
+    const duyetCayTheLoai = (maCha, cap) => {
+      for (const tl of danhSachTheLoaiTho) {
+        if ((tl.ma_the_loai_cha || null) === maCha) {
+          danhSachTheLoai.push({ ...tl, cap });
+          duyetCayTheLoai(tl.ma_the_loai, cap + 1);
+        }
+      }
+    };
+    duyetCayTheLoai(null, 0);
 
     const theLoaiDangChon = maTheLoai
       ? danhSachTheLoai.find((t) => t.ma_the_loai === maTheLoai) || null

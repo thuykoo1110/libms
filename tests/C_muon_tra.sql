@@ -264,3 +264,48 @@ GO
 
 PRINT '=== KET THUC KIEM THU MANG C ===';
 GO
+
+-- ---------------------------------------------------------------------
+-- T10. sp_tim_lai_ban_sao — Ca lỗi (BR35, BR30) & Ca đúng (PM006, BR35 + BR15 + BR12)
+-- ---------------------------------------------------------------------
+-- T10a. Ca lỗi: dòng mượn không báo mất (BR35) & ngày mang trả nhỏ hơn ngày mượn (BR30)
+BEGIN TRY
+    EXEC dbo.sp_tim_lai_ban_sao 'PM001', 1, 'ND003', '2026-03-10', NULL;
+END TRY
+BEGIN CATCH
+    PRINT N'[PASS] T10a-1 (BR35): Msg ' + CAST(ERROR_NUMBER() AS VARCHAR) + N': ' + ERROR_MESSAGE();
+END CATCH;
+
+BEGIN TRY
+    EXEC dbo.sp_tim_lai_ban_sao 'PM006', 1, 'ND003', '2026-02-20', NULL;
+END TRY
+BEGIN CATCH
+    PRINT N'[PASS] T10a-2 (BR30): Msg ' + CAST(ERROR_NUMBER() AS VARCHAR) + N': ' + ERROR_MESSAGE();
+END CATCH;
+GO
+
+-- T10b. Ca đúng: tìm lại bản sao PM006 (TL001 #5), hủy PP003, lập PP_QH_TEST, phân bổ giữ chỗ
+BEGIN TRANSACTION;
+
+SELECT ct.ma_phieu_muon, ct.stt, ct.ngay_tra_thuc_te, ct.tinh_trang_khi_tra,
+       bs.ma_tai_lieu, bs.so_thu_tu_ban_sao, bs.tinh_trang AS tt_ban_sao,
+       pp.ma_phieu_phat, pp.loai_phat, pp.so_tien, pp.trang_thai AS tt_phieu_phat
+FROM CHI_TIET_PHIEU_MUON ct
+JOIN BAN_SAO bs ON bs.ma_tai_lieu = ct.ma_tai_lieu AND bs.so_thu_tu_ban_sao = ct.so_thu_tu_ban_sao
+LEFT JOIN PHIEU_PHAT pp ON pp.ma_phieu_muon = ct.ma_phieu_muon AND pp.stt_chi_tiet = ct.stt
+WHERE ct.ma_phieu_muon = 'PM006' AND ct.stt = 1;
+
+EXEC dbo.sp_tim_lai_ban_sao 'PM006', 1, 'ND001', '2026-12-05', 'PP_QH_TEST';
+
+SELECT ct.ma_phieu_muon, ct.stt, ct.ngay_tra_thuc_te, ct.tinh_trang_khi_tra,
+       bs.ma_tai_lieu, bs.so_thu_tu_ban_sao, bs.tinh_trang AS tt_ban_sao,
+       pp.ma_phieu_phat, pp.loai_phat, pp.so_tien, pp.trang_thai AS tt_phieu_phat
+FROM CHI_TIET_PHIEU_MUON ct
+JOIN BAN_SAO bs ON bs.ma_tai_lieu = ct.ma_tai_lieu AND bs.so_thu_tu_ban_sao = ct.so_thu_tu_ban_sao
+LEFT JOIN PHIEU_PHAT pp ON pp.ma_phieu_muon = ct.ma_phieu_muon AND pp.stt_chi_tiet = ct.stt
+WHERE ct.ma_phieu_muon = 'PM006' AND ct.stt = 1
+ORDER BY pp.ma_phieu_phat;
+
+PRINT N'[PASS] T10b: sp_tim_lai_ban_sao thanh cong (da rollback giu nguyen du lieu mau)!';
+ROLLBACK TRANSACTION;
+GO

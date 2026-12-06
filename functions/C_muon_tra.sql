@@ -129,3 +129,60 @@ BEGIN
     RETURN TRY_CAST(@gia_tri_str AS DECIMAL(12,2));
 END;
 GO
+
+-- ---------------------------------------------------------------------
+-- 5. fn_dem_ban_sao_kha_dung_the_loai(@ma_the_loai)
+--    Đếm tổng số bản sao khả dụng (sẵn sàng, khu vực mượn về, tài liệu
+--    đang phục vụ, không phải e-book) thuộc thể loại gốc và toàn bộ cây
+--    thể loại con (FR07).
+--    Có kiểm tra đầu vào (trả -1 nếu NULL/rỗng/không tồn tại trong THE_LOAI),
+--    sử dụng IF và vòng lặp WHILE duyệt từng tầng cây thể loại.
+-- ---------------------------------------------------------------------
+CREATE OR ALTER FUNCTION dbo.fn_dem_ban_sao_kha_dung_the_loai (
+    @ma_the_loai VARCHAR(10)
+)
+RETURNS INT
+AS
+BEGIN
+    IF @ma_the_loai IS NULL
+       OR LTRIM(RTRIM(@ma_the_loai)) = ''
+       OR NOT EXISTS (SELECT 1 FROM THE_LOAI WHERE ma_the_loai = @ma_the_loai)
+        RETURN -1;
+
+    DECLARE @cay TABLE (
+        ma_the_loai VARCHAR(10) PRIMARY KEY
+    );
+    DECLARE @so_them INT = 1;
+    DECLARE @ket_qua INT = 0;
+
+    INSERT INTO @cay (ma_the_loai) VALUES (@ma_the_loai);
+
+    WHILE @so_them > 0
+    BEGIN
+        INSERT INTO @cay (ma_the_loai)
+        SELECT tl.ma_the_loai
+        FROM THE_LOAI tl
+        WHERE tl.ma_the_loai_cha IN (SELECT ma_the_loai FROM @cay)
+          AND tl.ma_the_loai NOT IN (SELECT ma_the_loai FROM @cay);
+
+        SET @so_them = @@ROWCOUNT;
+    END;
+
+    SELECT @ket_qua = COUNT(*)
+    FROM BAN_SAO bs
+    JOIN TAI_LIEU doc ON doc.ma_tai_lieu = bs.ma_tai_lieu
+    JOIN KHU_VUC  kv  ON kv.ma_khu_vuc   = bs.ma_khu_vuc
+    WHERE bs.tinh_trang = N'sẵn sàng'
+      AND kv.loai_khu_vuc = N'mượn về'
+      AND doc.trang_thai_phuc_vu = N'đang phục vụ'
+      AND doc.loai_tai_lieu <> N'e-book'
+      AND EXISTS (
+          SELECT 1
+          FROM THUOC th
+          JOIN @cay c ON c.ma_the_loai = th.ma_the_loai
+          WHERE th.ma_tai_lieu = bs.ma_tai_lieu
+      );
+
+    RETURN ISNULL(@ket_qua, 0);
+END;
+GO

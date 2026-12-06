@@ -17,88 +17,94 @@
 USE libms;
 GO
 
--- =====================================================================
--- Thủ tục 2.1.b (Hàng 2.1.b - FR37 / Màn hình M11):
---   - Chức năng: Cập nhật giá trị tham số quy định trong THAM_SO_HE_THONG
---                (kiểm tra quyền BR21, định dạng giá trị và tỷ lệ phạt mất BR28).
---   - Đầu vào  : @ma_nguoi_thuc_hien VARCHAR(20) - mã người dùng đang thao tác
---                @ma_tham_so        VARCHAR(50) - mã tham số cần sửa
---                @pham_vi_ap_dung   NVARCHAR(30) - phạm vi áp dụng
---                @gia_tri_moi       NVARCHAR(50) - giá trị mới
---                @mo_ta_moi         NVARCHAR(255) = NULL - mô tả mới (tùy chọn)
---   - Đầu ra   : Cập nhật bản ghi tương ứng hoặc ném lỗi THROW kèm mã BR.
--- =====================================================================
-CREATE OR ALTER PROCEDURE dbo.sp_cap_nhat_tham_so
-    @ma_nguoi_thuc_hien VARCHAR(20),
-    @ma_tham_so        VARCHAR(50),
-    @pham_vi_ap_dung   NVARCHAR(30),
-    @gia_tri_moi       NVARCHAR(50),
-    @mo_ta_moi         NVARCHAR(255) = NULL
-AS
-BEGIN
-    SET NOCOUNT ON;
 
-    -- (BR21): Kiểm tra @ma_nguoi_thuc_hien có phải Quản trị viên đang làm việc không
-    IF NOT EXISTS (
-        SELECT 1
-        FROM NHAN_VIEN nv
-        JOIN NGUOI_DUNG nd ON nv.ma_nguoi_dung = nd.ma_nguoi_dung
-        WHERE nv.ma_nguoi_dung = @ma_nguoi_thuc_hien
-          AND nv.chuc_vu = N'quản trị viên'
-          AND nv.trang_thai_lam_viec = N'đang làm'
-          AND nd.trang_thai_tai_khoan = N'hoạt động'
-    )
-    BEGIN
-        THROW 50021, N'BR21: Chỉ quản trị viên đang hoạt động mới được cập nhật tham số hệ thống.', 1;
-    END
 
-    -- Kiểm tra tham số (ma_tham_so, pham_vi_ap_dung) có tồn tại và @gia_tri_moi khác rỗng không
-    IF @gia_tri_moi IS NULL OR LTRIM(RTRIM(@gia_tri_moi)) = N''
-    BEGIN
-        THROW 50001, N'Giá trị tham số mới không được để trống.', 1;
-    END
+
+
+
+
+-- -- =====================================================================
+-- -- Thủ tục 2.1.b (Hàng 2.1.b - FR37 / Màn hình M11):
+-- --   - Chức năng: Cập nhật giá trị tham số quy định trong THAM_SO_HE_THONG
+-- --                (kiểm tra quyền BR21, định dạng giá trị và tỷ lệ phạt mất BR28).
+-- --   - Đầu vào  : @ma_nguoi_thuc_hien VARCHAR(20) - mã người dùng đang thao tác
+-- --                @ma_tham_so        VARCHAR(50) - mã tham số cần sửa
+-- --                @pham_vi_ap_dung   NVARCHAR(30) - phạm vi áp dụng
+-- --                @gia_tri_moi       NVARCHAR(50) - giá trị mới
+-- --                @mo_ta_moi         NVARCHAR(255) = NULL - mô tả mới (tùy chọn)
+-- --   - Đầu ra   : Cập nhật bản ghi tương ứng hoặc ném lỗi THROW kèm mã BR.
+-- -- =====================================================================
+-- CREATE OR ALTER PROCEDURE dbo.sp_cap_nhat_tham_so
+--     @ma_nguoi_thuc_hien VARCHAR(20),
+--     @ma_tham_so        VARCHAR(50),
+--     @pham_vi_ap_dung   NVARCHAR(30),
+--     @gia_tri_moi       NVARCHAR(50),
+--     @mo_ta_moi         NVARCHAR(255) = NULL
+-- AS
+-- BEGIN
+--     SET NOCOUNT ON;
+
+--     -- (BR21): Kiểm tra @ma_nguoi_thuc_hien có phải Quản trị viên đang làm việc không
+--     IF NOT EXISTS (
+--         SELECT 1
+--         FROM NHAN_VIEN nv
+--         JOIN NGUOI_DUNG nd ON nv.ma_nguoi_dung = nd.ma_nguoi_dung
+--         WHERE nv.ma_nguoi_dung = @ma_nguoi_thuc_hien
+--           AND nv.chuc_vu = N'quản trị viên'
+--           AND nv.trang_thai_lam_viec = N'đang làm'
+--           AND nd.trang_thai_tai_khoan = N'hoạt động'
+--     )
+--     BEGIN
+--         THROW 50021, N'BR21: Chỉ quản trị viên đang hoạt động mới được cập nhật tham số hệ thống.', 1;
+--     END
+
+--     -- Kiểm tra tham số (ma_tham_so, pham_vi_ap_dung) có tồn tại và @gia_tri_moi khác rỗng không
+--     IF @gia_tri_moi IS NULL OR LTRIM(RTRIM(@gia_tri_moi)) = N''
+--     BEGIN
+--         THROW 50001, N'Giá trị tham số mới không được để trống.', 1;
+--     END
     
-    IF NOT EXISTS (
-        SELECT 1
-        FROM THAM_SO_HE_THONG
-        WHERE ma_tham_so = @ma_tham_so AND pham_vi_ap_dung = @pham_vi_ap_dung
-    )
-    BEGIN
-        THROW 50002, N'Tham số hệ thống không tồn tại.', 1;
-    END
+--     IF NOT EXISTS (
+--         SELECT 1
+--         FROM THAM_SO_HE_THONG
+--         WHERE ma_tham_so = @ma_tham_so AND pham_vi_ap_dung = @pham_vi_ap_dung
+--     )
+--     BEGIN
+--         THROW 50002, N'Tham số hệ thống không tồn tại.', 1;
+--     END
 
-    -- Kiểm tra định dạng và miền giá trị của @gia_tri_moi
-    IF @pham_vi_ap_dung IN (N'ca sáng', N'ca chiều', N'ca tối')
-    BEGIN
-        IF TRY_CAST(@gia_tri_moi AS TIME) IS NULL
-        BEGIN
-            THROW 50003, N'Giá trị tham số phải là định dạng giờ hợp lệ (HH:MM:SS).', 1;
-        END
-    END
-    ELSE
-    BEGIN
-        DECLARE @gia_tri_so DECIMAL(18, 2) = TRY_CAST(@gia_tri_moi AS DECIMAL(18, 2));
+--     -- Kiểm tra định dạng và miền giá trị của @gia_tri_moi
+--     IF @pham_vi_ap_dung IN (N'ca sáng', N'ca chiều', N'ca tối')
+--     BEGIN
+--         IF TRY_CAST(@gia_tri_moi AS TIME) IS NULL
+--         BEGIN
+--             THROW 50003, N'Giá trị tham số phải là định dạng giờ hợp lệ (HH:MM:SS).', 1;
+--         END
+--     END
+--     ELSE
+--     BEGIN
+--         DECLARE @gia_tri_so DECIMAL(18, 2) = TRY_CAST(@gia_tri_moi AS DECIMAL(18, 2));
 
-        IF @gia_tri_so IS NULL OR @gia_tri_so <= 0
-        BEGIN
-            THROW 50003, N'Giá trị tham số phải là số lớn hơn 0.', 1;
-        END
+--         IF @gia_tri_so IS NULL OR @gia_tri_so <= 0
+--         BEGIN
+--             THROW 50003, N'Giá trị tham số phải là số lớn hơn 0.', 1;
+--         END
 
-        -- (BR28): Tỷ lệ phạt mất sách phải >= 100 (%)
-        IF (@ma_tham_so LIKE '%phat_mat%' OR @ma_tham_so LIKE '%ty_le_phat_mat%')
-           AND @gia_tri_so < 100
-        BEGIN
-            THROW 50028, N'BR28: Tỷ lệ phạt mất sách không được nhỏ hơn 100% giá bìa.', 1;
-        END
-    END
+--         -- (BR28): Tỷ lệ phạt mất sách phải >= 100 (%)
+--         IF (@ma_tham_so LIKE '%phat_mat%' OR @ma_tham_so LIKE '%ty_le_phat_mat%')
+--            AND @gia_tri_so < 100
+--         BEGIN
+--             THROW 50028, N'BR28: Tỷ lệ phạt mất sách không được nhỏ hơn 100% giá bìa.', 1;
+--         END
+--     END
 
-    -- (BR29): Thực hiện cập nhật vào THAM_SO_HE_THONG
-    UPDATE THAM_SO_HE_THONG
-    SET gia_tri = LTRIM(RTRIM(@gia_tri_moi)),
-        mo_ta = ISNULL(@mo_ta_moi, mo_ta)
-    WHERE ma_tham_so = @ma_tham_so AND pham_vi_ap_dung = @pham_vi_ap_dung;
-END;
-GO
+--     -- (BR29): Thực hiện cập nhật vào THAM_SO_HE_THONG
+--     UPDATE THAM_SO_HE_THONG
+--     SET gia_tri = LTRIM(RTRIM(@gia_tri_moi)),
+--         mo_ta = ISNULL(@mo_ta_moi, mo_ta)
+--     WHERE ma_tham_so = @ma_tham_so AND pham_vi_ap_dung = @pham_vi_ap_dung;
+-- END;
+-- GO
 
 
 
