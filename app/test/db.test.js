@@ -20,9 +20,9 @@ test('thongBaoLoi: THROW 500xx hiện nguyên văn mã BR', () => {
 });
 
 test('thongBaoLoi: lỗi hệ thống của SQL Server', () => {
-  assert.match(thongBaoLoi({ number: 2627, message: 'Violation of UNIQUE KEY' }), /trung/);
-  assert.match(thongBaoLoi({ number: 547, message: 'The INSERT statement conflicted with the CHECK constraint "chk_x"' }), /CHECK/);
-  assert.match(thongBaoLoi({ number: 547, message: 'The DELETE statement conflicted with the REFERENCE constraint "fk_x"' }), /BR19/);
-  assert.match(thongBaoLoi({ number: 547, message: 'The INSERT statement conflicted with the FOREIGN KEY constraint "fk_x"' }), /khoa ngoai/);
-  assert.match(thongBaoLoi({ code: 'ESOCKET', message: 'x' }), /Khong ket noi/);
+  assert.match(thongBaoLoi({ number: 2627, message: 'Violation of UNIQUE KEY' }), /trùng/);
+  assert.match(thongBaoLoi({ number: 547, message: 'The INSERT statement conflicted with the CHECK constraint "chk_x"' }), /không thỏa điều kiện kiểm tra/);
+  assert.match(thongBaoLoi({ number: 547, message: 'The DELETE statement conflicted with the REFERENCE constraint "fk_x"' }), /bản ghi khác đang tham chiếu/);
+  assert.match(thongBaoLoi({ number: 547, message: 'The INSERT statement conflicted with the FOREIGN KEY constraint "fk_x"' }), /Dữ liệu tham chiếu không hợp lệ/);
+  assert.match(thongBaoLoi({ code: 'ESOCKET', message: 'x' }), /Không kết nối được SQL Server/);
 });
