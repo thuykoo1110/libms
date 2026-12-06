@@ -12,7 +12,7 @@
       <option value="">— Tất cả thể loại —</option>
       <% for (const tl of danhSachTheLoai) { %>
         <option value="<%= tl.ma_the_loai %>" <%= maTheLoai === tl.ma_the_loai ? 'selected' : '' %>>
-          <%= tl.ten_the_loai %> (<%= tl.ma_the_loai %>)
+          <%= '\u00A0\u00A0\u00A0'.repeat(tl.cap || 0) %><%= (tl.cap || 0) > 0 ? '↳ ' : '' %><%= tl.ten_the_loai %> (<%= tl.ma_the_loai %>)
         </option>
       <% } %>
     </select>

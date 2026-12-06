@@ -1,18 +1,3 @@
--- =====================================================================
--- LibMS | procedures/C_muon_tra.sql
--- Mảng C: Mượn, trả, gia hạn
--- Người phụ trách: Dương Phúc Tất Nhiên
--- Nội dung: Các thủ tục nghiệp vụ mảng C (SQL Server).
---
--- Danh sách thủ tục:
---   1. sp_c_kiem_tra_nhan_vien  (hỗ trợ dùng chung, BR21)
---   2. sp_c_kiem_tra_doc_gia    (hỗ trợ dùng chung, BR04, BR05, BR10, BR28)
---   3. sp_lap_phieu_muon        -- FR10, M05 (BR04–BR10, BR21, BR24, BR30, BR34) [Thủ tục 1 chấm điểm]
---   4. sp_ghi_nhan_tra          -- FR11, M05 (BR12, BR15, BR21, BR30, BR34)
---   5. sp_gia_han               -- FR12, M04/M05 (BR05, BR10, BR11, BR21, BR33, BR34)
---   6. sp_bao_mat_hu_hong       -- FR13, M05 (BR16, BR21, BR27, BR30, BR34)
---   7. sp_tim_lai_ban_sao       -- FR13+, M05 (BR12, BR15, BR21, BR27, BR34, BR35)
--- =====================================================================
 
 USE libms;
 GO
@@ -279,7 +264,9 @@ BEGIN
     BEGIN CATCH
         IF @own_tran = 1 AND @@TRANCOUNT > 0
             ROLLBACK TRANSACTION;
-        ELSE IF @own_tran = 0 AND @@TRANCOUNT > 0
+        -- Giao dịch ngoài: chỉ quay về savepoint khi còn commit được (XACT_STATE() = 1).
+        -- Nếu XACT_STATE() = -1 thì để bên gọi ROLLBACK, tránh lỗi 3931 che mất lỗi BR gốc.
+        ELSE IF @own_tran = 0 AND XACT_STATE() = 1
             ROLLBACK TRANSACTION sp_lap_pm_save;
         THROW;
     END CATCH;
