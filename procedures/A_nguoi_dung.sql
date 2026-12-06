@@ -55,8 +55,6 @@ GO
 
 -- ---------------------------------------------------------------------
 -- sp_cap_nhat_tham_so  (UPDATE)
---   Đầu vào : @ma_tham_so, @pham_vi_ap_dung (KHÔNG sửa được vì là khóa chính), @gia_tri mới; tùy chọn @don_vi, @mo_ta (NULL = giữ nguyên giá trị cũ)
---   Đầu ra  : gia_tri_cu và gia_tri_moi
 -- ---------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE dbo.sp_cap_nhat_tham_so
   @ma_tham_so      VARCHAR(30),
@@ -118,13 +116,21 @@ GO
 -- ---------------------------------------------------------------------
 CREATE OR ALTER PROCEDURE dbo.sp_xoa_tham_so
   @ma_tham_so      VARCHAR(30),
-  @pham_vi_ap_dung VARCHAR(20)
+  @pham_vi_ap_dung VARCHAR(20),
+  @ma_nv_thuc_hien VARCHAR(10)                -- nhan vien dang thao tac (BR21)
 AS
 BEGIN
   SET NOCOUNT ON;
   SET XACT_ABORT ON;
 
+  DECLARE @loi NVARCHAR(200);                
+
   BEGIN TRY
+    -- BR21: kiem tra quyen truoc moi buoc khac
+    SET @loi = dbo.fn_kiem_tra_quan_tri(@ma_nv_thuc_hien);
+    IF @loi IS NOT NULL
+      THROW 50033, @loi, 1;
+
     SET @ma_tham_so      = UPPER(TRIM(@ma_tham_so));
     SET @pham_vi_ap_dung = LOWER(TRIM(@pham_vi_ap_dung));
 
@@ -151,23 +157,16 @@ BEGIN
     SELECT N'Đã xóa tham số' AS ket_qua, @ma_tham_so AS ma_tham_so, @pham_vi_ap_dung AS pham_vi_ap_dung;
   END TRY
   BEGIN CATCH
-    IF @@TRANCOUNT > 0 
+    IF @@TRANCOUNT > 0
       ROLLBACK TRANSACTION;
     THROW;
   END CATCH;
 END
 GO
 
--- ---------------------------------------------------------------------
--- Các thủ tục còn lại của mảng A (ứng dụng cần, đưa vào "Phần thêm")
--- ---------------------------------------------------------------------
---   [x] sp_dang_ky_doc_gia   -- FR02 (BR04, BR28): xong, viết bên dưới
---   [ ] sp_gia_han_the       -- FR03 (BR28)
---   [ ] sp_cap_lai_the       -- FR03, thẻ báo mất (S3)
---   [ ] sp_khoa_tai_khoan    -- FR03 (BR05, BR14, BR21)
 
 -- ---------------------------------------------------------------------
--- sp_dang_ky_doc_gia (FR02, M12): đăng ký độc giả mới + cấp thẻ đầu tiên
+-- sp_dang_ky_doc_gia: đăng ký độc giả mới + cấp thẻ đầu tiên
 --   Đầu vào : thông tin cá nhân, đối tượng (@loai_doc_gia), mã định danh
 --             (mssv / ma_giang_vien / ma_nhan_vien_khac), SĐT và địa chỉ (tùy chọn)
 --   Đầu ra  : ma_nguoi_dung, so_the, ngay_cap, ngay_het_han, loai, the_hop_le

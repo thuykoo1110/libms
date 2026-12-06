@@ -1,15 +1,3 @@
--- =====================================================================
--- LibMS | functions/C_muon_tra.sql
--- Mảng C: Mượn, trả, gia hạn
--- Người phụ trách: Dương Phúc Tất Nhiên
--- Nội dung: Hàm tính thuộc tính dẫn xuất và hàm tra cứu dùng lại (SQL Server).
---
--- Lưu ý T-SQL:
---   - Hàm không được dùng THROW/RAISERROR hay sửa bảng; trả NULL khi không hợp lệ
---     để thủ tục gọi kiểm tra và THROW mã BR tương ứng.
---   - Khi gọi hàm vô hướng trong SQL Server cần kèm schema dbo.fn_...
--- =====================================================================
-
 USE libms;
 GO
 
@@ -48,9 +36,6 @@ GO
 
 -- ---------------------------------------------------------------------
 -- 2. fn_so_sach_dang_muon(@ma_doc_gia)
---    Thuộc tính dẫn xuất /so_sach_dang_muon, dùng kiểm tra hạn mức BR06.
---    Trả về số dòng CHI_TIET_PHIEU_MUON chưa trả của độc giả;
---    trả NULL nếu @ma_doc_gia không tồn tại trong DOC_GIA.
 -- ---------------------------------------------------------------------
 CREATE OR ALTER FUNCTION dbo.fn_so_sach_dang_muon (
     @ma_doc_gia VARCHAR(10)
@@ -72,10 +57,7 @@ END;
 GO
 
 -- ---------------------------------------------------------------------
--- 3. fn_c_loai_doc_gia(@ma_doc_gia)
---    Hàm hỗ trợ nội bộ mảng C: xác định đúng 1 lớp con của độc giả (BR04)
---    để tra cứu tham số hạn mức/số ngày mượn/số lần gia hạn.
---    Trả NULL nếu không thuộc DOC_GIA hoặc vi phạm BR04 (0 hoặc >1 lớp con).
+-- 3. fn_c_loai_doc_gia(@ma_doc_gia) để xác định loại độc giả và kiểm tra mỗi độc giả phải thuộc đúng một lớp con
 -- ---------------------------------------------------------------------
 CREATE OR ALTER FUNCTION dbo.fn_c_loai_doc_gia (
     @ma_doc_gia VARCHAR(10)
@@ -116,7 +98,7 @@ GO
 
 -- ---------------------------------------------------------------------
 -- 4. fn_c_tham_so_so(@ma_tham_so, @pham_vi)
---    Hàm hỗ trợ nội bộ mảng C: đọc tham số dạng số từ THAM_SO_HE_THONG (BR33),
+--    đọc tham số dạng số từ THAM_SO_HE_THONG (BR33),
 --    ưu tiên @pham_vi rồi lùi về 'tất cả'. Trả NULL nếu thiếu hoặc không hợp lệ.
 -- ---------------------------------------------------------------------
 CREATE OR ALTER FUNCTION dbo.fn_c_tham_so_so (
