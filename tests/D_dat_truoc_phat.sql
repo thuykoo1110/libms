@@ -649,8 +649,9 @@ GO
 BEGIN TRY
  DECLARE @p_qua_han DECIMAL(18,0) = dbo.fn_phat_tam_tinh('ND012');
  DECLARE @p_khong_qua_han DECIMAL(18,0) = dbo.fn_phat_tam_tinh('ND004');
- SELECT @p_qua_han AS phat_nd012, @p_khong_qua_han AS phat_nd004;
- IF NOT (@p_qua_han > 0 AND @p_khong_qua_han = 0)
+ DECLARE @ky_vong_nd012 DECIMAL(18,0) = DATEDIFF(DAY, '2026-10-15', CAST(GETDATE() AS DATE)) * 2000;
+ SELECT @p_qua_han AS phat_nd012, @ky_vong_nd012 AS ky_vong_nd012, @p_khong_qua_han AS phat_nd004;
+ IF NOT (@p_qua_han = @ky_vong_nd012 AND @p_khong_qua_han = 0)
   THROW 51998, N'Sai kết quả mong đợi cho ca đúng fn_phat_tam_tinh.', 1;
  PRINT N'PASS 50: fn_phat_tam_tinh ca đúng hợp lệ';
 END TRY

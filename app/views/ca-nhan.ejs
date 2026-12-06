@@ -19,13 +19,7 @@
   </div>
   <div class="the">
     <strong>Phạt tạm tính: <%= Number(phatTamTinh.giaTri || 0).toLocaleString('vi-VN') %> đ</strong>
-    <small>
-      <% if (phatTamTinh.nguon === 'fn_phat_tam_tinh') { %>
-        Tính bằng hàm <code>dbo.fn_phat_tam_tinh</code> (BR29)
-      <% } else { %>
-        Ước tính quá hạn chưa trả (BR29)
-      <% } %>
-    </small>
+    <small>Tạm tính cho các tài liệu quá hạn chưa trả</small>
   </div>
 </div>
 <% } else { %>

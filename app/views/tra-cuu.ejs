@@ -26,12 +26,7 @@
 <% if (theLoaiDangChon && thongKeTheLoai) { %>
 <div class="thong-bao ok">
   Thể loại <strong><%= theLoaiDangChon.ten_the_loai %></strong> (gồm cả các thể loại con) hiện có
-  <strong><%= thongKeTheLoai.soLuong %></strong> bản sao khả dụng để mượn về
-  <% if (thongKeTheLoai.nguon !== 'fallback') { %>
-    (tính bằng hàm <code>dbo.<%= thongKeTheLoai.nguon %></code>).
-  <% } else { %>
-    (tính theo cây thể loại FR07).
-  <% } %>
+  <strong><%= thongKeTheLoai.soLuong %></strong> bản sao khả dụng để mượn về.
 </div>
 <% } %>
 
