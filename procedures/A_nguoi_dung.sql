@@ -10,6 +10,7 @@ CREATE OR ALTER PROCEDURE dbo.sp_them_tham_so
   @ma_tham_so      VARCHAR(30),
   @pham_vi_ap_dung VARCHAR(20),
   @gia_tri         VARCHAR(20),
+  @ma_nv_thuc_hien VARCHAR(10),
   @don_vi          VARCHAR(30)  = NULL,
   @mo_ta           VARCHAR(255) = NULL
 AS
@@ -19,6 +20,11 @@ BEGIN
   DECLARE @loi NVARCHAR(200);
 
   BEGIN TRY
+    -- BR21: kiểm tra quyền quản trị viên trước mọi bước khác
+    SET @loi = dbo.fn_kiem_tra_quan_tri(@ma_nv_thuc_hien);
+    IF @loi IS NOT NULL
+      THROW 50033, @loi, 1;
+
     SET @ma_tham_so = UPPER(TRIM(@ma_tham_so));
     SET @pham_vi_ap_dung = LOWER(TRIM(@pham_vi_ap_dung));
     SET @gia_tri = TRIM(@gia_tri);
@@ -26,16 +32,16 @@ BEGIN
     -- kiểm tra hợp lệ 
     SET @loi = dbo.fn_kiem_tra_tham_so(@ma_tham_so, @pham_vi_ap_dung, @gia_tri);
     IF @loi IS NOT NULL
-        THROW 50033, @loi, 1;
+      THROW 50033, @loi, 1;
 
     BEGIN TRANSACTION;
 
-    -- kiem tra tham số đã tồn tại chưa
+    -- kiểm tra tham số đã tồn tại chưa
     IF EXISTS (SELECT 1 FROM dbo.THAM_SO_HE_THONG WITH (UPDLOCK, HOLDLOCK)
                 WHERE ma_tham_so = @ma_tham_so AND pham_vi_ap_dung = @pham_vi_ap_dung)
-        THROW 50033, N'Tham số đã tồn tại.', 1;
+      THROW 50033, N'Tham số đã tồn tại.', 1;
 
-    -- thêm tham so
+    -- thêm tham số
     INSERT INTO dbo.THAM_SO_HE_THONG (ma_tham_so, pham_vi_ap_dung, gia_tri, don_vi, mo_ta)
     VALUES (@ma_tham_so, @pham_vi_ap_dung, @gia_tri, @don_vi, @mo_ta);
 
@@ -60,6 +66,7 @@ CREATE OR ALTER PROCEDURE dbo.sp_cap_nhat_tham_so
   @ma_tham_so      VARCHAR(30),
   @pham_vi_ap_dung VARCHAR(20),
   @gia_tri         VARCHAR(20),
+  @ma_nv_thuc_hien VARCHAR(10),
   @don_vi          VARCHAR(30)  = NULL,
   @mo_ta           VARCHAR(255) = NULL
 AS
@@ -71,6 +78,11 @@ BEGIN
   DECLARE @gia_tri_cu VARCHAR(20);
 
   BEGIN TRY
+    -- BR21: kiểm tra quyền quản trị viên trước mọi bước khác
+    SET @loi = dbo.fn_kiem_tra_quan_tri(@ma_nv_thuc_hien);
+    IF @loi IS NOT NULL
+      THROW 50033, @loi, 1;
+
     SET @ma_tham_so      = UPPER(TRIM(@ma_tham_so));
     SET @pham_vi_ap_dung = LOWER(TRIM(@pham_vi_ap_dung));
     SET @gia_tri         = TRIM(@gia_tri);
