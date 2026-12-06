@@ -15,8 +15,8 @@ router.get('/cau-hinh', ...cauHinh, async (req,res,next) => {
 });
 const thaoTac = {
   them: 'EXEC dbo.sp_quan_tri_them_tham_so @nv=?, @ma=?, @pv=?, @gt=?, @dv=?, @mo_ta=?',
-  sua: 'EXEC dbo.sp_cap_nhat_tham_so @ma_tham_so=?, @pham_vi_ap_dung=?, @gia_tri=?, @don_vi=?, @mo_ta=?',
-  xoa: 'EXEC dbo.sp_xoa_tham_so @ma_tham_so=?, @pham_vi_ap_dung=?'
+  sua: 'EXEC dbo.sp_cap_nhat_tham_so @ma_tham_so=?, @pham_vi_ap_dung=?, @gia_tri=?, @don_vi=?, @mo_ta=?, @ma_nv_thuc_hien=?',
+  xoa: 'EXEC dbo.sp_xoa_tham_so @ma_tham_so=?, @pham_vi_ap_dung=?, @ma_nv_thuc_hien=?'
 };
 router.post('/cau-hinh', ...cauHinh, async (req,res) => {
   const {action,ma,pv,gt,dv,mo_ta} = req.body;
@@ -26,6 +26,7 @@ router.post('/cau-hinh', ...cauHinh, async (req,res) => {
   if(action!=='xoa') args.push(gt);
   if(action!=='xoa') args.push(dv||null);
   if(action!=='xoa') args.push(mo_ta||null);
+  if (action === 'sua' || action === 'xoa') args.push(req.session.user.ma);
   try {
     await truyVan(thaoTac[action],args);
     datThongBao(req,'ok','Đã lưu thay đổi.');
