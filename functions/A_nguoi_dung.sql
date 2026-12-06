@@ -97,19 +97,6 @@ GO
 
 -- ---------------------------------------------------------------------
 -- fn_kiem_tra_tham_so: kiểm tra một cặp (mã, phạm vi, giá trị) có hợp lệ
---   để thêm/sửa vào THAM_SO_HE_THONG không (FR37, M11).
---   Đầu ra : NULL nếu hợp lệ; ngược lại là câu báo lỗi để thủ tục THROW.
---   Vì sao viết thành hàm: sp_them_tham_so và sp_cap_nhat_tham_so dùng
---   chung một bộ luật, sửa một chỗ; hàm không THROW được nên trả chuỗi lỗi.
---   Các luật (đối chiếu với CHECK trong check/A_nguoi_dung.sql):
---     1. Mã, phạm vi, giá trị không rỗng; phạm vi thuộc 7 giá trị cho phép.
---     2. GIO_BAT_DAU / GIO_KET_THUC: chỉ dùng phạm vi ca_*, giá trị dạng
---        HH:MM hợp lệ, giờ kết thúc phải sau giờ bắt đầu của cùng ca.
---     3. Tham số khác: không dùng phạm vi ca_*; giá trị là số không âm.
---     4. Mã bắt đầu bằng SO_ và THOI_HAN_THE phải là số nguyên.
---     5. TY_LE_PHAT_MAT >= 100 (phạt mất tối thiểu bằng giá bìa; BR16, BR28).
---   Luật 2 và 3 (chia phạm vi ca_* cho giờ trực) suy ra từ dữ liệu mẫu,
---   nhóm cần xác nhận lại với đặc tả.
 -- ---------------------------------------------------------------------
 CREATE OR ALTER FUNCTION dbo.fn_kiem_tra_tham_so
 (
