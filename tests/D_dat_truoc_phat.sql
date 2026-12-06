@@ -1,10 +1,10 @@
-USE libms;
+﻿-- Chọn database demo trong SSMS trước khi chạy.
 GO
 -- 01   2.1.a Thêm
 BEGIN TRY
  BEGIN TRAN;
  SELECT * FROM THAM_SO_HE_THONG WHERE ma_tham_so='KY_TEST';
-EXEC dbo.sp_them_tham_so 'ND001','KY_TEST','tất cả','3';
+EXEC dbo.sp_quan_tri_them_tham_so 'ND001','KY_TEST','tất cả','3';
 SELECT * FROM THAM_SO_HE_THONG WHERE ma_tham_so='KY_TEST';IF NOT (EXISTS(SELECT 1 FROM THAM_SO_HE_THONG WHERE ma_tham_so='KY_TEST' AND gia_tri='3')) THROW 51998,N'Sai kết quả mong đợi.',1;
  ROLLBACK;
  PRINT N'PASS 01: 2.1.a Thêm';
@@ -17,7 +17,7 @@ GO
 -- 02   Sai quyền
 BEGIN TRY
  BEGIN TRAN;
- EXEC dbo.sp_them_tham_so 'ND003','KY_TEST','tất cả','3';
+ EXEC dbo.sp_quan_tri_them_tham_so 'ND003','KY_TEST','tất cả','3';
  ROLLBACK;
  THROW 51999,N'FAIL: Câu lệnh sai đã lọt qua.',1;
 END TRY
@@ -30,7 +30,7 @@ GO
 -- 03   Trùng khóa
 BEGIN TRY
  BEGIN TRAN;
- EXEC dbo.sp_them_tham_so 'ND001','SO_NGAY_GIU_CHO','tất cả','3';
+ EXEC dbo.sp_quan_tri_them_tham_so 'ND001','SO_NGAY_GIU_CHO','tất cả','3';
  ROLLBACK;
  THROW 51999,N'FAIL: Câu lệnh sai đã lọt qua.',1;
 END TRY
@@ -43,7 +43,7 @@ GO
 -- 04   Sai phạm vi
 BEGIN TRY
  BEGIN TRAN;
- EXEC dbo.sp_them_tham_so 'ND001','KY_TEST','abc','3';
+ EXEC dbo.sp_quan_tri_them_tham_so 'ND001','KY_TEST','abc','3';
  ROLLBACK;
  THROW 51999,N'FAIL: Câu lệnh sai đã lọt qua.',1;
 END TRY
@@ -56,7 +56,7 @@ GO
 -- 05   Giờ sai
 BEGIN TRY
  BEGIN TRAN;
- EXEC dbo.sp_them_tham_so 'ND001','GIO_BAT_DAU','ca sáng','27:61';
+ EXEC dbo.sp_quan_tri_them_tham_so 'ND001','GIO_BAT_DAU','ca sáng','27:61';
  ROLLBACK;
  THROW 51999,N'FAIL: Câu lệnh sai đã lọt qua.',1;
 END TRY
@@ -69,7 +69,7 @@ GO
 -- 06   Sai tỷ lệ
 BEGIN TRY
  BEGIN TRAN;
- EXEC dbo.sp_them_tham_so 'ND001','TY_LE_PHAT_MAT','tất cả','99';
+ EXEC dbo.sp_quan_tri_them_tham_so 'ND001','TY_LE_PHAT_MAT','tất cả','99';
  ROLLBACK;
  THROW 51999,N'FAIL: Câu lệnh sai đã lọt qua.',1;
 END TRY
