@@ -20,10 +20,6 @@ GO
 
 -- ---------------------------------------------------------------------
 -- fn_phat_tam_tinh(@ma_doc_gia)
--- Tính tổng tiền phạt tạm tính cho các bản sao đang mượn quá hạn của độc giả
--- theo BR29 (mỗi cuốn không vượt quá giá bìa).
--- Có kiểm tra đầu vào (trả -1 nếu NULL/rỗng/không tồn tại trong DOC_GIA),
--- sử dụng IF và vòng lặp WHILE + CURSOR.
 -- ---------------------------------------------------------------------
 CREATE OR ALTER FUNCTION dbo.fn_phat_tam_tinh (
     @ma_doc_gia VARCHAR(10)
@@ -46,11 +42,11 @@ BEGIN
 
     SELECT TOP 1 @muc_phat = TRY_CAST(gia_tri AS DECIMAL(18, 0))
     FROM THAM_SO_HE_THONG
-    WHERE ma_tham_so = 'muc_phat_moi_ngay'
+    WHERE ma_tham_so = 'MUC_PHAT_QUA_HAN' 
       AND pham_vi_ap_dung = N'tất cả';
 
     IF @muc_phat IS NULL OR @muc_phat < 0
-        SET @muc_phat = 5000;
+        SET @muc_phat = 2000;
 
     DECLARE cur_qua_han CURSOR LOCAL FAST_FORWARD FOR
         SELECT ct.han_tra, tl.gia_bia

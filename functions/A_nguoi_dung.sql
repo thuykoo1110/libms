@@ -117,26 +117,26 @@ BEGIN
 
   IF @ma_tham_so IN ('GIO_BAT_DAU', 'GIO_KET_THUC')
   BEGIN
-    IF @pham_vi NOT LIKE 'ca[_]%'
+    IF @pham_vi NOT IN ('ca sáng', 'ca chiều', 'ca tối')
       RETURN N'FR37: GIO_BAT_DAU và GIO_KET_THUC chỉ áp dụng cho phạm vi ca sáng, ca chiều, ca tối.';
-    
+
     DECLARE @gio_moi TIME;
     DECLARE @gio_bat_dau TIME;
     DECLARE @gio_ket_thuc TIME;
 
-    SET @gio_moi = TRY_CAST(@gia_tri as TIME);
+    SET @gio_moi = TRY_CAST(@gia_tri AS TIME);
 
     IF @gia_tri NOT LIKE '[0-2][0-9]:[0-5][0-9]' OR @gio_moi IS NULL
       RETURN N'FR37: Giờ phải có dạng HH:MM hợp lệ (ví dụ 07:00).';
 
-    -- gio bat dau hien tai
-    SELECT  @gio_bat_dau = TRY_CAST(gia_tri as TIME)
+    -- giờ bắt đầu hiện tại của ca
+    SELECT @gio_bat_dau = TRY_CAST(gia_tri AS TIME)
     FROM dbo.THAM_SO_HE_THONG
     WHERE ma_tham_so = 'GIO_BAT_DAU' AND pham_vi_ap_dung = @pham_vi;
 
-    -- gio ket thuc hien tai
-    SELECT @gio_ket_thuc = TRY_CAST(gia_tri as TIME)
-    FROM DBO.THAM_SO_HE_THONG
+    -- giờ kết thúc hiện tại của ca
+    SELECT @gio_ket_thuc = TRY_CAST(gia_tri AS TIME)
+    FROM dbo.THAM_SO_HE_THONG
     WHERE ma_tham_so = 'GIO_KET_THUC' AND pham_vi_ap_dung = @pham_vi;
 
     IF @ma_tham_so = 'GIO_BAT_DAU' AND @gio_moi >= @gio_ket_thuc
@@ -147,8 +147,8 @@ BEGIN
   END
   ELSE
   BEGIN
-    IF @pham_vi LIKE 'ca[_]%'
-      RETURN N'FR37: Phạm vi ca_* chỉ dành cho GIO_BAT_DAU và GIO_KET_THUC.';
+    IF @pham_vi IN ('ca sáng', 'ca chiều', 'ca tối')
+      RETURN N'FR37: Phạm vi ca sáng/chiều/tối chỉ dành cho GIO_BAT_DAU và GIO_KET_THUC.';
 
     IF @gia_tri LIKE '%[^0-9.]%' OR @gia_tri LIKE '%.%.%' OR LEFT(@gia_tri, 1) = '.' OR RIGHT(@gia_tri, 1) = '.'
       RETURN N'FR37: Giá trị phải là số không âm (chỉ gồm chữ số và tối đa một dấu chấm).';
@@ -161,7 +161,7 @@ BEGIN
       RETURN N'BR16/BR28: TY_LE_PHAT_MAT tối thiểu 100%.';
   END
 
-  RETURN NULL;   
+  RETURN NULL;
 END
 GO
 
