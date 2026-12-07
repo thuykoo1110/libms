@@ -1,10 +1,11 @@
-﻿-- Chọn database demo trong SSMS trước khi chạy.
+-- Chọn database demo trong SSMS trước khi chạy.
 GO
 -- 01   2.1.a Thêm
 BEGIN TRY
  BEGIN TRAN;
  SELECT * FROM THAM_SO_HE_THONG WHERE ma_tham_so='KY_TEST';
-EXEC dbo.sp_quan_tri_them_tham_so 'ND001','KY_TEST','tất cả','3';
+EXEC dbo.sp_them_tham_so @ma_nv_thuc_hien='ND001', @ma_tham_so='KY_TEST',
+      @pham_vi_ap_dung='tất cả', @gia_tri='3';
 SELECT * FROM THAM_SO_HE_THONG WHERE ma_tham_so='KY_TEST';IF NOT (EXISTS(SELECT 1 FROM THAM_SO_HE_THONG WHERE ma_tham_so='KY_TEST' AND gia_tri='3')) THROW 51998,N'Sai kết quả mong đợi.',1;
  ROLLBACK;
  PRINT N'PASS 01: 2.1.a Thêm';
@@ -17,66 +18,141 @@ GO
 -- 02   Sai quyền
 BEGIN TRY
  BEGIN TRAN;
- EXEC dbo.sp_quan_tri_them_tham_so 'ND003','KY_TEST','tất cả','3';
+ EXEC dbo.sp_them_tham_so @ma_nv_thuc_hien='ND003', @ma_tham_so='KY_TEST',
+      @pham_vi_ap_dung='tất cả', @gia_tri='3';
  ROLLBACK;
  THROW 51999,N'FAIL: Câu lệnh sai đã lọt qua.',1;
 END TRY
 BEGIN CATCH
  IF XACT_STATE()<>0 ROLLBACK;
- IF ERROR_NUMBER()<>50021 THROW;
+ IF ERROR_NUMBER() <> 50033 OR CHARINDEX(N'Chỉ quản trị viên', ERROR_MESSAGE()) = 0 THROW;
  SELECT 'PASS 02' AS ket_qua,ERROR_MESSAGE() AS loi_du_kien;
 END CATCH;
 GO
 -- 03   Trùng khóa
 BEGIN TRY
  BEGIN TRAN;
- EXEC dbo.sp_quan_tri_them_tham_so 'ND001','SO_NGAY_GIU_CHO','tất cả','3';
+ EXEC dbo.sp_them_tham_so @ma_nv_thuc_hien='ND001', @ma_tham_so='SO_NGAY_GIU_CHO',
+      @pham_vi_ap_dung='tất cả', @gia_tri='3';
  ROLLBACK;
  THROW 51999,N'FAIL: Câu lệnh sai đã lọt qua.',1;
 END TRY
 BEGIN CATCH
  IF XACT_STATE()<>0 ROLLBACK;
- IF ERROR_NUMBER()<>50001 THROW;
+ IF ERROR_NUMBER() <> 50033 OR CHARINDEX(N'Tham số đã tồn tại', ERROR_MESSAGE()) = 0 THROW;
  SELECT 'PASS 03' AS ket_qua,ERROR_MESSAGE() AS loi_du_kien;
 END CATCH;
 GO
 -- 04   Sai phạm vi
 BEGIN TRY
  BEGIN TRAN;
- EXEC dbo.sp_quan_tri_them_tham_so 'ND001','KY_TEST','abc','3';
+ EXEC dbo.sp_them_tham_so @ma_nv_thuc_hien='ND001', @ma_tham_so='KY_TEST',
+      @pham_vi_ap_dung='abc', @gia_tri='3';
  ROLLBACK;
  THROW 51999,N'FAIL: Câu lệnh sai đã lọt qua.',1;
 END TRY
 BEGIN CATCH
  IF XACT_STATE()<>0 ROLLBACK;
- IF ERROR_NUMBER()<>50028 THROW;
+ IF ERROR_NUMBER() <> 50033 OR CHARINDEX(N'Phạm vi áp dụng không hợp lệ', ERROR_MESSAGE()) = 0 THROW;
  SELECT 'PASS 04' AS ket_qua,ERROR_MESSAGE() AS loi_du_kien;
 END CATCH;
 GO
 -- 05   Giờ sai
 BEGIN TRY
  BEGIN TRAN;
- EXEC dbo.sp_quan_tri_them_tham_so 'ND001','GIO_BAT_DAU','ca sáng','27:61';
+ EXEC dbo.sp_them_tham_so @ma_nv_thuc_hien='ND001', @ma_tham_so='GIO_BAT_DAU',
+      @pham_vi_ap_dung='ca sáng', @gia_tri='27:61';
  ROLLBACK;
  THROW 51999,N'FAIL: Câu lệnh sai đã lọt qua.',1;
 END TRY
 BEGIN CATCH
  IF XACT_STATE()<>0 ROLLBACK;
- IF ERROR_NUMBER()<>50028 THROW;
+ IF ERROR_NUMBER() <> 50033 OR CHARINDEX(N'Giờ phải có dạng HH:MM', ERROR_MESSAGE()) = 0 THROW;
  SELECT 'PASS 05' AS ket_qua,ERROR_MESSAGE() AS loi_du_kien;
 END CATCH;
 GO
 -- 06   Sai tỷ lệ
 BEGIN TRY
  BEGIN TRAN;
- EXEC dbo.sp_quan_tri_them_tham_so 'ND001','TY_LE_PHAT_MAT','tất cả','99';
+ EXEC dbo.sp_them_tham_so @ma_nv_thuc_hien='ND001', @ma_tham_so='TY_LE_PHAT_MAT',
+      @pham_vi_ap_dung='tất cả', @gia_tri='99';
  ROLLBACK;
  THROW 51999,N'FAIL: Câu lệnh sai đã lọt qua.',1;
 END TRY
 BEGIN CATCH
  IF XACT_STATE()<>0 ROLLBACK;
- IF ERROR_NUMBER()<>50028 THROW;
+ IF ERROR_NUMBER() <> 50033 OR CHARINDEX(N'tối thiểu 100%', ERROR_MESSAGE()) = 0 THROW;
  SELECT 'PASS 06' AS ket_qua,ERROR_MESSAGE() AS loi_du_kien;
+END CATCH;
+GO
+-- 06a Giờ bắt đầu phải trước
+BEGIN TRY
+    BEGIN TRANSACTION;
+    EXEC dbo.sp_them_tham_so @ma_nv_thuc_hien='ND001', @ma_tham_so='GIO_BAT_DAU',
+        @pham_vi_ap_dung='ca sáng', @gia_tri='11:30';
+    ROLLBACK TRANSACTION;
+    THROW 51999, N'FAIL: Ca lỗi đã được chấp nhận.', 1;
+END TRY
+BEGIN CATCH
+    IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+    IF ERROR_NUMBER() <> 50033 OR CHARINDEX(N'Giờ bắt đầu phải trước', ERROR_MESSAGE()) = 0 THROW;
+    SELECT 'PASS 06a' AS ket_qua, ERROR_MESSAGE() AS loi_du_kien;
+END CATCH;
+GO
+-- 06b Quy định mượn
+BEGIN TRY
+    BEGIN TRANSACTION;
+    EXEC dbo.sp_them_tham_so @ma_nv_thuc_hien='ND001', @ma_tham_so='SO_NGAY_MUON',
+        @pham_vi_ap_dung='tất cả', @gia_tri='7';
+    ROLLBACK TRANSACTION;
+    THROW 51999, N'FAIL: Ca lỗi đã được chấp nhận.', 1;
+END TRY
+BEGIN CATCH
+    IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+    IF ERROR_NUMBER() <> 50033 OR CHARINDEX(N'Quy định mượn', ERROR_MESSAGE()) = 0 THROW;
+    SELECT 'PASS 06b' AS ket_qua, ERROR_MESSAGE() AS loi_du_kien;
+END CATCH;
+GO
+-- 06c phải lớn hơn 0
+BEGIN TRY
+    BEGIN TRANSACTION;
+    EXEC dbo.sp_them_tham_so @ma_nv_thuc_hien='ND001', @ma_tham_so='MUC_PHAT_QUA_HAN',
+        @pham_vi_ap_dung='tất cả', @gia_tri='0';
+    ROLLBACK TRANSACTION;
+    THROW 51999, N'FAIL: Ca lỗi đã được chấp nhận.', 1;
+END TRY
+BEGIN CATCH
+    IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+    IF ERROR_NUMBER() <> 50033 OR CHARINDEX(N'phải lớn hơn 0', ERROR_MESSAGE()) = 0 THROW;
+    SELECT 'PASS 06c' AS ket_qua, ERROR_MESSAGE() AS loi_du_kien;
+END CATCH;
+GO
+-- 06d Giờ kết thúc phải sau
+BEGIN TRY
+    BEGIN TRANSACTION;
+    EXEC dbo.sp_them_tham_so @ma_nv_thuc_hien='ND001', @ma_tham_so='GIO_KET_THUC',
+        @pham_vi_ap_dung='ca sáng', @gia_tri='06:59';
+    ROLLBACK TRANSACTION;
+    THROW 51999, N'FAIL: Ca lỗi đã được chấp nhận.', 1;
+END TRY
+BEGIN CATCH
+    IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+    IF ERROR_NUMBER() <> 50033 OR CHARINDEX(N'Giờ kết thúc phải sau', ERROR_MESSAGE()) = 0 THROW;
+    SELECT 'PASS 06d' AS ket_qua, ERROR_MESSAGE() AS loi_du_kien;
+END CATCH;
+GO
+-- 06e Tham số dùng chung
+BEGIN TRY
+    BEGIN TRANSACTION;
+    EXEC dbo.sp_them_tham_so @ma_nv_thuc_hien='ND001', @ma_tham_so='NGUONG_NO_PHAT',
+        @pham_vi_ap_dung='sinh viên', @gia_tri='5';
+    ROLLBACK TRANSACTION;
+    THROW 51999, N'FAIL: Ca lỗi đã được chấp nhận.', 1;
+END TRY
+BEGIN CATCH
+    IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+    IF ERROR_NUMBER() <> 50033 OR CHARINDEX(N'Tham số dùng chung', ERROR_MESSAGE()) = 0 THROW;
+    SELECT 'PASS 06e' AS ket_qua, ERROR_MESSAGE() AS loi_du_kien;
 END CATCH;
 GO
 -- 07   2.2.a INSERT hợp lệ

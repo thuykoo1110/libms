@@ -14,7 +14,7 @@ router.get('/cau-hinh', ...cauHinh, async (req,res,next) => {
   } catch(e){next(e);}
 });
 const thaoTac = {
-  them: 'EXEC dbo.sp_quan_tri_them_tham_so @nv=?, @ma=?, @pv=?, @gt=?, @dv=?, @mo_ta=?',
+  them: 'EXEC dbo.sp_them_tham_so @ma_nv_thuc_hien=?, @ma_tham_so=?, @pham_vi_ap_dung=?, @gia_tri=?, @don_vi=?, @mo_ta=?',
   sua: 'EXEC dbo.sp_cap_nhat_tham_so @ma_tham_so=?, @pham_vi_ap_dung=?, @gia_tri=?, @don_vi=?, @mo_ta=?, @ma_nv_thuc_hien=?',
   xoa: 'EXEC dbo.sp_xoa_tham_so @ma_tham_so=?, @pham_vi_ap_dung=?, @ma_nv_thuc_hien=?'
 };
