@@ -1,14 +1,3 @@
--- =====================================================================
--- LibMS | fk/B_tai_lieu.sql
--- Mảng B: Tài liệu, bản sao, nhập kho
--- Người phụ trách: Châu Mạnh Phát
--- Nội dung: ALTER TABLE ... ADD CONSTRAINT ... FOREIGN KEY cho các bảng của mảng này.
---
--- Quy tắc: chỉ người phụ trách sửa file này. Thấy lỗi thì nhắn người
--- phụ trách hoặc mở Issue trên GitHub. Giữ đúng tên bảng, tên cột trong
--- báo cáo BTL1. Mỗi hàm, thủ tục, trigger ghi rõ đang hiện thực BR nào.
--- =====================================================================
-
 USE libms;
 GO
 

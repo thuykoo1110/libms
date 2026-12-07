@@ -28,25 +28,6 @@ HAVING COUNT(*) >= 1
 ORDER BY dt.loai_doc_gia, so_luot_muon DESC, don_vi;
 GO
 
--- Kết quả mong đợi với seed/A_nguoi_dung.sql + seed/C_muon_tra.sql
---   (7 phiếu PM001-PM007, mỗi phiếu 1 dòng chi tiết, ngày mượn 2026-03-01 đến 2026-05-01,
---    ND011-ND017 đều là sinh viên); khoảng ngày 2026-01-01 .. 2026-12-31:
---   loai_doc_gia | don_vi                          | so_luot | so_phieu | so_doc_gia
---   sinh viên    | Khoa học và Kỹ thuật Máy tính   |   2     |   2      |   2        (ND011, ND017)
---   sinh viên    | Công nghệ Vật liệu              |   1     |   1      |   1
---   sinh viên    | Cơ khí                          |   1     |   1      |   1
---   sinh viên    | Điện - Điện tử                  |   1     |   1      |   1
---   sinh viên    | Kỹ thuật Hóa học                |   1     |   1      |   1
---   sinh viên    | chua_khai_bao                   |   1     |   1      |   1        (ND015, khoa NULL)
---   Không có dòng giảng viên, nhân viên khác vì trong seed chưa có phiếu mượn của họ.
---   Tổng so_luot_muon = 7. Các dòng cùng 1 lượt có thể đứng thứ tự khác tùy collation.
---   Ca lọc ngày: đặt @tu_ngay = '2026-04-01', @den_ngay = '2026-04-30' thì chỉ còn các phiếu
---   mượn trong tháng 4 (PM002, PM003, PM007).
---   (Kết quả dựa trên seed trên GitHub; nếu seed C của nhóm đổi thì số cũng đổi.)
-
--- =====================================================================
--- LIỆT KÊ THAM SỐ HỆ THỐNG
--- =====================================================================
 DECLARE @pham_vi VARCHAR(20) = NULL;   -- ví dụ 'sinh viên'
 
 SELECT ma_tham_so, pham_vi_ap_dung, gia_tri, don_vi, mo_ta
