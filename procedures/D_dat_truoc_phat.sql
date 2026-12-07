@@ -244,49 +244,7 @@ BEGIN
  END CATCH;
 END
 GO
-CREATE OR ALTER PROCEDURE dbo.sp_quan_tri_them_tham_so
- @nv varchar(10), @ma varchar(30), @pv varchar(20), @gt varchar(20), @dv varchar(30)=NULL, @mo_ta varchar(255)=NULL
-AS
-BEGIN
- SET NOCOUNT ON;
- SET XACT_ABORT ON;
- DECLARE @own bit=CASE WHEN @@TRANCOUNT=0 THEN 1 ELSE 0 END;
- BEGIN TRY
-  IF @own=1 BEGIN TRAN;
--- 2.1.a, FR37/M11. Khóa ghép gồm mã và phạm vi.
-  IF NOT EXISTS(SELECT 1 FROM NHAN_VIEN n JOIN NGUOI_DUNG u ON u.ma_nguoi_dung=n.ma_nguoi_dung WHERE u.trang_thai_tai_khoan='hoạt động' AND n.ma_nguoi_dung=@nv AND chuc_vu='quản trị viên' AND trang_thai_lam_viec='đang làm')
-   THROW 50021,N'BR21: Chỉ quản trị viên đang làm được thêm tham số.',1;
-  IF NULLIF(TRIM(@ma),'') IS NULL OR NULLIF(TRIM(@gt),'') IS NULL OR @pv IS NULL OR @pv NOT IN ('tất cả','sinh viên','giảng viên','nhân viên khác','ca sáng','ca chiều','ca tối')
-   THROW 50028,N'BR28: Kiểm tra mã, giá trị và phạm vi.',1;
-  IF @ma IN ('SO_CUON_TOI_DA','SO_NGAY_MUON','SO_LAN_GIA_HAN_TOI_DA') AND @pv NOT IN ('sinh viên','giảng viên','nhân viên khác')
-   THROW 50028,N'BR28: Quy định mượn áp dụng theo nhóm độc giả.',1;
-  IF @ma IN ('MUC_PHAT_QUA_HAN','TY_LE_PHAT_MAT','NGUONG_NO_PHAT','SO_NGAY_GIU_CHO','SO_KHU_VUC_TOI_DA_MOI_CA','THOI_HAN_THE') AND @pv<>'tất cả'
-   THROW 50028,N'BR28: Tham số dùng chung cần phạm vi "tất cả".',1;
-  IF @ma IN ('GIO_BAT_DAU','GIO_KET_THUC')
-  BEGIN
-   IF @pv NOT IN ('ca sáng','ca chiều','ca tối') OR TRY_CONVERT(time(0),@gt) IS NULL OR
-    (@gt NOT LIKE '[0-9][0-9]:[0-9][0-9]' AND @gt NOT LIKE '[0-9][0-9]:[0-9][0-9]:[0-9][0-9]')
-    THROW 50028,N'BR28: Kiểm tra phạm vi ca và định dạng giờ.',1;
-  END
-  ELSE
-  BEGIN
-   DECLARE @so decimal(24,8)=TRY_CONVERT(decimal(24,8),@gt);
-   IF @so IS NULL OR @gt LIKE '%[^0-9.]%' OR @gt LIKE '.%' OR @gt LIKE '%.' OR @gt LIKE '%.%.%' OR (@ma='TY_LE_PHAT_MAT' AND @so<100)
-    THROW 50028,N'BR28: Giá trị số sai hoặc tỷ lệ phạt mất dưới 100%.',1;
-   IF @ma IN ('SO_CUON_TOI_DA','SO_NGAY_MUON','SO_NGAY_GIU_CHO','THOI_HAN_THE','SO_KHU_VUC_TOI_DA_MOI_CA','SO_LAN_GIA_HAN_TOI_DA') AND (@gt LIKE '%.%' OR (@so=0 AND @ma<>'SO_LAN_GIA_HAN_TOI_DA'))
-    THROW 50028,N'BR28: Kiểm tra giá trị nguyên của hạn mức.',1;
-   IF @ma='MUC_PHAT_QUA_HAN' AND @so<=0 THROW 50028,N'BR28: Mức phạt phải dương.',1;
-  END;
-  IF EXISTS(SELECT 1 FROM THAM_SO_HE_THONG WITH(UPDLOCK,HOLDLOCK) WHERE ma_tham_so=@ma AND pham_vi_ap_dung=@pv) THROW 50001,N'BR01: Trùng mã và phạm vi.',1;
-  INSERT THAM_SO_HE_THONG(ma_tham_so,pham_vi_ap_dung,gia_tri,don_vi,mo_ta) VALUES(@ma,@pv,@gt,@dv,@mo_ta);
-  IF @own=1 COMMIT;
- END TRY
- BEGIN CATCH
-  IF @own=1 AND XACT_STATE()<>0 ROLLBACK;
-  THROW;
- END CATCH;
-END
-GO
+
 CREATE OR ALTER PROCEDURE dbo.sp_d_huy_dat_truoc_he_thong
  @dg varchar(10)=NULL, @tl varchar(10)=NULL
 AS

@@ -29,12 +29,34 @@ BEGIN
     SET @pham_vi_ap_dung = LOWER(TRIM(@pham_vi_ap_dung));
     SET @gia_tri = TRIM(@gia_tri);
 
-    -- kiểm tra hợp lệ 
+    BEGIN TRANSACTION;
+    IF @ma_tham_so IN ('GIO_BAT_DAU', 'GIO_KET_THUC')
+    BEGIN
+      DECLARE @gio_doi_ung VARCHAR(20);
+      SELECT @gio_doi_ung = gia_tri
+      FROM dbo.THAM_SO_HE_THONG WITH (UPDLOCK, HOLDLOCK)
+      WHERE pham_vi_ap_dung = @pham_vi_ap_dung
+        AND ma_tham_so = CASE @ma_tham_so WHEN 'GIO_BAT_DAU'
+                            THEN 'GIO_KET_THUC' ELSE 'GIO_BAT_DAU' END;
+    END;
+    -- Hàm kiểm tra so sánh hai mốc trong khi khóa còn hiệu lực. 
     SET @loi = dbo.fn_kiem_tra_tham_so(@ma_tham_so, @pham_vi_ap_dung, @gia_tri);
     IF @loi IS NOT NULL
       THROW 50033, @loi, 1;
 
-    BEGIN TRANSACTION;
+    IF @ma_tham_so IN ('SO_CUON_TOI_DA','SO_NGAY_MUON','SO_LAN_GIA_HAN_TOI_DA')
+       AND @pham_vi_ap_dung NOT IN ('sinh viên','giảng viên','nhân viên khác')
+      THROW 50033, N'BR28: Quy định mượn áp dụng theo nhóm độc giả.', 1;
+
+    IF @ma_tham_so IN ('MUC_PHAT_QUA_HAN','TY_LE_PHAT_MAT','NGUONG_NO_PHAT',
+                        'SO_NGAY_GIU_CHO','SO_KHU_VUC_TOI_DA_MOI_CA','THOI_HAN_THE')
+       AND @pham_vi_ap_dung <> 'tất cả'
+      THROW 50033, N'BR28: Tham số dùng chung cần phạm vi tất cả.', 1;
+
+    IF @ma_tham_so IN ('SO_CUON_TOI_DA','SO_NGAY_MUON','SO_NGAY_GIU_CHO',
+                        'THOI_HAN_THE','SO_KHU_VUC_TOI_DA_MOI_CA','MUC_PHAT_QUA_HAN')
+       AND @gia_tri NOT LIKE '%[1-9]%'
+      THROW 50033, N'BR28: Giá trị phải lớn hơn 0.', 1;
 
     -- kiểm tra tham số đã tồn tại chưa
     IF EXISTS (SELECT 1 FROM dbo.THAM_SO_HE_THONG WITH (UPDLOCK, HOLDLOCK)
@@ -58,6 +80,7 @@ BEGIN
   END CATCH;
 END
 GO
+
 
 -- ---------------------------------------------------------------------
 -- sp_cap_nhat_tham_so  (UPDATE)
