@@ -42,7 +42,7 @@ BEGIN
 
     SELECT TOP 1 @muc_phat = TRY_CAST(gia_tri AS DECIMAL(18, 0))
     FROM THAM_SO_HE_THONG
-    WHERE ma_tham_so = 'MUC_PHAT_QUA_HAN' 
+    WHERE ma_tham_so = 'MUC_PHAT_QUA_HAN'
       AND pham_vi_ap_dung = N'tất cả';
 
     IF @muc_phat IS NULL OR @muc_phat < 0
