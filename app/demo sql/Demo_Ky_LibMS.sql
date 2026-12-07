@@ -1,7 +1,4 @@
-﻿-- Demo_Ky_LibMS.sql - Nguyễn Khang Kỳ
--- Bám PROJECT_CONTEXT(2).txt ngày 08/12/2026.
--- Thống nhất database libms với các script demo của nhóm.
--- SSMS: tạo và nạp đầy đủ CSDL libms demo trước khi chạy.
+﻿-- SSMS: tạo và nạp đầy đủ CSDL libms demo trước khi chạy.
 -- Chạy toàn bộ bằng F5 trong New Query hoặc bôi đen từ IF DB_NAME() đến END CATCH của ca. Mỗi ca ROLLBACK, không dùng trên CSDL thật.
 USE libms;
 GO
