@@ -143,42 +143,44 @@ END CATCH;
 GO
 
 /* 02.1. DEMO CHỈ MỤC 1: NGUOI_DUNG */
--- Chạy từng bước A → B → C → D → E trong CÙNG tab kết nối SSMS.
--- Ctrl+M trước bước B. Chụp Messages/Execution plan sau B và D.
--- Nếu một bước báo lỗi: chạy bước E để hoàn tác, rồi dừng mục đó.
-
 -- 02.1A. SINH DỮ LIỆU (chạy một lần cho lượt demo này)
 BEGIN TRANSACTION;
 SET NOCOUNT ON;
 SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
-DECLARE @i INT = 1;
 
-WHILE @i <= 3000
-BEGIN
-    INSERT INTO NGUOI_DUNG (
-        ma_nguoi_dung,
-        ho,
-        ten,
-        email,
-        ten_dang_nhap,
-        mat_khau_ma_hoa,
-        trang_thai_tai_khoan
-    )
-    VALUES (
-        'XT' + CAST(@i AS VARCHAR(5)),
-        'Ho',
-        'Ten' + CAST(@i AS VARCHAR(5)),
-        'xt' + CAST(@i AS VARCHAR(5)) + '@test.vn',
-        'xt' + CAST(@i AS VARCHAR(5)),
-        'x',
-        N'hoạt động'
-    );
+--DELETE FROM NGUOI_DUNG
+--WHERE ma_nguoi_dung LIKE 'XT%';
+--GO
 
-    SET @i = @i + 1;
-END;
+;WITH n AS (
+    SELECT 1 AS i
+    UNION ALL
+    SELECT i + 1
+    FROM n
+    WHERE i < 3000
+)
+INSERT INTO NGUOI_DUNG (
+    ma_nguoi_dung,
+    ho,
+    ten,
+    email,
+    ten_dang_nhap,
+    mat_khau_ma_hoa,
+    trang_thai_tai_khoan
+)
+SELECT
+    'XT' + CAST(i AS VARCHAR(5)),
+    'Ho',
+    'Ten' + CAST(i AS VARCHAR(5)),
+    'xt' + CAST(i AS VARCHAR(5)) + '@test.vn',
+    'xt' + CAST(i AS VARCHAR(5)),
+    'x',
+    N'hoạt động'
+FROM n
+OPTION (MAXRECURSION 0);
 GO
-
+SELECT COUNT(*) FROM NGUOI_DUNG
 -- 02.1B. ĐO TRƯỚC KHI TẠO CHỈ MỤC
 DROP INDEX IF EXISTS idx_nguoi_dung_ten_ho ON NGUOI_DUNG;
     PRINT N'CHỈ MỤC 1 - TRƯỚC KHI TẠO';
@@ -214,16 +216,16 @@ IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
 PRINT N'Đã hoàn tác các thay đổi còn trong giao dịch demo.';
 GO
 
-/* 02.2. DEMO CHỈ MỤC 2: BAN_SAO */
--- Chạy từng bước A → B → C → D → E trong CÙNG tab kết nối SSMS.
--- Ctrl+M trước bước B. Chụp Messages/Execution plan sau B và D.
--- Nếu một bước báo lỗi: chạy bước E để hoàn tác, rồi dừng mục đó.
 
--- 02.2A. SINH DỮ LIỆU (chạy một lần cho lượt demo này)
+/* 02.2. DEMO CHỈ MỤC 2: BAN_SAO */)
 BEGIN TRANSACTION;
 SET NOCOUNT ON;
 SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
+
+DISABLE TRIGGER trg_c_ctpm_aiu
+ON CHI_TIET_PHIEU_MUON;
+
 ;WITH n AS (
     SELECT 1 AS i
     UNION ALL
@@ -248,7 +250,7 @@ SELECT
 FROM n
 OPTION (MAXRECURSION 0);
 GO
-
+SELECT COUNT(*) FROM BAN_SAO
 -- 02.2B. ĐO TRƯỚC KHI TẠO CHỈ MỤC
 DROP INDEX IF EXISTS idx_ban_sao_tinh_trang_ma_khu_vuc ON BAN_SAO;
     PRINT N'CHỈ MỤC 2 - TRƯỚC KHI TẠO';
@@ -285,16 +287,14 @@ PRINT N'Đã hoàn tác các thay đổi còn trong giao dịch demo.';
 GO
 
 /* 02.3. DEMO CHỈ MỤC 3: CHI_TIET_PHIEU_MUON */
--- Chạy từng bước A → B → C → D → E trong CÙNG tab kết nối SSMS.
--- Ctrl+M trước bước B. Chụp Messages/Execution plan sau B và D.
--- Nếu một bước báo lỗi: chạy bước E để hoàn tác, rồi dừng mục đó.
-
 -- 02.3A. SINH DỮ LIỆU (chạy một lần cho lượt demo này)
 BEGIN TRANSACTION;
 SET NOCOUNT ON;
 SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
--- BỔ SUNG DỮ LIỆU CHA CHO CHỈ MỤC 3 (cùng cách WITH trong báo cáo).
+
+DISABLE TRIGGER trg_c_ctpm_aiu
+ON CHI_TIET_PHIEU_MUON;
 ;WITH n AS (
     SELECT 1 AS i
     UNION ALL
@@ -383,29 +383,33 @@ PRINT N'Đã hoàn tác các thay đổi còn trong giao dịch demo.';
 GO
 
 /* 02.4. DEMO CHỈ MỤC 4: DAT_TRUOC */
--- Chạy từng bước A → B → C → D → E trong CÙNG tab kết nối SSMS.
--- Ctrl+M trước bước B. Chụp Messages/Execution plan sau B và D.
--- Nếu một bước báo lỗi: chạy bước E để hoàn tác, rồi dừng mục đó.
-
--- 02.4A. SINH DỮ LIỆU (chạy một lần cho lượt demo này)
 BEGIN TRANSACTION;
 SET NOCOUNT ON;
 SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
 ;WITH n AS (
-    SELECT TOP (3000) ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS i
-    FROM sys.all_objects a CROSS JOIN sys.all_objects b
+    SELECT 1 AS i
+    UNION ALL
+    SELECT i + 1
+    FROM n
+    WHERE i < 3000
 )
-INSERT INTO DAT_TRUOC (ma_dat_truoc, ngay_dat, trang_thai, han_nhan,
-                       ma_doc_gia, ma_tai_lieu, ma_tai_lieu_giu_cho, so_thu_tu_giu_cho)
-SELECT 'XD' + RIGHT('00000' + CAST(i AS VARCHAR(5)), 5),
-       DATEADD(MINUTE, -30 * i, GETDATE()),
-       'đã hủy', NULL, 'ND018',
-       'TL' + RIGHT('000' + CAST((i % 35) + 1 AS VARCHAR(3)), 3),
-       NULL, NULL
-FROM n;
+INSERT INTO DAT_TRUOC (
+    ma_dat_truoc, ngay_dat, trang_thai, han_nhan,
+    ma_doc_gia, ma_tai_lieu, ma_tai_lieu_giu_cho, so_thu_tu_giu_cho
+)
+SELECT
+    'XD' + RIGHT('00000' + CAST(i AS VARCHAR(5)), 5),
+    DATEADD(MINUTE, -30 * i, GETDATE()),
+    N'đã hủy',
+    NULL,
+    'ND018',
+    'TL' + RIGHT('000' + CAST((i % 35) + 1 AS VARCHAR(3)), 3),
+    NULL,
+    NULL
+FROM n
+OPTION (MAXRECURSION 0);
 GO
-
 -- 02.4B. ĐO TRƯỚC KHI TẠO CHỈ MỤC
 DROP INDEX IF EXISTS idx_dat_truoc_hang_doi ON DAT_TRUOC;
     PRINT N'CHỈ MỤC 4 - TRƯỚC KHI TẠO';
@@ -444,11 +448,6 @@ PRINT N'Đã hoàn tác các thay đổi còn trong giao dịch demo.';
 GO
 
 /* 02.5. DEMO CHỈ MỤC 5: CA_TRUC */
--- Chạy từng bước A → B → C → D → E trong CÙNG tab kết nối SSMS.
--- Ctrl+M trước bước B. Chụp Messages/Execution plan sau B và D.
--- Nếu một bước báo lỗi: chạy bước E để hoàn tác, rồi dừng mục đó.
-
--- 02.5A. SINH DỮ LIỆU (chạy một lần cho lượt demo này)
 BEGIN TRANSACTION;
 SET NOCOUNT ON;
 SET STATISTICS IO OFF;
@@ -543,7 +542,7 @@ SELECT ma_phieu_phat, loai_phat, so_tien, ngay_lap, trang_thai
 FROM PHIEU_PHAT ORDER BY ma_phieu_phat;
 GO
 
-/* 04B. TRUY VẤN 4 - CHẠY SELECT THỐNG KÊ */
+/* 04B. TRUY VẤN 4 - CHẠY SELECT THỐNG KÊ theo tháng nếu có phạt */
 DECLARE @tu_ngay  DATE = '2026-01-01';
 DECLARE @den_ngay DATE = '2026-12-31';
 
@@ -608,7 +607,7 @@ END CATCH;
 SELECT * FROM dbo.THAM_SO_HE_THONG WHERE ma_tham_so = 'SO_NGAY_MUON';
 GO
 
-/* 05B. XÓA THAM SỐ - CA ĐÚNG NHƯ BÁO CÁO */
+/* 05B. XÓA THAM SỐ - CA ĐÚNG */
 BEGIN TRY
     BEGIN TRANSACTION;
 DECLARE @qtv VARCHAR(10) = (SELECT TOP (1) ma_nguoi_dung FROM dbo.NHAN_VIEN
@@ -639,8 +638,14 @@ GO
 /* 06A. LẬP PHIẾU MƯỢN - NĂM CA LỖI TRONG BÁO CÁO */
 DECLARE @kq TABLE (ca NVARCHAR(30), ma_loi INT, thong_bao NVARCHAR(200));
 
+-- lỗi 1: lập phiếu mượn sau hạn 
 BEGIN TRY
     BEGIN TRANSACTION;
+
+    SELECT *
+    FROM THE_THU_VIEN
+    WHERE ma_doc_gia = 'ND025';
+
     EXEC dbo.sp_lap_phieu_muon 'PMT_L1', 'ND025', 'ND003', 'TL006:1', '2026-12-05';
     IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
 END TRY
@@ -649,8 +654,19 @@ BEGIN CATCH
     INSERT INTO @kq VALUES (N'Lỗi 1', ERROR_NUMBER(), ERROR_MESSAGE());
 END CATCH;
 
+-- lỗi 2: sách quá hạn chưa trả 
 BEGIN TRY
     BEGIN TRANSACTION;
+
+    SELECT pm.ma_doc_gia, ct.ma_tai_lieu,
+       ct.han_tra, ct.ngay_tra_thuc_te
+    FROM PHIEU_MUON pm
+    JOIN CHI_TIET_PHIEU_MUON ct
+        ON pm.ma_phieu_muon = ct.ma_phieu_muon
+    WHERE pm.ma_doc_gia = 'ND012'
+    AND ct.ngay_tra_thuc_te IS NULL
+    AND ct.han_tra < '2026-12-05';
+
     EXEC dbo.sp_lap_phieu_muon 'PMT_L2', 'ND012', 'ND003', 'TL006:1', '2026-12-05';
     IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
 END TRY
@@ -659,8 +675,21 @@ BEGIN CATCH
     INSERT INTO @kq VALUES (N'Lỗi 2', ERROR_NUMBER(), ERROR_MESSAGE());
 END CATCH;
 
+-- lỗi 3: vượt số cuốn tối đa 
 BEGIN TRY
     BEGIN TRANSACTION;
+
+    -- Kiểm tra loại độc giả
+    SELECT dbo.fn_c_loai_doc_gia('ND013') AS loai_doc_gia;
+
+    -- Kiểm tra số cuốn đang mượn
+    SELECT dbo.fn_so_sach_dang_muon('ND013') AS so_cuon_dang_muon;
+
+    -- Kiểm tra hạn mức mượn
+    SELECT *
+    FROM THAM_SO_HE_THONG
+    WHERE ma_tham_so = 'SO_CUON_TOI_DA';
+
     EXEC dbo.sp_lap_phieu_muon 'PMT_L3', 'ND013', 'ND003',
         'TL006:1,TL008:1,TL009:2,TL010:1,TL011:1,TL014:1', '2026-12-05';
     IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
@@ -670,8 +699,21 @@ BEGIN CATCH
     INSERT INTO @kq VALUES (N'Lỗi 3', ERROR_NUMBER(), ERROR_MESSAGE());
 END CATCH;
 
+-- lỗi 4: Không được phép mượn về
 BEGIN TRY
     BEGIN TRANSACTION;
+
+    SELECT bs.ma_tai_lieu, bs.so_thu_tu_ban_sao,
+       tl.loai_tai_lieu, tl.trang_thai_phuc_vu,
+       kv.loai_khu_vuc
+    FROM BAN_SAO bs
+    JOIN TAI_LIEU tl
+        ON bs.ma_tai_lieu = tl.ma_tai_lieu
+    JOIN KHU_VUC kv
+        ON bs.ma_khu_vuc = kv.ma_khu_vuc
+    WHERE bs.ma_tai_lieu = 'TL003'
+    AND bs.so_thu_tu_ban_sao = 1;
+
     EXEC dbo.sp_lap_phieu_muon 'PMT_L4', 'ND013', 'ND003', 'TL003:1', '2026-12-05';
     IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
 END TRY
@@ -680,8 +722,15 @@ BEGIN CATCH
     INSERT INTO @kq VALUES (N'Lỗi 4', ERROR_NUMBER(), ERROR_MESSAGE());
 END CATCH;
 
+-- lỗi 5: Bản sao đang được mượn
 BEGIN TRY
     BEGIN TRANSACTION;
+
+    SELECT *
+    FROM BAN_SAO
+    WHERE ma_tai_lieu = 'TL001'
+    AND so_thu_tu_ban_sao = 2;
+
     EXEC dbo.sp_lap_phieu_muon 'PMT_L5', 'ND013', 'ND003', 'TL001:2', '2026-12-05';
     IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
 END TRY
@@ -698,7 +747,7 @@ FROM PHIEU_MUON
 WHERE ma_phieu_muon IN ('PMT_L1', 'PMT_L2', 'PMT_L3', 'PMT_L4', 'PMT_L5');
 GO
 
-/* 06B. LẬP PHIẾU MƯỢN - CA ĐÚNG TRONG BÁO CÁO */
+/* 06B. LẬP PHIẾU MƯỢN - CA ĐÚNG  */
 BEGIN TRY
     BEGIN TRANSACTION;
 -- Truoc khi thuc thi
@@ -727,7 +776,7 @@ BEGIN CATCH
 END CATCH;
 GO
 
-/* 07A. HÀM PHẠT - BA CA LỖI, PASS 49 NHƯ BÁO CÁO */
+/* 07A. HÀM PHẠT - BA CA LỖI, PASS 49 */
 BEGIN TRY
  DECLARE @p_null DECIMAL(18,0) = dbo.fn_phat_tam_tinh(NULL);
  DECLARE @p_rong DECIMAL(18,0) = dbo.fn_phat_tam_tinh('   ');
@@ -743,6 +792,20 @@ END CATCH;
 GO
 
 /* 07B. HÀM PHẠT - HAI CA ĐÚNG, PASS 50 NHƯ BÁO CÁO */
+
+-- dữ liệu đầu vào 
+SELECT ct.ma_tai_lieu,
+       ct.han_tra,
+       tl.gia_bia,
+       DATEDIFF(DAY, ct.han_tra, GETDATE()) AS so_ngay_qua_han
+FROM CHI_TIET_PHIEU_MUON ct
+JOIN PHIEU_MUON pm
+    ON pm.ma_phieu_muon = ct.ma_phieu_muon
+JOIN TAI_LIEU tl
+    ON tl.ma_tai_lieu = ct.ma_tai_lieu
+WHERE pm.ma_doc_gia = 'ND012'
+AND ct.ngay_tra_thuc_te IS NULL;
+-- tính
 BEGIN TRY
  DECLARE @p_qua_han DECIMAL(18,0) = dbo.fn_phat_tam_tinh('ND012');
  DECLARE @p_khong_qua_han DECIMAL(18,0) = dbo.fn_phat_tam_tinh('ND004');
@@ -757,6 +820,7 @@ BEGIN CATCH
 END CATCH;
 GO
 
+
 /* 08A. ĐĂNG KÝ ĐỘC GIẢ - XEM DỮ LIỆU TRƯỚC KHI THỬ */
 -- Dữ liệu trước khi kiểm thử
 SELECT COUNT(*) AS so_nguoi_dung, MAX(ma_nguoi_dung) AS ma_lon_nhat FROM NGUOI_DUNG;
@@ -765,6 +829,11 @@ SELECT * FROM THAM_SO_HE_THONG WHERE ma_tham_so = 'THOI_HAN_THE';
 GO
 
 /* 08B1. ĐĂNG KÝ - EMAIL TRÙNG */
+-- tìm email 
+SELECT ma_nguoi_dung, ho, ten, email
+FROM NGUOI_DUNG
+WHERE email = 'trinh.vu.nd011@libms.edu.vn';
+
 BEGIN TRY
     BEGIN TRANSACTION;
 EXEC dbo.sp_dang_ky_doc_gia @ma_nguoi_thuc_hien = 'ND003', @ho = 'Lê', @ten = 'An',
@@ -780,6 +849,10 @@ END CATCH;
 GO
 
 /* 08B2. ĐĂNG KÝ - MSSV TRÙNG */
+SELECT *
+FROM SINH_VIEN
+WHERE mssv = '2510001';
+
 BEGIN TRY
     BEGIN TRANSACTION;
 EXEC dbo.sp_dang_ky_doc_gia @ma_nguoi_thuc_hien = 'ND003', @ho = 'Lê', @ten = 'An',
@@ -795,6 +868,9 @@ END CATCH;
 GO
 
 /* 08B3. ĐĂNG KÝ - NGÀY SINH TƯƠNG LAI */
+SELECT CAST(GETDATE() AS DATE) AS ngay_hien_tai,
+       CAST('2030-01-01' AS DATE) AS ngay_sinh;
+
 BEGIN TRY
     BEGIN TRANSACTION;
 EXEC dbo.sp_dang_ky_doc_gia @ma_nguoi_thuc_hien = 'ND003', @ho = 'Lê', @ten = 'An',
@@ -811,6 +887,10 @@ END CATCH;
 GO
 
 /* 08B4. ĐĂNG KÝ - NHÂN VIÊN NGHỈ VIỆC */
+SELECT ma_nguoi_dung, chuc_vu, trang_thai_lam_viec
+FROM NHAN_VIEN
+WHERE ma_nguoi_dung = 'ND010';
+
 BEGIN TRY
     BEGIN TRANSACTION;
 EXEC dbo.sp_dang_ky_doc_gia @ma_nguoi_thuc_hien = 'ND010', @ho = 'Lê', @ten = 'An',
@@ -843,23 +923,43 @@ SELECT COUNT(*) AS con_sot_lai FROM NGUOI_DUNG WHERE ten_dang_nhap = '2599009';
 GO
 
 /* 08B6. ĐĂNG KÝ - THIẾU CẤU HÌNH THỜI HẠN THẺ */
+-- Kiểm tra trước khi xóa
+SELECT * FROM THAM_SO_HE_THONG
+WHERE ma_tham_so = 'THOI_HAN_THE';
+
 BEGIN TRY
     BEGIN TRANSACTION;
-DELETE FROM THAM_SO_HE_THONG WHERE ma_tham_so = 'THOI_HAN_THE';
-EXEC dbo.sp_dang_ky_doc_gia @ma_nguoi_thuc_hien = 'ND003', @ho = 'Lê', @ten = 'An',
-     @email = 'an.le.pt1@libms.edu.vn', @ten_dang_nhap = '2599001',
-     @mat_khau = 'LibMS@2026', @loai_doc_gia = 'sinh viên', @ma_dinh_danh = '2599001';
+
+    DELETE FROM THAM_SO_HE_THONG
+    WHERE ma_tham_so = 'THOI_HAN_THE';
+
+    -- Chứng minh cấu hình không còn tồn tại
+    SELECT * FROM THAM_SO_HE_THONG
+    WHERE ma_tham_so = 'THOI_HAN_THE';
+
+    EXEC dbo.sp_dang_ky_doc_gia
+        @ma_nguoi_thuc_hien = 'ND003',
+        @ho = 'Lê',
+        @ten = 'An',
+        @email = 'an.le.pt1@libms.edu.vn',
+        @ten_dang_nhap = '2599001',
+        @mat_khau = 'LibMS@2026',
+        @loai_doc_gia = 'sinh viên',
+        @ma_dinh_danh = '2599001';
+
     IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
 END TRY
 BEGIN CATCH
     IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
-    PRINT N'Mã lỗi: ' + CAST(ERROR_NUMBER() AS NVARCHAR(10));
     PRINT ERROR_MESSAGE();
 END CATCH;
-SELECT * FROM THAM_SO_HE_THONG WHERE ma_tham_so = 'THOI_HAN_THE';
+
+-- Chứng minh cấu hình đã được khôi phục
+SELECT * FROM THAM_SO_HE_THONG
+WHERE ma_tham_so = 'THOI_HAN_THE';
 GO
 
-/* 08C. ĐĂNG KÝ - BA LOẠI ĐỘC GIẢ VÀ SELECT KẾT QUẢ NHƯ BÁO CÁO */
+/* 08C. ĐĂNG KÝ - BA LOẠI ĐỘC GIẢ VÀ SELECT KẾT QUẢ*/
 BEGIN TRY
     BEGIN TRANSACTION;
 -- ===== CÁC CA ĐÚNG =====
@@ -909,7 +1009,7 @@ SELECT d.*
 FROM DIA_CHI_LIEN_HE d JOIN NGUOI_DUNG nd ON nd.ma_nguoi_dung = d.ma_nguoi_dung
 WHERE nd.email LIKE '%.pt1@libms.edu.vn';
 
--- Mật khẩu được băm: cùng mật khẩu với ND011 nên chuỗi băm phải giống nhau
+-- Mật khẩu được băm: cùng mật khẩu với ND011 nên chuỗi băm giống nhau
 SELECT ma_nguoi_dung, mat_khau_ma_hoa FROM NGUOI_DUNG
 WHERE ten_dang_nhap IN ('2599001', '2510001');
     IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
