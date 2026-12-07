@@ -23,7 +23,7 @@ BEGIN
     -- BR21: kiểm tra quyền quản trị viên trước mọi bước khác
     SET @loi = dbo.fn_kiem_tra_quan_tri(@ma_nv_thuc_hien);
     IF @loi IS NOT NULL
-      THROW 50033, @loi, 1;
+      THROW 50021, @loi, 1;
 
     SET @ma_tham_so = UPPER(TRIM(@ma_tham_so));
     SET @pham_vi_ap_dung = LOWER(TRIM(@pham_vi_ap_dung));
@@ -80,7 +80,6 @@ BEGIN
   END CATCH;
 END
 GO
-
 
 -- ---------------------------------------------------------------------
 -- sp_cap_nhat_tham_so  (UPDATE)
