@@ -97,19 +97,6 @@ GO
 
 -- ---------------------------------------------------------------------
 -- fn_kiem_tra_tham_so: kiểm tra một cặp (mã, phạm vi, giá trị) có hợp lệ
---   để thêm/sửa vào THAM_SO_HE_THONG không (FR37, M11).
---   Đầu ra : NULL nếu hợp lệ; ngược lại là câu báo lỗi để thủ tục THROW.
---   Vì sao viết thành hàm: sp_them_tham_so và sp_cap_nhat_tham_so dùng
---   chung một bộ luật, sửa một chỗ; hàm không THROW được nên trả chuỗi lỗi.
---   Các luật (đối chiếu với CHECK trong check/A_nguoi_dung.sql):
---     1. Mã, phạm vi, giá trị không rỗng; phạm vi thuộc 7 giá trị cho phép.
---     2. GIO_BAT_DAU / GIO_KET_THUC: chỉ dùng phạm vi ca_*, giá trị dạng
---        HH:MM hợp lệ, giờ kết thúc phải sau giờ bắt đầu của cùng ca.
---     3. Tham số khác: không dùng phạm vi ca_*; giá trị là số không âm.
---     4. Mã bắt đầu bằng SO_ và THOI_HAN_THE phải là số nguyên.
---     5. TY_LE_PHAT_MAT >= 100 (phạt mất tối thiểu bằng giá bìa; BR16, BR28).
---   Luật 2 và 3 (chia phạm vi ca_* cho giờ trực) suy ra từ dữ liệu mẫu,
---   nhóm cần xác nhận lại với đặc tả.
 -- ---------------------------------------------------------------------
 CREATE OR ALTER FUNCTION dbo.fn_kiem_tra_tham_so
 (
@@ -130,26 +117,26 @@ BEGIN
 
   IF @ma_tham_so IN ('GIO_BAT_DAU', 'GIO_KET_THUC')
   BEGIN
-    IF @pham_vi NOT LIKE 'ca[_]%'
+    IF @pham_vi NOT IN ('ca sáng', 'ca chiều', 'ca tối')
       RETURN N'FR37: GIO_BAT_DAU và GIO_KET_THUC chỉ áp dụng cho phạm vi ca sáng, ca chiều, ca tối.';
-    
+
     DECLARE @gio_moi TIME;
     DECLARE @gio_bat_dau TIME;
     DECLARE @gio_ket_thuc TIME;
 
-    SET @gio_moi = TRY_CAST(@gia_tri as TIME);
+    SET @gio_moi = TRY_CAST(@gia_tri AS TIME);
 
     IF @gia_tri NOT LIKE '[0-2][0-9]:[0-5][0-9]' OR @gio_moi IS NULL
       RETURN N'FR37: Giờ phải có dạng HH:MM hợp lệ (ví dụ 07:00).';
 
-    -- gio bat dau hien tai
-    SELECT  @gio_bat_dau = TRY_CAST(gia_tri as TIME)
+    -- giờ bắt đầu hiện tại của ca
+    SELECT @gio_bat_dau = TRY_CAST(gia_tri AS TIME)
     FROM dbo.THAM_SO_HE_THONG
     WHERE ma_tham_so = 'GIO_BAT_DAU' AND pham_vi_ap_dung = @pham_vi;
 
-    -- gio ket thuc hien tai
-    SELECT @gio_ket_thuc = TRY_CAST(gia_tri as TIME)
-    FROM DBO.THAM_SO_HE_THONG
+    -- giờ kết thúc hiện tại của ca
+    SELECT @gio_ket_thuc = TRY_CAST(gia_tri AS TIME)
+    FROM dbo.THAM_SO_HE_THONG
     WHERE ma_tham_so = 'GIO_KET_THUC' AND pham_vi_ap_dung = @pham_vi;
 
     IF @ma_tham_so = 'GIO_BAT_DAU' AND @gio_moi >= @gio_ket_thuc
@@ -160,8 +147,8 @@ BEGIN
   END
   ELSE
   BEGIN
-    IF @pham_vi LIKE 'ca[_]%'
-      RETURN N'FR37: Phạm vi ca_* chỉ dành cho GIO_BAT_DAU và GIO_KET_THUC.';
+    IF @pham_vi IN ('ca sáng', 'ca chiều', 'ca tối')
+      RETURN N'FR37: Phạm vi ca sáng/chiều/tối chỉ dành cho GIO_BAT_DAU và GIO_KET_THUC.';
 
     IF @gia_tri LIKE '%[^0-9.]%' OR @gia_tri LIKE '%.%.%' OR LEFT(@gia_tri, 1) = '.' OR RIGHT(@gia_tri, 1) = '.'
       RETURN N'FR37: Giá trị phải là số không âm (chỉ gồm chữ số và tối đa một dấu chấm).';
@@ -174,7 +161,7 @@ BEGIN
       RETURN N'BR16/BR28: TY_LE_PHAT_MAT tối thiểu 100%.';
   END
 
-  RETURN NULL;   
+  RETURN NULL;
 END
 GO
 
